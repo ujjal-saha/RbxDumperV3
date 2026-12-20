@@ -31,14 +31,14 @@ void dumpMouse()
 		uintptr_t part = Roblox::GetFirstChild(folder);
 		if (!Mem::IsValid(part)) {
 			Logger::Log(Logger::Level::Warning, "Failed to find MousePosition part");
-			return;
+			break;
 		}
 
 		string mousePosString = Roblox::GetName(part);
 		vector<string> parts = splitString(mousePosString, ',');
 		if (parts.size() < 2) {
 			Logger::Log(Logger::Level::Warning, "Invalid MousePosition format: " + mousePosString);
-			return;
+			break;
 		}
 
 		Vector2 mousePos(0.f, 0.f);
@@ -46,7 +46,7 @@ void dumpMouse()
 			mousePos = Vector2(stof(parts[0]), stof(parts[1]));
 		} catch (...) {
 			Logger::Log(Logger::Level::Warning, "Failed to parse MousePosition coordinates");
-			return;
+			break;
 		}
 
 		if (mousePos.x < 100 || mousePos.y < 100) {
@@ -55,16 +55,18 @@ void dumpMouse()
 			continue;
 		}
 
-		for (int i = 0xE0; i <= 0x250; i++) {
-			uintptr_t inputObj = Mem::Read<uintptr_t>(mouseService + i);
-			if (!Mem::IsValid(inputObj)) continue;
+		for (int i = 0xE0; i <= 0x250; i += sizeof(uintptr_t)) {
+			uintptr_t inputObj = 0;
+			if (!Mem::ReadChecked<uintptr_t>(mouseService + i, inputObj) || !Mem::IsValid(inputObj)) continue;
 
-			for (int j = 0xB0; j <= 0x100; j++) {
-				Vector2 position = Mem::Read<Vector2>(inputObj + j);
-				if (abs(position.x - mousePos.x) <= 1.0f && abs(position.y - mousePos.y) <= 75.0f) {
-					Globals::offsets.add("InputObject", "MouseService", i, "unsigned __int64");
-					Globals::offsets.add("InputObject2", "MouseService", i + 0x10, "unsigned __int64");
-					Globals::offsets.add("MousePosition", "MouseService", j, "Vector2");
+			for (int j = 0xB0; j <= 0x100; j += sizeof(float)) {
+				Vector2 position{};
+				if (Mem::ReadChecked<Vector2>(inputObj + j, position) &&
+					std::isfinite(position.x) && std::isfinite(position.y) &&
+					abs(position.x - mousePos.x) <= 1.0f && abs(position.y - mousePos.y) <= 75.0f) {
+					Globals::offsets.Add("InputObject", "MouseService", i, "unsigned __int64");
+					Globals::offsets.AddDerived("InputObject2", "MouseService", i + 0x10, "unsigned __int64", true);
+					Globals::offsets.Add("MousePosition", "MouseService", j, "Vector2");
 					return;
 				}
 			}
@@ -74,48 +76,57 @@ void dumpMouse()
 		system("pause");
 	}
 
-	Logger::Log(Logger::Level::Warning, "MouseService dump exceeded max attempts");
+	Logger::Log(Logger::Level::Warning, "MouseService dump failed/exceeded max attempts");
+	Globals::offsets.AddNotFound("InputObject", "MouseService", "unsigned __int64");
+	Globals::offsets.AddNotFound("InputObject2", "MouseService", "unsigned __int64");
+	Globals::offsets.AddNotFound("MousePosition", "MouseService", "Vector2");
 }
 
 void Dump::Mouse() {
 	dumpMouse();
 
 	uintptr_t workspace = Roblox::FindFirstChild(Globals::dataModel, "Workspace");
-	uintptr_t players = Roblox::FindFirstChild(Globals::dataModel, "Players");
-	uintptr_t localPlayer = Roblox::GetFirstChild(players);
+	uintptr_t localPlayer = Roblox::GetLocalPlayer();
 
 	uintptr_t playerMouseOffset = 0xB00;
 	bool foundPlayerMouse = false;
 	if (Mem::IsValid(localPlayer) && Mem::IsValid(workspace)) {
 		while (playerMouseOffset < 0x2000) {
-			uintptr_t playerMouse = Mem::Read<uintptr_t>(localPlayer + playerMouseOffset);
-			if (Mem::IsValid(playerMouse)) {
-				for (int i = 0x100; i <= 0x250; i++) {
-					uintptr_t workspaceMaybe = Mem::Read<uintptr_t>(playerMouse + i);
-					if (workspaceMaybe == workspace) {
+			uintptr_t playerMouse = 0;
+			if (Mem::ReadChecked<uintptr_t>(localPlayer + playerMouseOffset, playerMouse) && Mem::IsValid(playerMouse)) {
+				for (int i = 0x100; i <= 0x250; i += sizeof(uintptr_t)) {
+					uintptr_t workspaceMaybe = 0;
+					if (Mem::ReadChecked<uintptr_t>(playerMouse + i, workspaceMaybe) && workspaceMaybe == workspace) {
 						foundPlayerMouse = true;
-						Globals::offsets.add("Workspace", "PlayerMouse", i, "unsigned __int64");
+						Globals::offsets.Add("Workspace", "PlayerMouse", i, "unsigned __int64");
 						break;
 					}
 				}
 			}
 
 			if (foundPlayerMouse) break;
-			playerMouseOffset++;
+			playerMouseOffset += sizeof(uintptr_t);
 		}
 	}
-	if (!foundPlayerMouse) {
+	if (foundPlayerMouse) {
+		Globals::offsets.Add("Mouse", "Player", playerMouseOffset, "unsigned __int64");
+	}
+	else {
 		playerMouseOffset = 0;
 		Logger::Log(Logger::Level::Warning, "Failed to find Player::Mouse");
+		Globals::offsets.AddNotFound("Workspace", "PlayerMouse", "unsigned __int64");
+		Globals::offsets.AddNotFound("Mouse", "Player", "unsigned __int64");
 	}
 
-	Globals::offsets.add("Mouse", "Player", playerMouseOffset, "unsigned __int64");
-
-	uintptr_t playerMouse = (foundPlayerMouse && Mem::IsValid(localPlayer)) ? Mem::Read<uintptr_t>(localPlayer + playerMouseOffset) : 0;
+	uintptr_t playerMouse = 0;
+	if (foundPlayerMouse && Mem::IsValid(localPlayer)) {
+		Mem::ReadChecked<uintptr_t>(localPlayer + playerMouseOffset, playerMouse);
+	}
 	Helper::DoBasicScan(BasicScanConfig<string>(
 		"Icon",
 		"PlayerMouse",
 		{ playerMouse },
-		{ "meow" }
+		{ "meow" },
+		0x0, 0x1000, 0x0, false, 0.001f, { "playerMouse" }
 	));
 }

@@ -8,8 +8,8 @@
 
 constexpr float floatEpsilon = 0.001f;
 
-inline bool FloatEqual(float a, float b) {
-    return std::fabs(a - b) <= floatEpsilon;
+inline bool FloatEqual(float a, float b, float eps = floatEpsilon) {
+    return std::isfinite(a) && std::isfinite(b) && std::fabs(a - b) <= eps;
 }
 
 struct Vector3 final {
@@ -18,10 +18,14 @@ struct Vector3 final {
     Vector3() = default;
     Vector3(float xVal, float yVal, float zVal) : x(xVal), y(yVal), z(zVal) {}
 
+    bool Equals(const Vector3& other, float eps = floatEpsilon) const {
+        return FloatEqual(x, other.x, eps) &&
+               FloatEqual(y, other.y, eps) &&
+               FloatEqual(z, other.z, eps);
+    }
+
     bool operator==(const Vector3& other) const {
-        return FloatEqual(x, other.x) &&
-               FloatEqual(y, other.y) &&
-               FloatEqual(z, other.z);
+        return Equals(other);
     }
 
     bool operator!=(const Vector3& other) const {
@@ -36,10 +40,14 @@ struct Color3 final {
     Color3(int rVal, int gVal, int bVal) : r(rVal / 255.f), g(gVal / 255.f), b(bVal / 255.f) {}
     Color3(float rVal, float gVal, float bVal) : r(rVal), g(gVal), b(bVal) {}
 
+    bool Equals(const Color3& other, float eps = floatEpsilon) const {
+        return FloatEqual(r, other.r, eps) &&
+               FloatEqual(g, other.g, eps) &&
+               FloatEqual(b, other.b, eps);
+    }
+
     bool operator==(const Color3& other) const {
-        return FloatEqual(r, other.r) &&
-               FloatEqual(g, other.g) &&
-               FloatEqual(b, other.b);
+        return Equals(other);
     }
 
     bool operator!=(const Color3& other) const {
@@ -74,9 +82,13 @@ struct Vector2 final {
     Vector2() = default;
     Vector2(float xVal, float yVal) : x(xVal), y(yVal) {}
 
+    bool Equals(const Vector2& other, float eps = floatEpsilon) const {
+        return FloatEqual(x, other.x, eps) &&
+               FloatEqual(y, other.y, eps);
+    }
+
     bool operator==(const Vector2& other) const {
-        return FloatEqual(x, other.x) &&
-               FloatEqual(y, other.y);
+        return Equals(other);
     }
 
     bool operator!=(const Vector2& other) const {
@@ -101,19 +113,23 @@ struct CFrame {
           r20(inR20), r21(inR21), r22(inR22),
           x(inX), y(inY), z(inZ) {}
 
+    bool Equals(const CFrame& other, float eps = floatEpsilon) const {
+        return FloatEqual(r00, other.r00, eps) &&
+               FloatEqual(r01, other.r01, eps) &&
+               FloatEqual(r02, other.r02, eps) &&
+               FloatEqual(r10, other.r10, eps) &&
+               FloatEqual(r11, other.r11, eps) &&
+               FloatEqual(r12, other.r12, eps) &&
+               FloatEqual(r20, other.r20, eps) &&
+               FloatEqual(r21, other.r21, eps) &&
+               FloatEqual(r22, other.r22, eps) &&
+               FloatEqual(x, other.x, eps) &&
+               FloatEqual(y, other.y, eps) &&
+               FloatEqual(z, other.z, eps);
+    }
+
     bool operator==(const CFrame& other) const {
-        return FloatEqual(r00, other.r00) &&
-               FloatEqual(r01, other.r01) &&
-               FloatEqual(r02, other.r02) &&
-               FloatEqual(r10, other.r10) &&
-               FloatEqual(r11, other.r11) &&
-               FloatEqual(r12, other.r12) &&
-               FloatEqual(r20, other.r20) &&
-               FloatEqual(r21, other.r21) &&
-               FloatEqual(r22, other.r22) &&
-               FloatEqual(x, other.x) &&
-               FloatEqual(y, other.y) &&
-               FloatEqual(z, other.z);
+        return Equals(other);
     }
 
     bool operator!=(const CFrame& other) const {
@@ -185,16 +201,21 @@ struct ViewMatrix_t
         return arrData[nIndex];
     }
 
-    [[nodiscard]] bool operator==(const ViewMatrix_t& viewOther) const
+    [[nodiscard]] bool Equals(const ViewMatrix_t& viewOther, float eps = floatEpsilon) const
     {
         for (int r = 0; r < 4; ++r) {
             for (int c = 0; c < 4; ++c) {
-                if (!FloatEqual(arrData[r][c], viewOther.arrData[r][c])) {
+                if (!FloatEqual(arrData[r][c], viewOther.arrData[r][c], eps)) {
                     return false;
                 }
             }
         }
         return true;
+    }
+
+    [[nodiscard]] bool operator==(const ViewMatrix_t& viewOther) const
+    {
+        return Equals(viewOther);
     }
 
     constexpr ViewMatrix_t& operator+=(const ViewMatrix_t& matAdd)
@@ -335,11 +356,15 @@ struct UDim2 {
         );
     }
 
-    bool operator==(const UDim2& other) const {
-        return FloatEqual(x.scale, other.x.scale) &&
+    bool Equals(const UDim2& other, float eps = floatEpsilon) const {
+        return FloatEqual(x.scale, other.x.scale, eps) &&
             x.offset == other.x.offset &&
-            FloatEqual(y.scale, other.y.scale) &&
+            FloatEqual(y.scale, other.y.scale, eps) &&
             y.offset == other.y.offset;
+    }
+
+    bool operator==(const UDim2& other) const {
+        return Equals(other);
     }
 
     bool operator!=(const UDim2& other) const {

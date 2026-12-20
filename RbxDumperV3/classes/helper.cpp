@@ -6,34 +6,57 @@
 namespace Helper {
     RbxDumper::Offset DoRTTIScan(RTTIScanConfig config)
     {
-        if (config.targetInstances.empty() || config.targetInstances.size() != config.expectedValues.size() || config.step == 0) {
+        constexpr uintptr_t requiredAlign = alignof(uintptr_t);
+        uintptr_t step = (config.step == 0) ? requiredAlign : config.step;
+        if (step < requiredAlign) {
+            step = requiredAlign;
+        }
+
+        if (config.targetInstances.empty() || config.targetInstances.size() != config.expectedValues.size() || step == 0) {
             Logger::Log(Logger::Level::Warning, "Invalid RTTI scan config for " + config.catagory + "::" + config.name);
-            RbxDumper::Offset offset(config.name, config.catagory, 0, config.type);
+            RbxDumper::Offset offset(config.name, config.catagory, 0, config.type, RbxDumper::OffsetStatus::NotFound, false);
             Globals::offsets.add(offset);
             return offset;
         }
 
-        for (uintptr_t inst : config.targetInstances) {
+        for (size_t idx = 0; idx < config.targetInstances.size(); ++idx) {
+            uintptr_t inst = config.targetInstances[idx];
             if (!Mem::IsValid(inst)) {
-                Logger::Log(Logger::Level::Warning, "Invalid target instance for RTTI scan " + config.catagory + "::" + config.name);
-                RbxDumper::Offset offset(config.name, config.catagory, 0, config.type);
+                const string varName = (idx < config.targetNames.size() && !config.targetNames[idx].empty())
+                    ? config.targetNames[idx]
+                    : ("targetInstances[" + to_string(idx) + "]");
+                std::ostringstream msg;
+                msg << "Invalid target instance at index " << idx
+                    << " (variable=" << varName << ", addr=0x" << std::hex << inst << std::dec << ")"
+                    << " for RTTI scan " << config.catagory << "::" << config.name;
+                Logger::Log(Logger::Level::Warning, msg.str());
+                RbxDumper::Offset offset(config.name, config.catagory, 0, config.type, RbxDumper::OffsetStatus::NotFound, false);
                 Globals::offsets.add(offset);
                 return offset;
             }
         }
 
-        for (uintptr_t i = config.start; i < config.end; i += config.step) {
+        const string myBucket = RbxDumper::OffsetList::GetStructBucket(config.catagory, config.name);
+        const size_t mySize = sizeof(uintptr_t);
+        const uintptr_t alignedStart = (config.start + requiredAlign - 1) & ~(requiredAlign - 1);
+        vector<uintptr_t> candidates;
+
+        for (uintptr_t i = alignedStart; i < config.end; i += step) {
+            if ((i % requiredAlign) != 0) {
+                continue;
+            }
+
             bool allMatch = true;
 
             for (size_t j = 0; j < config.targetInstances.size(); j++) {
                 uintptr_t addressToCheck = config.targetInstances[j] + i;
 
-                uintptr_t val = Mem::Read<uintptr_t>(addressToCheck);
-                if (!Mem::IsValid(val)) {
+                uintptr_t val = 0;
+                if (!Mem::ReadChecked<uintptr_t>(addressToCheck, val) || !Mem::IsValid(val)) {
                     allMatch = false;
                     break;
                 }
-				string valueAtAddress = rtti::get(val);
+                string valueAtAddress = rtti::get(val);
 
                 if (valueAtAddress != config.expectedValues[j]) {
                     allMatch = false;
@@ -41,16 +64,56 @@ namespace Helper {
                 }
             }
 
-            if (allMatch) {
-                RbxDumper::Offset offset(config.name, config.catagory, i, config.type);
-                Globals::offsets.add(offset);
-                return offset;
+            if (!allMatch) {
+                continue;
+            }
+
+            bool overlapsExisting = false;
+            for (const auto& existing : Globals::offsets.offsets) {
+                if (!existing.found || existing.status == RbxDumper::OffsetStatus::Placeholder) continue;
+                if (existing.name == config.name && existing.catagory == config.catagory) continue;
+                if (RbxDumper::OffsetList::IsBitmaskCategory(existing.catagory)) continue;
+                if (RbxDumper::OffsetList::GetStructBucket(existing.catagory, existing.name) != myBucket) continue;
+
+                const uintptr_t exStart = existing.value;
+                const uintptr_t exEnd = exStart + RbxDumper::OffsetList::GetTypeSize(existing.type);
+                if (i < exEnd && (i + mySize) > exStart) {
+                    overlapsExisting = true;
+                    break;
+                }
+            }
+
+            if (!overlapsExisting) {
+                candidates.push_back(i);
             }
         }
 
-        Logger::Log(Logger::Level::Warning, "No offset found for " + config.catagory + "::" + config.name);
+        if (candidates.empty()) {
+            Logger::Log(Logger::Level::Warning, "No offset found for " + config.catagory + "::" + config.name);
+            RbxDumper::Offset offset(config.name, config.catagory, 0, config.type, RbxDumper::OffsetStatus::NotFound, false);
+            Globals::offsets.add(offset);
+            return offset;
+        }
 
-        RbxDumper::Offset offset(config.name, config.catagory, 0, config.type);
+        if (candidates.size() > 1) {
+            Logger::Log(Logger::Level::Warning,
+                "[AMBIGUOUS] Multiple RTTI matches for " + config.catagory + "::" + config.name +
+                " (" + to_string(candidates.size()) + " candidates: " + FormatOffsetList(candidates) + "); taking first");
+            RbxDumper::Offset offset(
+                config.name,
+                config.catagory,
+                candidates[0],
+                config.type,
+                RbxDumper::OffsetStatus::Found,
+                true,
+                true,
+                "ambiguous (" + to_string(candidates.size()) + " candidates)"
+            );
+            Globals::offsets.add(offset);
+            return offset;
+        }
+
+        RbxDumper::Offset offset(config.name, config.catagory, candidates[0], config.type, RbxDumper::OffsetStatus::Found, true);
         Globals::offsets.add(offset);
         return offset;
     }
@@ -200,6 +263,105 @@ namespace Helper {
         return {};
     }
 
+    static void ScanBufferForSizeCandidates(
+        const std::string& prefix,
+        const std::vector<uint8_t>& bytes,
+        size_t baseOff,
+        float width,
+        float height,
+        int& logged,
+        int maxLogged)
+    {
+        const auto isNear = [](double v, double target, double tol) {
+            return std::isfinite(v) && std::abs(v - target) <= tol;
+        };
+        const double tw = (std::max)(2.0, width * 0.15);
+        const double th = (std::max)(2.0, height * 0.25);
+
+        const double hw = width * 0.5;
+        const double hh = height * 0.5;
+        const double invW = width > 0.f ? 1.0 / width : 0.0;
+        const double invH = height > 0.f ? 1.0 / height : 0.0;
+        const double invTolW = invW * 0.20;
+        const double invTolH = invH * 0.30;
+
+        auto logPair = [&](size_t off, const char* kind, double a, double b) {
+            if (logged >= maxLogged) return;
+            char buf[256];
+            std::snprintf(buf, sizeof(buf), "[DIAG] %s+0x%zX %s = %.6g, %.6g", prefix.c_str(), baseOff + off, kind, a, b);
+            Logger::Log(Logger::Level::Info, buf);
+            ++logged;
+        };
+
+        auto logRect = [&](size_t off, const char* kind, double x0, double y0, double x1, double y1) {
+            if (logged >= maxLogged) return;
+            char buf[256];
+            std::snprintf(buf, sizeof(buf), "[DIAG] %s+0x%zX %s = {%.3f, %.3f, %.3f, %.3f}", prefix.c_str(), baseOff + off, kind, x0, y0, x1, y1);
+            Logger::Log(Logger::Level::Info, buf);
+            ++logged;
+        };
+
+        for (size_t off = 0; off + 4 <= bytes.size() && logged < maxLogged; off += 2) {
+            if (off + 4 <= bytes.size()) {
+                int16_t s[2]{};
+                std::memcpy(s, bytes.data() + off, 4);
+                if (isNear(s[0], width, tw) && isNear(s[1], height, th)) logPair(off, "int16 (w,h)", s[0], s[1]);
+                else if (isNear(s[0], height, th) && isNear(s[1], width, tw)) logPair(off, "int16 (h,w)", s[0], s[1]);
+                else if (isNear(s[0], hw, tw * 0.5) && isNear(s[1], hh, th * 0.5)) logPair(off, "int16 half (w/2,h/2)", s[0], s[1]);
+                else if (isNear(s[0], hh, th * 0.5) && isNear(s[1], hw, tw * 0.5)) logPair(off, "int16 half (h/2,w/2)", s[0], s[1]);
+            }
+
+            if ((off % 4) != 0) continue;
+
+            if (off + 8 <= bytes.size()) {
+                float f[2]{};
+                int32_t i[2]{};
+                std::memcpy(f, bytes.data() + off, 8);
+                std::memcpy(i, bytes.data() + off, 8);
+
+                if (isNear(f[0], width, tw) && isNear(f[1], height, th)) logPair(off, "float (w,h)", f[0], f[1]);
+                else if (isNear(f[0], height, th) && isNear(f[1], width, tw)) logPair(off, "float (h,w)", f[0], f[1]);
+                else if (isNear(f[0], hw, tw * 0.5) && isNear(f[1], hh, th * 0.5)) logPair(off, "float half (w/2,h/2)", f[0], f[1]);
+                else if (isNear(f[0], hh, th * 0.5) && isNear(f[1], hw, tw * 0.5)) logPair(off, "float half (h/2,w/2)", f[0], f[1]);
+                else if (invW > 0.0 && invH > 0.0 && isNear(f[0], invW, invTolW) && isNear(f[1], invH, invTolH)) logPair(off, "float recip (1/w,1/h)", f[0], f[1]);
+                else if (invW > 0.0 && invH > 0.0 && isNear(f[0], invH, invTolH) && isNear(f[1], invW, invTolW)) logPair(off, "float recip (1/h,1/w)", f[0], f[1]);
+
+                if (isNear(i[0], width, tw) && isNear(i[1], height, th)) logPair(off, "int32 (w,h)", i[0], i[1]);
+                else if (isNear(i[0], height, th) && isNear(i[1], width, tw)) logPair(off, "int32 (h,w)", i[0], i[1]);
+                else if (isNear(i[0], hw, tw * 0.5) && isNear(i[1], hh, th * 0.5)) logPair(off, "int32 half (w/2,h/2)", i[0], i[1]);
+                else if (isNear(i[0], hh, th * 0.5) && isNear(i[1], hw, tw * 0.5)) logPair(off, "int32 half (h/2,w/2)", i[0], i[1]);
+            }
+
+            if (off + 16 <= bytes.size()) {
+                double d[2]{};
+                int32_t ri[4]{};
+                float rf[4]{};
+                std::memcpy(d, bytes.data() + off, 16);
+                std::memcpy(ri, bytes.data() + off, 16);
+                std::memcpy(rf, bytes.data() + off, 16);
+
+                if (isNear(d[0], width, tw) && isNear(d[1], height, th)) logPair(off, "double (w,h)", d[0], d[1]);
+                else if (isNear(d[0], height, th) && isNear(d[1], width, tw)) logPair(off, "double (h,w)", d[0], d[1]);
+                else if (isNear(d[0], hw, tw * 0.5) && isNear(d[1], hh, th * 0.5)) logPair(off, "double half (w/2,h/2)", d[0], d[1]);
+                else if (isNear(d[0], hh, th * 0.5) && isNear(d[1], hw, tw * 0.5)) logPair(off, "double half (h/2,w/2)", d[0], d[1]);
+                else if (invW > 0.0 && invH > 0.0 && isNear(d[0], invW, invTolW) && isNear(d[1], invH, invTolH)) logPair(off, "double recip (1/w,1/h)", d[0], d[1]);
+                else if (invW > 0.0 && invH > 0.0 && isNear(d[0], invH, invTolH) && isNear(d[1], invW, invTolW)) logPair(off, "double recip (1/h,1/w)", d[0], d[1]);
+
+                if (ri[0] == 0 && ri[1] == 0 && isNear(ri[2], width, tw) && isNear(ri[3], height, th))
+                    logRect(off, "int32 rect {0,0,w,h}", ri[0], ri[1], ri[2], ri[3]);
+                else if (ri[0] == 0 && ri[1] == 0 && isNear(ri[2], hw, tw * 0.5) && isNear(ri[3], hh, th * 0.5))
+                    logRect(off, "int32 rect {0,0,w/2,h/2}", ri[0], ri[1], ri[2], ri[3]);
+
+                if (std::isfinite(rf[0]) && std::isfinite(rf[1]) && std::abs(rf[0]) < 1e-4f && std::abs(rf[1]) < 1e-4f &&
+                    isNear(rf[2], width, tw) && isNear(rf[3], height, th))
+                    logRect(off, "float rect {0,0,w,h}", rf[0], rf[1], rf[2], rf[3]);
+                else if (std::isfinite(rf[0]) && std::isfinite(rf[1]) && std::abs(rf[0]) < 1e-4f && std::abs(rf[1]) < 1e-4f &&
+                    isNear(rf[2], hw, tw * 0.5) && isNear(rf[3], hh, th * 0.5))
+                    logRect(off, "float rect {0,0,w/2,h/2}", rf[0], rf[1], rf[2], rf[3]);
+            }
+        }
+    }
+
     void LogSizeCandidates(const std::string& label, uintptr_t base, float width, float height)
     {
         if (!Mem::IsValid(base)) {
@@ -207,55 +369,47 @@ namespace Helper {
             return;
         }
 
-        const auto bytes = Mem::ReadBytesSafe(base, 0x1000);
-        if (bytes.size() < 0x1000) {
-            Logger::Log(Logger::Level::Warning, "[DIAG] " + label + ": partial read, skipped");
-            return;
-        }
-
-        Logger::Log(Logger::Level::Info, "[DIAG] " + label + ": looking for a size near " +
-            std::to_string(width) + "x" + std::to_string(height));
-
-        const auto isNear = [](double v, double target, double tol) {
-            return std::isfinite(v) && std::abs(v - target) <= tol;
-        };
+        Logger::Log(Logger::Level::Info, "[DIAG] " + label + ": looking for size forms near " +
+            std::to_string(width) + "x" + std::to_string(height) + " (direct 0x4000 + 1-level pointer indirect)");
 
         int logged = 0;
-        for (size_t off = 0; off + 16 <= bytes.size() && logged < 60; off += 4) {
-            float f[2]; int32_t i[2]; double d[1]; int16_t s[2];
-            std::memcpy(f, bytes.data() + off, 8);
-            std::memcpy(i, bytes.data() + off, 8);
-            std::memcpy(d, bytes.data() + off, 8);
-            std::memcpy(s, bytes.data() + off, 4);
+        constexpr int maxLogged = 80;
+        constexpr size_t directScanLimit = 0x4000;
+        constexpr size_t pageSize = 0x1000;
 
-            const double tw = width * 0.15;
-            const double th = height * 0.25;
-            char buf[200];
-
-            if (isNear(f[0], width, tw) && isNear(f[1], height, th)) {
-                std::snprintf(buf, sizeof(buf), "[DIAG] %s +0x%zX float pair = %.3f, %.3f", label.c_str(), off, f[0], f[1]);
-                Logger::Log(Logger::Level::Info, buf); ++logged;
-            }
-            if (isNear(i[0], width, tw) && isNear(i[1], height, th)) {
-                std::snprintf(buf, sizeof(buf), "[DIAG] %s +0x%zX int32 pair = %d, %d", label.c_str(), off, i[0], i[1]);
-                Logger::Log(Logger::Level::Info, buf); ++logged;
-            }
-            if (off + 16 <= bytes.size()) {
-                double d2[1];
-                std::memcpy(d2, bytes.data() + off + 8, 8);
-                if (isNear(d[0], width, tw) && isNear(d2[0], height, th)) {
-                    std::snprintf(buf, sizeof(buf), "[DIAG] %s +0x%zX double pair = %.3f, %.3f", label.c_str(), off, d[0], d2[0]);
-                    Logger::Log(Logger::Level::Info, buf); ++logged;
+        for (size_t chunkOff = 0; chunkOff < directScanLimit && logged < maxLogged; chunkOff += pageSize) {
+            const auto bytes = Mem::ReadBytesSafe(base + chunkOff, pageSize);
+            if (bytes.size() < 16) {
+                if (chunkOff == 0) {
+                    Logger::Log(Logger::Level::Warning, "[DIAG] " + label + ": first page unreadable, skipped");
+                    return;
                 }
+                break;
             }
-            if (isNear(s[0], width, tw) && isNear(s[1], height, th)) {
-                std::snprintf(buf, sizeof(buf), "[DIAG] %s +0x%zX int16 pair = %d, %d", label.c_str(), off, s[0], s[1]);
-                Logger::Log(Logger::Level::Info, buf); ++logged;
+            ScanBufferForSizeCandidates(label + " ", bytes, chunkOff, width, height, logged, maxLogged);
+
+            if (chunkOff < 0x2000) {
+                for (size_t pOff = 0; pOff + sizeof(uintptr_t) <= bytes.size() && logged < maxLogged; pOff += sizeof(uintptr_t)) {
+                    uintptr_t subPtr = 0;
+                    std::memcpy(&subPtr, bytes.data() + pOff, sizeof(subPtr));
+                    if (!Mem::IsValid(subPtr)) continue;
+
+                    const auto subBytes = Mem::ReadBytesSafe(subPtr, pageSize);
+                    if (subBytes.size() < 16) continue;
+
+                    char subPrefix[96];
+                    std::snprintf(subPrefix, sizeof(subPrefix), "%s -> +0x%zX -> ", label.c_str(), chunkOff + pOff);
+                    ScanBufferForSizeCandidates(subPrefix, subBytes, 0, width, height, logged, maxLogged);
+                }
             }
         }
 
         if (logged == 0) {
-            Logger::Log(Logger::Level::Info, "[DIAG] " + label + ": no size-like pair in the first 0x1000 bytes");
+            Logger::Log(Logger::Level::Info, "[DIAG] " + label + ": no size-like candidates found in 0x4000 or 1-level indirect 0x1000");
+        }
+        else {
+            Logger::Log(Logger::Level::Info, "[DIAG] " + label + ": logged " + std::to_string(logged) +
+                " candidate(s); compare windowed vs fullscreen runs before promoting any offset");
         }
     }
 

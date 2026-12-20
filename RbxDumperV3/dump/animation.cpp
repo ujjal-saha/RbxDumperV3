@@ -11,12 +11,14 @@ void Dump::Animation() {
 		{ "rbxassetid://121903298942078" }
 	));
 
-	uintptr_t valueOffset = Globals::offsets.get("Value", "Misc").value;
+	const auto valueOffEntry = Globals::offsets.get("Value", "Misc");
 
-	auto readTrack = [workspace, valueOffset](const char* holderName) -> uintptr_t {
-		if (!valueOffset) return 0;
+	auto readTrack = [workspace, valueOffEntry](const char* holderName) -> uintptr_t {
+		if (!valueOffEntry.found) return 0;
 		uintptr_t holder = Roblox::FindFirstChild(workspace, holderName);
-		return Mem::IsValid(holder) ? Mem::Read<uintptr_t>(holder + valueOffset) : 0;
+		uintptr_t track = 0;
+		if (Mem::IsValid(holder)) Mem::ReadChecked<uintptr_t>(holder + valueOffEntry.value, track);
+		return track;
 	};
 
 	uintptr_t animationTrack = readTrack("AnimationTrackHolder");
@@ -37,7 +39,7 @@ void Dump::Animation() {
 		));
 	}
 	else {
-		Globals::offsets.add("Animation", "AnimationTrack", 0, "unsigned __int64");
+		Globals::offsets.AddNotFound("Animation", "AnimationTrack", "unsigned __int64");
 	}
 
 	if (Mem::IsValid(animationTrack) && Mem::IsValid(animator)) {
@@ -49,16 +51,22 @@ void Dump::Animation() {
 		));
 	}
 	else {
-		Globals::offsets.add("Animator", "AnimationTrack", 0, "unsigned __int64");
+		Globals::offsets.AddNotFound("Animator", "AnimationTrack", "unsigned __int64");
 	}
 
-	uintptr_t speedOff = Helper::DoBasicScan(BasicScanConfig<float>(
+	const auto speedOff = Helper::DoBasicScan(BasicScanConfig<float>(
 		"Speed",
 		"AnimationTrack",
 		{ animationTrack },
 		{ 6.218f }
-	)).value;
-	Globals::offsets.add("TimePosition", "AnimationTrack", speedOff ? (speedOff + 4) : 0, "float");
+	));
+	Globals::offsets.AddDerived(
+		"TimePosition",
+		"AnimationTrack",
+		speedOff.found ? (speedOff.value + sizeof(float)) : 0,
+		"float",
+		speedOff.found
+	);
 
 	Helper::DoBasicScan(BasicScanConfig<bool>(
 		"Looped",
@@ -76,33 +84,38 @@ void Dump::Animation() {
 	));
 
 	uintptr_t activeAnimationsOffset = 0;
+	bool foundActive = false;
 	if (Mem::IsValid(animator)) {
-		bool found = false;
-		for (int i = 0x600; i < 0x1000; i++) {
-			uintptr_t head = Mem::Read<uintptr_t>(animator + i);
-			if (!Mem::IsValid(head)) continue;
-			uintptr_t node = Mem::Read<uintptr_t>(head);
+		for (int i = 0x600; i < 0x1000; i += sizeof(uintptr_t)) {
+			uintptr_t head = 0;
+			if (!Mem::ReadChecked<uintptr_t>(animator + i, head) || !Mem::IsValid(head)) continue;
+			uintptr_t node = 0;
+			if (!Mem::ReadChecked<uintptr_t>(head, node)) continue;
 
 			size_t guard = 0;
 			while (Mem::IsValid(node) && node != head && guard++ < 4096) {
-				uintptr_t track = Mem::Read<uintptr_t>(node + 0x10);
-				if (Mem::IsValid(track) && Roblox::GetName(track) == "Animation") {
+				uintptr_t track = 0;
+				if (Mem::ReadChecked<uintptr_t>(node + 0x10, track) &&
+					Mem::IsValid(track) && Roblox::GetName(track) == "Animation") {
 					activeAnimationsOffset = i;
-					found = true;
+					foundActive = true;
 					break;
 				}
 
-				uintptr_t next = Mem::Read<uintptr_t>(node);
-				if (next == node) break;
+				uintptr_t next = 0;
+				if (!Mem::ReadChecked<uintptr_t>(node, next) || next == node) break;
 				node = next;
 			}
 
-			if (found) break;
+			if (foundActive) break;
 		}
 	}
 
-	if (!activeAnimationsOffset) {
-		Logger::Log(Logger::Level::Warning, "Failed to find Animator::ActiveAnimations");
+	if (foundActive) {
+		Globals::offsets.Add("ActiveAnimations", "Animator", activeAnimationsOffset, "unsigned __int64");
 	}
-	Globals::offsets.add("ActiveAnimations", "Animator", activeAnimationsOffset, "unsigned __int64");
+	else {
+		Logger::Log(Logger::Level::Warning, "Failed to find Animator::ActiveAnimations");
+		Globals::offsets.AddNotFound("ActiveAnimations", "Animator", "unsigned __int64");
+	}
 }

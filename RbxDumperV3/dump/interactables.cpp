@@ -25,7 +25,7 @@ void Dump::Interactables() {
 		{ 0.282f },
 		0x0,
 		0x1000,
-		0x1,
+		0x0,
 		false,
 		0.01f
 	));
@@ -37,7 +37,7 @@ void Dump::Interactables() {
 		{ 10.882f },
 		0x0,
 		0x1000,
-		0x1,
+		0x0,
 		false,
 		0.01f
 	));
@@ -82,7 +82,7 @@ void Dump::Interactables() {
 		{ 32.211f },
 		0x0,
 		0x1000,
-		0x1,
+		0x0,
 		false,
 		0.01f
 	));

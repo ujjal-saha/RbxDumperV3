@@ -22,18 +22,44 @@ vector<string> splitString2(const string& input, char delimiter) {
 
 void Dump::Players() {
 	uintptr_t players = Roblox::FindFirstChild(Globals::dataModel, "Players");
-	uintptr_t localPlayer = Roblox::GetFirstChild(players);
+	const auto playerChildren = Roblox::GetChildren(players);
+	uintptr_t candidateLocalPlayer = 0;
 
-	Helper::DoBasicScan(BasicScanConfig<uintptr_t>(
+	if (playerChildren.size() == 1) {
+		candidateLocalPlayer = playerChildren[0];
+	}
+	else if (playerChildren.size() > 1) {
+		// On a multi-player server, only the local player replicates PlayerGui/Backpack.
+		for (uintptr_t p : playerChildren) {
+			if (Mem::IsValid(Roblox::FindFirstChild(p, "PlayerGui")) ||
+				Mem::IsValid(Roblox::FindFirstChild(p, "Backpack"))) {
+				candidateLocalPlayer = p;
+				break;
+			}
+		}
+		if (!candidateLocalPlayer) {
+			candidateLocalPlayer = playerChildren[0];
+		}
+		Logger::Log(Logger::Level::Info, "Players has " + to_string(playerChildren.size()) +
+			" players; selected local player candidate: " + Roblox::GetName(candidateLocalPlayer));
+	}
+
+	const auto localPlayerOffset = Helper::DoBasicScan(BasicScanConfig<uintptr_t>(
 		"LocalPlayer",
 		"Player",
 		{ players },
-		{ localPlayer }
+		{ candidateLocalPlayer },
+		0x0, 0x1000, 0x0, false, 0.001f, { "players" }
 	));
+
+	uintptr_t localPlayer = localPlayerOffset.found ? Roblox::GetLocalPlayer() : 0;
+	if (!Mem::IsValid(localPlayer) && Mem::IsValid(candidateLocalPlayer)) {
+		localPlayer = candidateLocalPlayer;
+	}
 
 	uintptr_t workspace = Roblox::FindFirstChild(Globals::dataModel, "Workspace");
 
-    uintptr_t userIdFolder = Roblox::FindFirstChild(workspace, "UserID");
+	uintptr_t userIdFolder = Roblox::FindFirstChild(workspace, "UserID");
 	uintptr_t userId = 0;
 	bool parsedUserId = false;
 	try {
@@ -48,10 +74,11 @@ void Dump::Players() {
 			"UserId",
 			"Player",
 			{ localPlayer },
-			{ userId }
+			{ userId },
+			0x0, 0x1000, 0x0, false, 0.001f, { "localPlayer" }
 		));
 	} else {
-		Globals::offsets.add("UserId", "Player", 0, "unsigned __int64");
+		Globals::offsets.AddNotFound("UserId", "Player", "unsigned __int64");
 	}
 
 	uintptr_t displayNameFolder = Roblox::FindFirstChild(workspace, "DisplayName");
@@ -135,13 +162,15 @@ void Dump::Players() {
 			"AccountAge",
 			"Player",
 			{ localPlayer },
-			{ accountAge }
+			{ accountAge },
+			0x0, 0x1000, 0x0, false, 0.001f, { "localPlayer" }
 		));
 	} else {
-		Globals::offsets.add("AccountAge", "Player", 0, "int");
+		Globals::offsets.AddNotFound("AccountAge", "Player", "int");
 	}
 
 	uintptr_t humanoid = Roblox::FindFirstChild(character, "Humanoid");
+	uintptr_t rHumanoid = Roblox::FindFirstChild(workspace, "Humanoid");
 
 	Helper::DoBasicScan(BasicScanConfig<float>(
 		"Health",
@@ -169,7 +198,7 @@ void Dump::Players() {
 		"Humanoid",
 		{ humanoid },
 		{ 18.827f },
-		walkspeedOffset.value ? walkspeedOffset.value + 1 : 0
+		walkspeedOffset.found ? walkspeedOffset.value + sizeof(float) : 0
 	));
 
 	Helper::DoBasicScan(BasicScanConfig<float>(
@@ -186,13 +215,21 @@ void Dump::Players() {
 		{ 7.812f }
 	));
 
-	Helper::DoBasicScan(BasicScanConfig<float>(
+	// Scan HipHeight against the test place NPC Humanoid instead of the local player's avatar.
+	// Note: Dumper9000 needs a script setting Workspace.Humanoid.HipHeight = 1.998 on this NPC.
+	const auto hipHeightOff = Helper::DoBasicScan(BasicScanConfig<float>(
 		"HipHeight",
 		"Humanoid",
-		{ humanoid },
+		{ rHumanoid },
 		{ 1.998f },
-		0x100
+		0x100, 0x1000, 0x0, false, 0.001f, { "Workspace.Humanoid (NPC)" }
 	));
+	if (!hipHeightOff.found) {
+		Logger::Log(Logger::Level::Warning,
+			"[PLACE-NOTE] Humanoid::HipHeight now scans NPC Workspace.Humanoid for 1.998f; "
+			"add a script in the test place setting Workspace.Humanoid.HipHeight = 1.998");
+		Globals::offsets.FlagOffset("HipHeight", "Humanoid", "test place NPC script needed (HipHeight = 1.998)");
+	}
 
 	Helper::DoBasicScan(BasicScanConfig<float>(
 		"MaxSlopeAngle",
@@ -201,7 +238,6 @@ void Dump::Players() {
 		{ 89.9f }
 	));
 
-	uintptr_t rHumanoid = Roblox::FindFirstChild(workspace, "Humanoid");
 	uintptr_t rig = Roblox::FindFirstChild(workspace, "Rig");
 	uintptr_t rigHumanoid = Roblox::FindFirstChild(rig, "Humanoid");
 
@@ -374,7 +410,7 @@ void Dump::Players() {
 		"Humanoid",
 		{ humanoid, rHumanoid, rigHumanoid, rHumanoid2, rHumanoid3, rHumanoid4 },
 		{ false, true, false, true, false, true },
-		autoRotateOffset.value ? autoRotateOffset.value + 1 : 0
+		autoRotateOffset.found ? autoRotateOffset.value + 1 : 0
 	));
 
 	Helper::DoBasicScan(BasicScanConfig<Vector3>(
@@ -391,13 +427,66 @@ void Dump::Players() {
 		{ Roblox::FindFirstChild(workspace, "Position") }
 	));
 
-	Helper::DoBasicScan(BasicScanConfig<double>(
-		"WalkTimer",
-		"Humanoid",
-		{ rHumanoid4 },
-		{ 8.f },
-		0x3f0
-	));
+	// Self-calibrating WalkTimer: check for an 8-byte aligned double that changes over time
+	// between two reads instead of matching an exact hardcoded 8.0.
+	{
+		uintptr_t walkTimerTarget = Mem::IsValid(rHumanoid4) ? rHumanoid4 : humanoidNoob;
+		vector<uintptr_t> walkTimerCandidates;
+		if (Mem::IsValid(walkTimerTarget)) {
+			struct DoubleSample { uintptr_t off; double v1; };
+			vector<DoubleSample> samples;
+			for (uintptr_t off = 0x100; off < 0x1000; off += sizeof(double)) {
+				bool overlaps = false;
+				for (const auto& existing : Globals::offsets.offsets) {
+					if (!existing.found || existing.catagory != "Humanoid") continue;
+					const uintptr_t exEnd = existing.value + RbxDumper::OffsetList::GetTypeSize(existing.type);
+					if (off < exEnd && (off + sizeof(double)) > existing.value) {
+						overlaps = true;
+						break;
+					}
+				}
+				if (overlaps) continue;
+
+				double v1 = 0.0;
+				if (Mem::ReadChecked<double>(walkTimerTarget + off, v1) &&
+					std::isfinite(v1) && v1 >= 0.0 && v1 <= 1.0e6) {
+					samples.push_back({ off, v1 });
+				}
+			}
+
+			if (!samples.empty()) {
+				Sleep(250);
+				for (const auto& s : samples) {
+					double v2 = 0.0;
+					if (Mem::ReadChecked<double>(walkTimerTarget + s.off, v2) &&
+						std::isfinite(v2) && v2 >= 0.0 && v2 <= 1.0e6 &&
+						std::abs(v2 - s.v1) > 1e-6) {
+						walkTimerCandidates.push_back(s.off);
+						Logger::Log(Logger::Level::Info,
+							"WalkTimer candidate +0x" + Helper::FormatOffsetList({ s.off }).substr(2) +
+							": " + to_string(s.v1) + " -> " + to_string(v2));
+					}
+				}
+			}
+		}
+
+		if (walkTimerCandidates.size() == 1) {
+			Globals::offsets.Add("WalkTimer", "Humanoid", walkTimerCandidates[0], "double");
+		}
+		else if (walkTimerCandidates.size() > 1) {
+			Logger::Log(Logger::Level::Warning,
+				"[AMBIGUOUS] Humanoid::WalkTimer had " + to_string(walkTimerCandidates.size()) +
+				" changing doubles: " + Helper::FormatOffsetList(walkTimerCandidates));
+			Globals::offsets.Add(RbxDumper::Offset(
+				"WalkTimer", "Humanoid", walkTimerCandidates[0], "double",
+				RbxDumper::OffsetStatus::Found, true, true,
+				"ambiguous (" + to_string(walkTimerCandidates.size()) + " changing doubles)"));
+		}
+		else {
+			Logger::Log(Logger::Level::Warning, "Failed to find Humanoid::WalkTimer (no changing double found)");
+			Globals::offsets.AddNotFound("WalkTimer", "Humanoid", "double");
+		}
+	}
 
 	RbxDumper::Offset humanoidState = Helper::DoRTTIScan(RTTIScanConfig(
 		"HumanoidState",
@@ -407,12 +496,16 @@ void Dump::Players() {
 		"int"
 	));
 
-	uintptr_t humanoidStatePtr = (Mem::IsValid(humanoid) && humanoidState.value) ? Mem::Read<uintptr_t>(humanoid + humanoidState.value) : 0;
+	uintptr_t humanoidStatePtr = 0;
+	if (Mem::IsValid(humanoid) && humanoidState.found) {
+		Mem::ReadChecked<uintptr_t>(humanoid + humanoidState.value, humanoidStatePtr);
+	}
 	Helper::DoBasicScan(BasicScanConfig<int>(
 		"HumanoidStateID",
 		"Humanoid",
 		{ humanoidStatePtr },
-		{ 8 }
+		{ 8 },
+		0x0, 0x1000, 0x0, false, 0.001f, { "humanoidStatePtr" }
 	));
 
 	Helper::DoBasicScan(BasicScanConfig<int>(
@@ -487,31 +580,71 @@ void Dump::Players() {
 			{ mouseHitPos }
 		));
 	} else {
-		Globals::offsets.add("TargetPoint", "Humanoid", 0, "Vector3");
+		Globals::offsets.AddNotFound("TargetPoint", "Humanoid", "Vector3");
 	}
 
 	uintptr_t stats = Roblox::FindFirstChild(Globals::dataModel, "Stats");
 	uintptr_t stats2 = Roblox::FindFirstChild(stats, "PerformanceStats");
 	uintptr_t pingBase = Roblox::FindFirstChild(stats2, "Ping");
 
-	uintptr_t pingOffset = 0x50;
-	bool foundPing = false;
+	// Self-calibrating StatsItem::Value: read candidate doubles twice ~500ms apart,
+	// accept plausible values (1..2000 ms) that stay finite across both reads.
+	struct PingSample { uintptr_t off; double v1; double v2; };
+	vector<PingSample> pingCandidates;
 	if (Mem::IsValid(pingBase)) {
-		while (pingOffset < 0x1000) {
-			double ping = Mem::Read<double>(pingBase + pingOffset);
-			if (isInRange(ping, 30.f, 60.f)) {
-				foundPing = true;
-				break;
+		vector<pair<uintptr_t, double>> firstPass;
+		for (uintptr_t off = 0x50; off < 0x1000; off += sizeof(double)) {
+			double v1 = 0.0;
+			if (Mem::ReadChecked<double>(pingBase + off, v1) &&
+				std::isfinite(v1) && isInRange(v1, 1.0, 2000.0)) {
+				firstPass.push_back({ off, v1 });
 			}
+		}
 
-			pingOffset++;
+		if (!firstPass.empty()) {
+			Sleep(500);
+			for (const auto& [off, v1] : firstPass) {
+				double v2 = 0.0;
+				if (Mem::ReadChecked<double>(pingBase + off, v2) &&
+					std::isfinite(v2) && isInRange(v2, 1.0, 2000.0)) {
+					pingCandidates.push_back({ off, v1, v2 });
+				}
+			}
 		}
 	}
-	if (!foundPing) {
-		pingOffset = 0;
-		Logger::Log(Logger::Level::Warning, "Failed to find StatsItem::Value");
+
+	if (pingCandidates.size() == 1) {
+		Logger::Log(Logger::Level::Info, "StatsItem::Value ping sample: " +
+			to_string(pingCandidates[0].v1) + " -> " + to_string(pingCandidates[0].v2) + " ms");
+		Globals::offsets.Add("Value", "StatsItem", pingCandidates[0].off, "double");
 	}
-	Globals::offsets.add("Value", "StatsItem", pingOffset, "double");
+	else if (pingCandidates.size() > 1) {
+		vector<PingSample> changed;
+		std::ostringstream desc;
+		for (size_t idx = 0; idx < pingCandidates.size(); ++idx) {
+			const auto& p = pingCandidates[idx];
+			if (idx > 0) desc << ", ";
+			desc << "0x" << std::hex << p.off << std::dec << " (" << p.v1 << " -> " << p.v2 << " ms)";
+			if (std::abs(p.v2 - p.v1) > 1e-6) changed.push_back(p);
+		}
+		Logger::Log(Logger::Level::Info, "StatsItem::Value candidates: " + desc.str());
+
+		if (changed.size() == 1) {
+			Globals::offsets.Add("Value", "StatsItem", changed[0].off, "double");
+		}
+		else {
+			Logger::Log(Logger::Level::Warning,
+				"[AMBIGUOUS] StatsItem::Value matched " + to_string(pingCandidates.size()) + " plausible doubles");
+			Globals::offsets.Add(RbxDumper::Offset(
+				"Value", "StatsItem", pingCandidates[0].off, "double",
+				RbxDumper::OffsetStatus::Found, true, true,
+				"ambiguous (" + to_string(pingCandidates.size()) + " candidates)"));
+		}
+	}
+	else {
+		Logger::Log(Logger::Level::Warning, "Failed to find StatsItem::Value");
+		Globals::offsets.AddNotFound("Value", "StatsItem", "double");
+	}
 
 	uintptr_t backpack = Roblox::FindFirstChild(localPlayer, "Backpack");
 

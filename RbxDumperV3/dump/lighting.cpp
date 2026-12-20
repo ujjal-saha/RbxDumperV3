@@ -15,7 +15,7 @@ void Dump::Lighting() {
 		{ -0.00897f },
 		0x0,
 		0x1000,
-		0x1,
+		0x0,
 		false,
 		0.0001f
 	));
@@ -27,7 +27,7 @@ void Dump::Lighting() {
 		{ 2.54f },
 		0x0,
 		0x1000,
-		0x1,
+		0x0,
 		false,
 		0.01f
 	));
@@ -53,7 +53,7 @@ void Dump::Lighting() {
 		{ 722.1f },
 		0x0,
 		0x1000,
-		0x1,
+		0x0,
 		false,
 		0.1f
 	));
@@ -65,7 +65,7 @@ void Dump::Lighting() {
 		{ 100000.f },
 		0x0,
 		0x1000,
-		0x1,
+		0x0,
 		false,
 		0.1f
 	));
@@ -77,7 +77,7 @@ void Dump::Lighting() {
 		{ Color3{ 0.752941f, 0.752941f, 0.752941f } },
 		0x0,
 		0x1000,
-		0x1,
+		0x0,
 		false,
 		0.01f
 	));
@@ -89,7 +89,7 @@ void Dump::Lighting() {
 		{ Color3{ 0.541f, 0.541f, 0.541f } },
 		0x0,
 		0x1000,
-		0x1,
+		0x0,
 		false,
 		0.01f
 	));
@@ -101,7 +101,7 @@ void Dump::Lighting() {
 		{ Color3{ 0.502f, 0.502f, 0.502f } },
 		0x0,
 		0x1000,
-		0x1,
+		0x0,
 		false,
 		0.01f
 	));
@@ -113,7 +113,7 @@ void Dump::Lighting() {
 		{ Color3{ 0.121569f, 0.705882f, 0.207843f } },
 		0x0,
 		0x1000,
-		0x1,
+		0x0,
 		false,
 		0.01f
 	));
@@ -125,7 +125,7 @@ void Dump::Lighting() {
 		{ Color3{ 0.070588f, 0.062745f, 0.027451f } },
 		0x0,
 		0x1000,
-		0x1,
+		0x0,
 		false,
 		0.01f
 	));
@@ -137,7 +137,7 @@ void Dump::Lighting() {
 		{ 2.13f },
 		0x0,
 		0x1000,
-		0x1,
+		0x0,
 		false,
 		0.01f
 	));
@@ -149,25 +149,32 @@ void Dump::Lighting() {
 		{ 115.231f },
 		0x0,
 		0x1000,
-		0x1,
+		0x0,
 		false,
 		1.f
 	));
 
+	bool foundLightColor = false;
 	if (Mem::IsValid(lighting)) {
-		for (int i = 0; i < 0x1000; i++) {
-			Color3 col = Mem::Read<Color3>(lighting + i);
+		for (int i = 0x120; i < 0x1000; i += sizeof(float)) {
+			Color3 col{};
+			if (!Mem::ReadChecked<Color3>(lighting + i, col)) continue;
+			if (!std::isfinite(col.r) || !std::isfinite(col.g) || !std::isfinite(col.b)) continue;
 			if (!isValidChannel(col.r)) continue;
 			if (!isValidChannel(col.g)) continue;
 			if (!isValidChannel(col.b)) continue;
 
 			if (abs(col.r - 0.75f) <= 0.01f &&
 				abs(col.g - 0.75f) <= 0.01f &&
-				abs(col.b - 0.75f) <= 0.01f && i >= 0x120) {
-				Globals::offsets.add("LightColor", "Lighting", i, "Color3");
+				abs(col.b - 0.75f) <= 0.01f) {
+				Globals::offsets.Add("LightColor", "Lighting", i, "Color3");
+				foundLightColor = true;
 				break;
 			}
 		}
+	}
+	if (!foundLightColor) {
+		Globals::offsets.AddNotFound("LightColor", "Lighting", "Color3");
 	}
 
 	uintptr_t gradientTop = 0;
@@ -175,53 +182,64 @@ void Dump::Lighting() {
 	bool foundGrad1 = false;
 	bool foundGrad2 = false;
 	if (Mem::IsValid(lighting)) {
-		for (int i = 0; i < 0x1000; i++) {
-			Vector3 val = Mem::Read<Vector3>(lighting + i);
+		for (int i = 0; i < 0x1000; i += sizeof(float)) {
+			Vector3 val{};
+			if (!Mem::ReadChecked<Vector3>(lighting + i, val)) continue;
+			if (!std::isfinite(val.x) || !std::isfinite(val.y) || !std::isfinite(val.z)) continue;
 
 			if (abs(val.x - 0.0151139f) <= 0.01f &&
 				abs(val.y - -0.026178f) <= 0.01f &&
 				abs(val.z - 0.999543f) <= 0.01f && !foundLight) {
 				foundLight = true;
-				Globals::offsets.add("LightDirection", "Lighting", i, "Vector3");
+				Globals::offsets.Add("LightDirection", "Lighting", i, "Vector3");
 			}
 
-			if (val.x == 1 && val.y == 1 && val.z == 1 && !foundGrad1) {
+			if (val.x == 1.f && val.y == 1.f && val.z == 1.f && !foundGrad1) {
 				gradientTop = i;
 				foundGrad1 = true;
-				Globals::offsets.add("GradientTop", "Lighting", i, "Color3");
-				i += static_cast<int>(sizeof(Vector3)) - 1;
+				Globals::offsets.Add("GradientTop", "Lighting", i, "Color3");
+				i += static_cast<int>(sizeof(Vector3)) - static_cast<int>(sizeof(float));
 			}
-			else if (val.x == 1 && val.y == 1 && val.z == 1 && !foundGrad2) {
+			else if (val.x == 1.f && val.y == 1.f && val.z == 1.f && !foundGrad2) {
 				foundGrad2 = true;
-				Globals::offsets.add("GradientBottom", "Lighting", i, "Color3");
+				Globals::offsets.Add("GradientBottom", "Lighting", i, "Color3");
 			}
 		}
 	}
+	if (!foundLight) Globals::offsets.AddNotFound("LightDirection", "Lighting", "Vector3");
+	if (!foundGrad1) Globals::offsets.AddNotFound("GradientTop", "Lighting", "Color3");
+	if (!foundGrad2) Globals::offsets.AddNotFound("GradientBottom", "Lighting", "Color3");
 
 	Helper::DoBasicScan(BasicScanConfig<bool>(
 		"GlobalShadows",
 		"Lighting",
 		{ lighting },
 		{ true },
-		gradientTop > (sizeof(Vector3) + 0x2) ? gradientTop - sizeof(Vector3) - 0x2 : 0x0
+		(foundGrad1 && gradientTop > (sizeof(Vector3) + 0x2)) ? gradientTop - sizeof(Vector3) - 0x2 : 0x0
 	));
 
-	uintptr_t moonPosOffset = Helper::DoBasicScan(BasicScanConfig<Vector3>(
+	const auto moonPosEntry = Helper::DoBasicScan(BasicScanConfig<Vector3>(
 		"MoonPosition",
 		"Lighting",
 		{ lighting },
 		{ Vector3(-0.0151139f, 0.026178f, 0.999543f) }
-	)).value;
+	));
 
-	uintptr_t sunPosOffset = Helper::DoBasicScan(BasicScanConfig<Vector3>(
+	const auto sunPosEntry = Helper::DoBasicScan(BasicScanConfig<Vector3>(
 		"SunPosition",
 		"Lighting",
 		{ lighting },
 		{ Vector3(0.0151139f, -0.026178f, 0.999543f) },
-		moonPosOffset > (sizeof(Vector3) + 0x2) ? moonPosOffset - sizeof(Vector3) - 0x2 : 0x0
-	)).value;
+		(moonPosEntry.found && moonPosEntry.value > (sizeof(Vector3) + 0x4)) ? moonPosEntry.value - sizeof(Vector3) - 0x4 : 0x0
+	));
 
-	Globals::offsets.add("Source", "Lighting", sunPosOffset >= 0x4 ? sunPosOffset - 0x4 : 0, "int");
+	Globals::offsets.AddDerived(
+		"Source",
+		"Lighting",
+		(sunPosEntry.found && sunPosEntry.value >= 0x4) ? sunPosEntry.value - 0x4 : 0,
+		"int",
+		sunPosEntry.found && sunPosEntry.value >= 0x4
+	);
 
 	Helper::DoBasicScan(BasicScanConfig<uintptr_t>(
 		"Sky",
@@ -282,7 +300,7 @@ void Dump::Lighting() {
 		{ 21.f },
 		0x0,
 		0x1000,
-		0x1,
+		0x0,
 		false,
 		1.f
 	));
@@ -294,7 +312,7 @@ void Dump::Lighting() {
 		{ 11.f },
 		0x0,
 		0x1000,
-		0x1,
+		0x0,
 		false,
 		1.f
 	));
@@ -320,7 +338,7 @@ void Dump::Lighting() {
 		{ Vector3{ 123.f, 22.f, 83.f } },
 		0x0,
 		0x1000,
-		0x1,
+		0x0,
 		false,
 		0.01f
 	));
@@ -332,7 +350,7 @@ void Dump::Lighting() {
 		{ 3000 },
 		0x0,
 		0x1000,
-		0x1,
+		0x0,
 		false,
 		1.f
 	));
@@ -406,12 +424,12 @@ void Dump::Lighting() {
 	uintptr_t bloom3 = Roblox::FindFirstChild(lighting, "Bloom3");
 	uintptr_t bloom4 = Roblox::FindFirstChild(lighting, "Bloom4");
 
-	uintptr_t enabledOffset = Helper::DoBasicScan(BasicScanConfig<bool>(
+	const auto enabledEntry = Helper::DoBasicScan(BasicScanConfig<bool>(
 		"Enabled",
 		"BloomEffect",
 		{ bloom, bloom2, bloom3, bloom4 },
 		{ true, false, false, false }
-	)).value;
+	));
 
 	uintptr_t depthOfField = Roblox::FindFirstChild(lighting, "DepthOfField");
 	Helper::DoBasicScan(BasicScanConfig<float>(
@@ -442,7 +460,7 @@ void Dump::Lighting() {
 		{ 9.875f }
 	));
 
-	Globals::offsets.add("Enabled", "DepthOfFieldEffect", enabledOffset, "bool");
+	Globals::offsets.AddDerived("Enabled", "DepthOfFieldEffect", enabledEntry.value, "bool", enabledEntry.found);
 
 	uintptr_t sunRays = Roblox::FindFirstChild(lighting, "SunRays");
 	Helper::DoBasicScan(BasicScanConfig<float>(
@@ -459,7 +477,7 @@ void Dump::Lighting() {
 		{ 0.827f }
 	));
 
-	Globals::offsets.add("Enabled", "SunRaysEffect", enabledOffset, "bool");
+	Globals::offsets.AddDerived("Enabled", "SunRaysEffect", enabledEntry.value, "bool", enabledEntry.found);
 
 	uintptr_t colorCorrection = Roblox::FindFirstChild(lighting, "ColorCorrection");
 
@@ -484,7 +502,7 @@ void Dump::Lighting() {
 		{ Color3(126, 139, 82) }
 	));
 
-	Globals::offsets.add("Enabled", "ColorCorrectionEffect", enabledOffset, "bool");
+	Globals::offsets.AddDerived("Enabled", "ColorCorrectionEffect", enabledEntry.value, "bool", enabledEntry.found);
 
 	uintptr_t colorGrading = Roblox::FindFirstChild(lighting, "ColorGrading");
 	uintptr_t colorGrading2 = Roblox::FindFirstChild(lighting, "ColorGrading2");
@@ -498,7 +516,7 @@ void Dump::Lighting() {
 		{ 0, 0, 1, 1 }
 	));
 
-	Globals::offsets.add("Enabled", "ColorGradingEffect", enabledOffset, "bool");
+	Globals::offsets.AddDerived("Enabled", "ColorGradingEffect", enabledEntry.value, "bool", enabledEntry.found);
 
 	uintptr_t blurEffect = Roblox::FindFirstChild(lighting, "Blur");
 
@@ -509,5 +527,5 @@ void Dump::Lighting() {
 		{ 32.213f }
 	));
 
-	Globals::offsets.add("Enabled", "BlurEffect", enabledOffset, "bool");
+	Globals::offsets.AddDerived("Enabled", "BlurEffect", enabledEntry.value, "bool", enabledEntry.found);
 }

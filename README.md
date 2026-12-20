@@ -1,8 +1,8 @@
 <div align="center">
 
-# RbxDumperV2 — patched fork, v3.0.0
+# RbxDumperV3 — patched fork of RbxDumperV2, v3.0.0
 
-**An offset and FFlag dumper for Roblox, fixed for build `version-c1f9d027352b4852`**
+**An offset and FFlag dumper for Roblox, patched for build `version-c1f9d027352b4852`**
 
 ![Build](https://img.shields.io/badge/Roblox%20build-c1f9d027352b4852-blue)
 ![Version](https://img.shields.io/badge/version-3.0.0-brightgreen)
@@ -40,7 +40,7 @@ this fork stays GPLv3 and keeps the original `LICENSE` file. The changes are lis
 
 ## 📖 What this does
 
-RbxDumperV2 attaches read-only to a running Roblox client and finds where things live in memory.
+RbxDumperV3 attaches read-only to a running Roblox client and finds where things live in memory.
 It writes the result as offset lists and FFlag lists.
 
 - Opens the game with `PROCESS_VM_READ | PROCESS_QUERY_INFORMATION` only.
@@ -52,8 +52,9 @@ Output files in `version-<hash>/`:
 
 | File | Content |
 |---|---|
-| `Offsets.txt`, `Offsets.hpp`, `Offsets.cs` | Offsets in text, C++ and C# form |
-| `Offsets.json`, `OffsetsHex.json` | Offsets as decimal and hex JSON |
+| `Offsets.txt`, `Offsets.hpp`, `Offsets.cs` | Resolved, derived, and placeholder offsets in text, C++ and C# form (failed scans omitted) |
+| `Offsets.json`, `OffsetsHex.json` | Offsets as decimal and hex JSON (`null` for unresolved) |
+| `Unresolved.txt` | List of all unresolved offsets (`NotFound`) |
 | `FFlags.*`, `FFlagsHex.json` | The dumped FFlags |
 | `Types.json`, `Struct.hpp` | Type info and generated structs |
 | `Logs/<date>.log` | Full log of the run |
@@ -70,12 +71,10 @@ The dumper was built for an earlier client. On `version-c1f9d027352b4852` it bro
    On this build the pointer lives past that (`FakeDataModel::Pointer = 0x940d350`, and `TaskScheduler::Pointer`
    was already at `0x939d9e8`).
 3. **Fix.** The scan now reads the PE section table and walks the real non-executable sections.
-4. **Result.** The DataModel resolved, `FakeDataModel::RealDataModel = 0x1f8` was found, and the dump grew to
-   **394 offsets and 15540 FFlags**.
-5. **Follow-ups.** Two more things were fixed or explained along the way: `Player::LocaleId` needs `config.json`
-   to match your account, and `Camera::Position` depended on an avatar-specific test value.
-6. **Proof.** A checker was added that reads the game back through the dumped offsets. On the last run it reported
-   `pass=14 fail=0 skip=0`.
+4. **Result (pre-patch run).** The DataModel resolved, `FakeDataModel::RealDataModel = 0x1f8` was found, and the
+   checker reported `pass=14 fail=0 skip=0`.
+5. **Follow-ups in this patch.** Made `NotFound` / `Placeholder` / `Derived` / `Flagged` explicit, fixed scan alignment,
+   checked reads, epsilon handling, overlap exclusions, self-calibrating environment scans, RTTI robustness, and structural verification.
 
 ---
 
@@ -83,14 +82,23 @@ The dumper was built for an earlier client. On `version-c1f9d027352b4852` it bro
 
 | File | Change |
 |---|---|
-| `RbxDumperV2/lib/rtti.cpp` | `rtti::scan` walks the module's non-executable PE sections one page at a time instead of the fixed window. An unreadable page is skipped, never treated as zeros. Falls back to the old window only if the PE headers can't be read. |
-| `RbxDumperV2/dump/camera.cpp` | `Camera::Position` is taken from `Rotation + 0x24` (a CFrame is rotation then position) and checked for sanity. The old fixed-value scan stays as a fallback. |
-| `RbxDumperV2/dump/verify.cpp` | **New.** The checker described below. |
-| `RbxDumperV2/dump/dump.h`, `main.cpp`, `RbxDumperV2/CMakeLists.txt` | Declare and call `Dump::Verify()` after the dump, and add `verify.cpp` to the build. |
-| `RbxDumperV2/classes/helper.h`, `helper.cpp` | `LogSizeCandidates` and `LogVec3Candidates`, logging-only diagnostics (`[DIAG]` lines). They never write offsets. |
-| `RbxDumperV2/dump/pointerDump.cpp` | One call to `LogSizeCandidates` for `VisualEngine`. |
-| `RbxDumperV2/globals.h` | `dumperVersion` raised from `2.2.5` to `3.0.0`. The console window title and the header of the output files (`.hpp`, `.cs`, `.json`) show the new version. |
-| `config.json` | `localeId` changed from `GB` to `IN` for this account. Set it to your own. |
+| `CMakeLists.txt`, `run_dumper.bat` | Pointed `add_subdirectory` and runner paths to `RbxDumperV3` and `build/`. |
+| `RbxDumperV3/lib/mem.hpp` | Added `ReadChecked` and `ReadStringChecked` so failed or partial reads are never treated as zeros inside scans. |
+| `RbxDumperV3/lib/rtti.hpp`, `RbxDumperV3/lib/rtti.cpp` | Exposed `rtti::getDataRanges()`, checked partial reads of COL and `TypeDescriptor`, cached non-module page misses, and handled `.?AU` struct demangling. |
+| `RbxDumperV3/classes/vectors.h` | Added epsilon-aware `Equals(..., eps)` with `std::isfinite` checks across vector/color/matrix types. |
+| `RbxDumperV3/classes/offset.h`, `RbxDumperV3/classes/offset.cpp` | Added `found`, `OffsetStatus` (`Found`/`NotFound`/`Placeholder`/`Derived`), `flagged`, `Unresolved.txt` export, `null`/omission of unresolved offsets, versioned headers (`RbxDumperV3` + `Globals::dumperVersion`), and `RunStructuralChecks`. |
+| `RbxDumperV3/classes/helper.h`, `RbxDumperV3/classes/helper.cpp` | Defaulted `step` to `alignof(T)`, enforced alignment, honored epsilon for `Color3` and structs, excluded same-class overlaps, logged/rejected low-entropy ambiguity, named invalid target index/variable, and extended `LogSizeCandidates` (`0x4000`, 1-level pointer indirect, swapped/half/reciprocal/rect forms, `[DIAG]` only). |
+| `RbxDumperV3/classes/roblox.h`, `RbxDumperV3/classes/roblox.cpp` | Added `Roblox::GetLocalPlayer()` using the located `LocalPlayer` offset and checked reads in `GetChildren`/`GetName`. |
+| `RbxDumperV3/dump/pointerDump.cpp`, `general.cpp`, `lighting.cpp`, `interactables.cpp`, `parts.cpp`, `animation.cpp`, `mouse.cpp`, `meshContentProvider.cpp` | Marked placeholders and derived offsets, replaced `0x1` step overrides with aligned steps, flagged `Primitive::Validate`, and used `GetLocalPlayer()` / `ReadChecked`. |
+| `RbxDumperV3/dump/dataModel.cpp` | Scanned `ServerIP` before `GameLoaded` to reject `0x5e8` overlap, read `TaskScheduler::MaxFPS` first, and self-calibrated `RunService::HeartbeatTask` / `HeartbeatFPS` across `1..1000` fps. |
+| `RbxDumperV3/dump/pointerDump.cpp`, `RbxDumperV3/dump/scripts.cpp` | Added scans for `PlayerConfigurer::Pointer`, `RenderView::VisualEngine`, `RenderView::DeviceD3D11` and `ModuleScript::IsCoreScript` (see Current status). |
+| `RbxDumperV3/lib/rtti.cpp` | If the RTTI type descriptor read crosses into an unreadable page, only the class name bytes are read instead of failing. |
+| `RbxDumperV3/dump/workspace.cpp` | Widened `AirProperties` and `Primitives` to full `World` (`0x0..0x1000`) + `Workspace` fallback; tolerated null slots, stride `0x8`/`0x10`, lifted 8192 cap, and tolerance matching for `Primitives`. |
+| `RbxDumperV3/dump/fflags.cpp` | Replaced fixed `0x7000000..0x9000000` scan with `rtti::getDataRanges()`. |
+| `RbxDumperV3/dump/players.cpp` | Handled multi-player servers for `LocalPlayer`, moved `HipHeight` to NPC `Workspace.Humanoid`, self-calibrated `StatsItem::Value` (two reads ~500ms apart, `1..2000` ms) and `Humanoid::WalkTimer` (changing double). |
+| `RbxDumperV3/dump/ui.cpp` | Used `Roblox::GetLocalPlayer()`, logged missing `Freecam`/`Enabled`/`NotEnabled`, scanned `BackgroundTransparency` before `BorderColor3`, and fixed `scaleFromBaseResolution` (`abs = scale*W + offsetPx`, 58px y-inset). |
+| `RbxDumperV3/dump/scripts.cpp` | Added MD5 regex scan (`^[0-9a-f]{32}$`) for `ModuleScript::Hash` and diagnostic-only structural fallback for `ByteCode`. |
+| `RbxDumperV3/dump/verify.cpp`, `RbxDumperV3/main.cpp` | Kept all 14 live checks, added whole-set alignment/overlap checks, printed `found / unresolved / placeholder / derived / flagged` counts, and wrote `Unresolved.txt`. |
 
 ---
 
@@ -99,8 +107,8 @@ The dumper was built for an earlier client. On `version-c1f9d027352b4852` it bro
 ### 1. Build
 
 ```cmd
-cmake -B cmake-build-release -DCMAKE_BUILD_TYPE=Release
-cmake --build cmake-build-release --config Release
+cmake -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
 ```
 
 Requirements: Windows x64, MSVC, CMake 3.16 or newer, C++20. Zydis `v4.1.1` is fetched by CMake.
@@ -114,11 +122,11 @@ Requirements: Windows x64, MSVC, CMake 3.16 or newer, C++20. Zydis `v4.1.1` is f
     "placeId": 113264082193197,
     "gameId": 8220026920,
     "creatorId": 8979812863,
-    "localeId": "IN"
+    "localeId": "GB"
 }
 ```
 
-`localeId` must match the locale of **your** Roblox account, or `Player::LocaleId` will not be found.
+`localeId` ships as `GB`. Change it to the locale of **your** Roblox account (for example `IN`), or `Player::LocaleId` will not be found.
 
 ### 3. Run
 
@@ -138,39 +146,66 @@ Open the newest file in `Logs/` and search for `[VERIFY]`.
 | `SKIP` | A prerequisite was missing, so it was not checked. |
 | `MANUAL` | A value printed for you to compare by eye (username, user ID, locale, health, walkspeed). |
 
-The last line is a summary: `[VERIFY] DONE | pass=N fail=N skip=N`.
-
-The checker covers a chosen set of offsets, not all of them. It checks:
-
-- The Instance chain (children, names, class name).
-- `DataModel::Workspace` with `Instance::Parent`.
-- `PlaceId`, `GameId` and `CreatorId` against `config.json`.
-- `LocalPlayer` and `UserId`, plus `Humanoid::Health/MaxHealth/Walkspeed`.
-- Camera: `CurrentCamera`, `Rotation`, `CameraSubject`, `FieldOfView`.
-- `Camera::Position` against the character's `HumanoidRootPart` position, read through a different offset chain.
+The checker prints `[VERIFY] DONE | pass=N fail=N skip=N`, followed by alignment/overlap diagnostics (`[ALIGN]` / `[OVERLAP]`)
+and `[VERIFY] OFFSETS | found=N unresolved=N placeholder=N derived=N flagged=N`.
 
 ---
 
 ## ✅ Current status
 
-Last run on `version-c1f9d027352b4852`: **394 offsets, 15540 FFlags, `[VERIFY] pass=14 fail=0 skip=0`.**
+> **Note:** Scans that match a bool, byte or near-zero value and have several candidates keep the first match and are flagged as ambiguous. Set `kRejectAmbiguousLowEntropy` to `true` in `classes/helper.h` to report them as not found instead; on the 2026-12-20 run that dropped 35 offsets that an earlier run had found.
+>
+> **Note:** The numbers below come from a run on 2026-12-20 on `version-c1f9d027352b4852`, in the Dumper9000 place with the camera untouched.
+> The code builds with MSVC and runs, but only the 14 `[VERIFY]` checks were confirmed against the live game.
+> Everything else was found by scanning and is not independently verified.
 
-Still **not found** on this build (they show as `0x0` and must not be used):
+### Coverage
 
-- `VisualEngine::Dimensions`, `Camera::Viewport`, `Camera::ViewportSize`, `GuiBase2D::AbsoluteSize` / `AbsolutePosition`
-- `RunService::HeartbeatTask`, `World::Primitives`, `AirProperties` (and `AirProperties::GlobalWind`)
-- `Humanoid::HipHeight`, `Humanoid::WalkTimer`, `Primitive::Flags`
-- `GuiObject::ScreenGui_Enabled`, `ModuleScript::Hash`, the Instance attribute offsets
-- `ScriptContext::RequireBypass`, `ModuleScript::IsCoreScript`, `ByteCode` offsets
+| | Count | Share of 400 |
+|---|---|---|
+| Offsets with a value (found 345 + derived 26) | 371 | 92.8% |
+| Unfound | 25 | 6.3% |
+| Placeholders (hard-coded `0x0`) | 4 | 1.0% |
+| **Offsets with a value and not flagged ambiguous** | **312** | **78.0%** |
 
-Two offsets appear and disappear between runs (`BasePart::Shape`, `StatsItem::Value`, and at times `GuiObject::Visible`),
-so some scans depend on in-game state.
-A zero in the output can mean "found at 0" or "not found". For example, `Instance::Name = 0x0` is believed to be a
-real value, because `NameContainer = 0x68`. Check the log warnings.
+- 59 of the 371 are flagged as ambiguous: several places matched and the first was kept, so they may be wrong.
+- `[VERIFY] DONE | pass=14 fail=0 skip=0`.
+- 15540 FFlags were dumped. There is no known total, so no percentage is given.
+- Counts change between runs, because some scans depend on in-game state (for example `BasePart::Shape`,
+  `Primitive::Flags` and `GuiObject::BorderColor3` come and go).
 
-The window-size offsets were checked at both `1920x991` and fullscreen `1920x1080`, and the diagnostic found no
-size-like pair in the first `0x1000` bytes of `VisualEngine` or `Camera`. They live somewhere else and need a
-ReClass.NET or IDA look.
+- **Placeholders** (hard-coded `0x0`, not scanned; upstream stopped dumping these and no derivation is known yet):
+  `RenderView::LightingValid`, `RenderView::SkyValid`, `ScriptContext::RequireBypass`, `MouseService::SensitivityPointer`.
+- **Newly scanned** (each is accepted only when exactly one candidate qualifies). Result of the 2026-12-20 run on
+  `version-c1f9d027352b4852`: `PlayerConfigurer::Pointer = 0x92d0bd8`, `RenderView::VisualEngine = 0x20` and
+  `RenderView::DeviceD3D11 = 0x10` were found (the class behind the last one reads back as `RBX::Graphics::DeviceD3D11`).
+  `ModuleScript::IsCoreScript` was not found: it compared a normal ModuleScript with 3 core ModuleScripts, got 14 raw byte candidates, and 0 survived the filters.
+  The first three are found, not independently verified.
+- **Derived / Assumed** (calculated from another offset or fixed constant):
+  `GuiBase2D::AbsoluteRotation`, `WindowInputState::CapsLock`, `AnimationTrack::TimePosition`,
+  `MouseService::InputObject2`, `ByteCode::Size`, `ByteCode::Pointer`, `Primitive::Validate` (also flagged),
+  `Camera::Position` (when derived from `Rotation + 0x24`), `Lighting::Source`, `Lighting` `Enabled` copies
+  (`DepthOfFieldEffect`, `SunRaysEffect`, `ColorCorrectionEffect`, `ColorGradingEffect`, `BlurEffect`),
+  `Instance::This`, `Instance::ChildrenEnd`, `Instance::ClassName`, `DataModel::ToRenderView2`,
+  `PrimitiveFlags::*`, `LRUNode::Next`, `FileMeshData::AABBMax` / `VerticesEnd` / `FacesEnd`, `FFlagList::ToFlag`.
+
+- **Unresolved** (failed in the pre-patch `2026-12-19` run; exported as `null` in JSON and listed in `Unresolved.txt`):
+  `VisualEngine::Dimensions`, `Camera::Viewport`, `Camera::ViewportSize`, `GuiBase2D::AbsoluteSize`,
+  `RunService::HeartbeatTask`, `RunService::HeartbeatFPS`, `World::AirProperties`, `AirProperties::AirDensity`,
+  `AirProperties::GlobalWind`, `World::Primitives`, `Humanoid::HipHeight`, `Humanoid::WalkTimer`,
+  `StatsItem::Value`, `Primitive::Flags`, `BasePart::Shape`, `GuiObject::ScreenGui_Enabled`,
+  `ModuleScript::Hash`, `LocalScript::ByteCode`, `ModuleScript::ByteCode`, `Script::ByteCode`,
+  and the Instance attribute offsets (`ComponentMap`, `AttributesMap::*`, `Attribute::*`).
+
+- **Suspect / Flagged** (wrong, misaligned, or colliding in the pre-patch `2026-12-19` run; rejected or flagged by the updated scans and `Verify.cpp`):
+  - `DataModel::GameLoaded = 0x5e8` (was `DataModel::ServerIP + 0x18`, the `std::string` capacity slot `31`; now excluded via overlap check)
+  - `GuiObject::BorderColor3 = 0x2e4` (collided with `GuiObject::BackgroundTransparency = 0x2e4`; now excluded via scan order + overlap check)
+  - `Humanoid::TargetPoint = 0x3` (misaligned `Vector3`; rejected by `alignof` step/alignment check)
+  - `Sky::MoonAngularSize = 0x46` (misaligned `float`; rejected by `alignof` step/alignment check)
+  - `ColorCorrectionEffect::Contrast = 0x7f` (misaligned `float`; rejected by `alignof` step/alignment check)
+  - `Primitive::Validate = 0x6` (misaligned `unsigned __int64` and mislabeled; flagged)
+  - `Humanoid::Sit` and `Humanoid::RequiresNeck` (both `0x1d6` due to identical bool scan patterns; collision flagged)
+  - `Humanoid::HipHeight` (now targets NPC `Workspace.Humanoid` instead of the local player's avatar; test place needs a script setting `Workspace.Humanoid.HipHeight = 1.998`)
 
 ---
 
@@ -180,8 +215,7 @@ ReClass.NET or IDA look.
   every Roblox update.
 - **Read-only.** The dumper cannot write to the game process.
 - **Test place values.** Many scans match values from the Dumper9000 place. Running elsewhere will leave offsets unfound.
-- **Built and run by the user.** The patched code was not compiled in the environment where it was written. The results above
-  come from runs on the author's machine.
+- **Not built or run here.** Rebuild locally on Windows x64 with MSVC and run against the test place to inspect the new `Logs/` and `Unresolved.txt`.
 
 ---
 

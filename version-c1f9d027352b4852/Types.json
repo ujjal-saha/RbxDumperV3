@@ -1,9 +1,9 @@
 {
     "Source": "https://offsets.imtheo.lol",
     "Roblox Version": "version-c1f9d027352b4852",
-    "Dumper Version": "2.2.5",
-    "Dumped With": "RbxDumperV2",
-    "Dumped At": "22:21 19/12/2026",
+    "Dumper Version": "3.0.0",
+    "Dumped With": "RbxDumperV3 (fork of RbxDumperV2)",
+    "Dumped At": "10:31 20/12/2026",
     "Source Code": "https://git.imtheo.lol/theo/RbxDumperV2",
     "Discord": "https://offsets.imtheo.lol/discord",
     "Types": {
@@ -18,12 +18,15 @@
             "Pointer": "unsigned __int64",
             "Dimensions": "Vector2",
             "ViewMatrix": "ViewMatrix_t",
-            "RenderView": "unknown",
+            "RenderView": "unsigned __int64",
             "FakeDataModel": "unsigned __int64"
         },
         "FakeDataModel": {
             "Pointer": "unsigned __int64",
             "RealDataModel": "unsigned __int64"
+        },
+        "PlayerConfigurer": {
+            "Pointer": "unsigned __int64"
         },
         "RenderView": {
             "LightingValid": "bool",
@@ -34,20 +37,11 @@
         "ScriptContext": {
             "RequireBypass": "unknown"
         },
-        "ModuleScript": {
-            "IsCoreScript": "unknown",
-            "GUID": "string",
-            "Hash": "string",
-            "ByteCode": "unsigned __int64"
-        },
         "MouseService": {
             "SensitivityPointer": "float",
             "InputObject": "unsigned __int64",
             "InputObject2": "unsigned __int64",
             "MousePosition": "Vector2"
-        },
-        "PlayerConfigurer": {
-            "Pointer": "unsigned __int64"
         },
         "Instance": {
             "This": "unsigned __int64",
@@ -58,13 +52,23 @@
             "Parent": "unsigned __int64",
             "ClassDescriptor": "unsigned __int64",
             "ClassName": "string",
-            "ClassBase": "unsigned __int64"
+            "ClassBase": "unsigned __int64",
+            "ComponentMap": "unsigned __int64"
         },
         "Misc": {
             "StringLength": "int",
             "Adornee": "unsigned __int64",
             "Value": "string",
             "AnimationId": "string"
+        },
+        "AttributesMap": {
+            "Length": "unsigned __int64",
+            "Attributes": "unsigned __int64"
+        },
+        "Attribute": {
+            "Key": "unsigned __int64",
+            "Value": "unsigned __int64",
+            "Size": "unsigned __int64"
         },
         "HandleAdornment": {
             "CFrame": "CFrame"
@@ -73,12 +77,12 @@
             "PlaceId": "unsigned __int64",
             "GameId": "unsigned __int64",
             "CreatorId": "unsigned __int64",
+            "ServerIP": "string",
             "GameLoaded": "unsigned __int64",
             "JobId": "string",
             "Workspace": "unsigned __int64",
             "ScriptContext": "unsigned __int64",
             "PlaceVersion": "int",
-            "ServerIP": "string",
             "ToRenderView1": "unsigned __int64",
             "ToRenderView2": "unsigned __int64",
             "ToRenderView3": "unsigned __int64",
@@ -104,7 +108,7 @@
             "worldStepsPerSec": "float",
             "FallenPartsDestroyHeight": "float",
             "AirProperties": "unsigned __int64",
-            "Primitives": "unknown"
+            "Primitives": "unsigned __int64"
         },
         "AirProperties": {
             "AirDensity": "float",
@@ -369,11 +373,11 @@
             "Text": "string",
             "RichText": "string",
             "BackgroundColor3": "Color3",
+            "BackgroundTransparency": "float",
             "BorderColor3": "Color3",
             "TextColor3": "Color3",
             "LayoutOrder": "int",
             "ZIndex": "int",
-            "BackgroundTransparency": "float",
             "Rotation": "float"
         },
         "GuiBase2D": {
@@ -517,35 +521,41 @@
             "Size": "unsigned __int64",
             "Pointer": "unsigned __int64"
         },
+        "ModuleScript": {
+            "GUID": "string",
+            "Hash": "string",
+            "IsCoreScript": "bool",
+            "ByteCode": "unsigned __int64"
+        },
         "Script": {
             "GUID": "string",
             "Hash": "string",
             "ByteCode": "unsigned __int64"
         },
         "MeshContentProvider": {
-            "LRUHolder": "unknown"
+            "LRUHolder": "unsigned __int64"
         },
         "LRUHolder": {
-            "MemEnforcedLRUCache": "unknown"
+            "MemEnforcedLRUCache": "unsigned __int64"
         },
         "MemEnforcedLRUCache": {
-            "Head": "unknown"
+            "Head": "unsigned __int64"
         },
         "LRUNode": {
-            "Next": "unknown",
-            "AssetID": "unknown",
-            "CachedItem": "unknown"
+            "Next": "unsigned __int64",
+            "AssetID": "string",
+            "CachedItem": "unsigned __int64"
         },
         "CachedItem": {
-            "FileMeshData": "unknown"
+            "FileMeshData": "unsigned __int64"
         },
         "FileMeshData": {
-            "AABBMin": "unknown",
-            "AABBMax": "unknown",
-            "Vertices": "unknown",
-            "VerticesEnd": "unknown",
-            "Faces": "unknown",
-            "FacesEnd": "unknown"
+            "AABBMin": "Vector3",
+            "AABBMax": "Vector3",
+            "Vertices": "unsigned __int64",
+            "VerticesEnd": "unsigned __int64",
+            "Faces": "unsigned __int64",
+            "FacesEnd": "unsigned __int64"
         }
     }
 }

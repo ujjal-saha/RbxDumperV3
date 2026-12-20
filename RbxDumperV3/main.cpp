@@ -149,6 +149,7 @@ int main(const int argc, char* argv[])
 
     Globals::offsets.dumpToFile(basePath + "Types.json", RbxDumper::FileType::TYPESJSON);
     Globals::offsets.dumpToFile(basePath + "Struct.hpp", RbxDumper::FileType::STRUCTHPP);
+    Globals::offsets.dumpToFile(basePath + "Unresolved.txt", RbxDumper::FileType::UNRESOLVEDTXT);
 
     Globals::fflagOffsets.dumpToFile(basePath + "FFlags.txt", RbxDumper::FileType::TXT);
     Globals::fflagOffsets.dumpToFile(basePath + "FFlags.hpp", RbxDumper::FileType::HPP);
@@ -156,9 +157,25 @@ int main(const int argc, char* argv[])
     Globals::fflagOffsets.dumpToFile(basePath + "FFlags.json", RbxDumper::FileType::JSON, false);
     Globals::fflagOffsets.dumpToFile(basePath + "FFlagsHex.json", RbxDumper::FileType::JSON);
 
+    size_t foundCnt = 0, unresolvedCnt = 0, placeholderCnt = 0, derivedCnt = 0, flaggedCnt = 0;
+    Globals::offsets.GetCounts(foundCnt, unresolvedCnt, placeholderCnt, derivedCnt, flaggedCnt);
+
+    const auto unresolvedList = Globals::offsets.GetUnresolved();
+    if (!unresolvedList.empty()) {
+        string unresolvedNames;
+        for (size_t i = 0; i < unresolvedList.size(); ++i) {
+            if (i > 0) unresolvedNames += ", ";
+            unresolvedNames += unresolvedList[i].catagory + "::" + unresolvedList[i].name;
+        }
+        Logger::Log(Logger::Level::Warning, "Unresolved (" + to_string(unresolvedList.size()) + "): " + unresolvedNames);
+    }
+
     const auto endTime = chrono::high_resolution_clock::now();
     const chrono::duration<double> duration = endTime - startTime;
-    const string message = "Dumped " + to_string(Globals::offsets.offsets.size()) + " offsets and " + to_string(Globals::fflagOffsets.offsets.size()) + " FFlags in " + to_string(duration.count()) + "s";
+    const string message = "Dumped " + to_string(foundCnt + derivedCnt) + " offsets (found=" + to_string(foundCnt) +
+        ", derived=" + to_string(derivedCnt) + ", placeholder=" + to_string(placeholderCnt) +
+        ", unresolved=" + to_string(unresolvedCnt) + ", flagged=" + to_string(flaggedCnt) +
+        ") and " + to_string(Globals::fflagOffsets.offsets.size()) + " FFlags in " + to_string(duration.count()) + "s";
     Logger::Log(Logger::Level::Success, message);
 
     Mem::Shutdown();

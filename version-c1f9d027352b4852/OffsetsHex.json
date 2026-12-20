@@ -1,12 +1,16 @@
 {
     "Source": "https://offsets.imtheo.lol",
     "Roblox Version": "version-c1f9d027352b4852",
-    "Dumper Version": "2.2.5",
-    "Dumped With": "RbxDumperV2",
-    "Dumped At": "22:21 19/12/2026",
+    "Dumper Version": "3.0.0",
+    "Dumped With": "RbxDumperV3 (fork of RbxDumperV2)",
+    "Dumped At": "10:31 20/12/2026",
     "Source Code": "https://git.imtheo.lol/theo/RbxDumperV2",
     "Discord": "https://offsets.imtheo.lol/discord",
-    "Total Offsets": 394,
+    "Total Offsets": 371,
+    "Unresolved": 25,
+    "Placeholders": 4,
+    "Derived": 26,
+    "Flagged": 59,
     "Offsets": {
         "TaskScheduler": {
             "Pointer": "0x939d9e8",
@@ -17,7 +21,7 @@
         },
         "VisualEngine": {
             "Pointer": "0x8e87878",
-            "Dimensions": "0x0",
+            "Dimensions": null,
             "ViewMatrix": "0x1b0",
             "RenderView": "0xc50",
             "FakeDataModel": "0xaf0"
@@ -26,29 +30,23 @@
             "Pointer": "0x940d350",
             "RealDataModel": "0x1f8"
         },
+        "PlayerConfigurer": {
+            "Pointer": "0x92d0bd8"
+        },
         "RenderView": {
             "LightingValid": "0x0",
             "SkyValid": "0x0",
-            "VisualEngine": "0x0",
-            "DeviceD3D11": "0x0"
+            "VisualEngine": "0x20",
+            "DeviceD3D11": "0x10"
         },
         "ScriptContext": {
             "RequireBypass": "0x0"
-        },
-        "ModuleScript": {
-            "IsCoreScript": "0x0",
-            "GUID": "0xb8",
-            "Hash": "0x0",
-            "ByteCode": "0x0"
         },
         "MouseService": {
             "SensitivityPointer": "0x0",
             "InputObject": "0xe8",
             "InputObject2": "0xf8",
             "MousePosition": "0xbc"
-        },
-        "PlayerConfigurer": {
-            "Pointer": "0x0"
         },
         "Instance": {
             "This": "0x8",
@@ -59,13 +57,23 @@
             "Parent": "0x60",
             "ClassDescriptor": "0x18",
             "ClassName": "0x8",
-            "ClassBase": "0x1b8"
+            "ClassBase": "0x1b8",
+            "ComponentMap": null
         },
         "Misc": {
             "StringLength": "0x10",
             "Adornee": "0xd8",
             "Value": "0xa0",
             "AnimationId": "0xa8"
+        },
+        "AttributesMap": {
+            "Length": null,
+            "Attributes": null
+        },
+        "Attribute": {
+            "Key": null,
+            "Value": null,
+            "Size": null
         },
         "HandleAdornment": {
             "CFrame": "0x100"
@@ -74,20 +82,20 @@
             "PlaceId": "0x1a8",
             "GameId": "0x1a0",
             "CreatorId": "0x198",
-            "GameLoaded": "0x5e8",
+            "ServerIP": "0x5d0",
+            "GameLoaded": "0x608",
             "JobId": "0x108",
             "Workspace": "0x168",
             "ScriptContext": "0x450",
             "PlaceVersion": "0x1c4",
-            "ServerIP": "0x5d0",
             "ToRenderView1": "0x1e0",
             "ToRenderView2": "0x8",
             "ToRenderView3": "0x28",
             "PrimitiveCount": "0x460"
         },
         "RunService": {
-            "HeartbeatTask": "0x0",
-            "HeartbeatFPS": "0x0"
+            "HeartbeatTask": "0xc8",
+            "HeartbeatFPS": "0x80"
         },
         "RenderJob": {
             "RenderView": "0x1e0",
@@ -104,12 +112,12 @@
             "Gravity": "0x298",
             "worldStepsPerSec": "0x8f8",
             "FallenPartsDestroyHeight": "0x28c",
-            "AirProperties": "0x0",
-            "Primitives": "0x0"
+            "AirProperties": "0x2b0",
+            "Primitives": "0x320"
         },
         "AirProperties": {
-            "AirDensity": "0x0",
-            "GlobalWind": "0x0"
+            "AirDensity": "0x18",
+            "GlobalWind": "0x3c"
         },
         "Terrain": {
             "GrassLength": "0x218",
@@ -212,7 +220,7 @@
             "ModelInstance": "0x2d0",
             "Team": "0x310",
             "TeamColor": "0x3ec",
-            "LocaleId": "0x100",
+            "LocaleId": null,
             "AccountAge": "0x394",
             "MinZoomDistance": "0x3a4",
             "MaxZoomDistance": "0x3a0",
@@ -229,7 +237,7 @@
             "WalkspeedCheck": "0x39c",
             "JumpPower": "0x19c",
             "JumpHeight": "0x198",
-            "HipHeight": "0x0",
+            "HipHeight": null,
             "MaxSlopeAngle": "0x1a4",
             "SeatPart": "0xf0",
             "HumanoidRootPart": "0x460",
@@ -249,17 +257,17 @@
             "AutomaticScalingEnabled": "0x1ce",
             "BreakJointsOnDeath": "0x1d0",
             "EvaluateStateMachine": "0x1d1",
-            "RequiresNeck": "0x1d6",
+            "RequiresNeck": "0x1d7",
             "AutoJumpEnabled": "0x1cc",
             "AutoRotate": "0x1cd",
             "IsWalking": "0xa3e",
             "MoveToPoint": "0x158",
             "MoveToPart": "0x100",
-            "WalkTimer": "0x0",
+            "WalkTimer": null,
             "HumanoidState": "0x8a8",
             "HumanoidStateID": "0x20",
             "FloorMaterial": "0x178",
-            "TargetPoint": "0x3"
+            "TargetPoint": "0x14"
         },
         "Seat": {
             "Occupant": "0x200"
@@ -272,7 +280,7 @@
             "TurnSpeed": "0x218"
         },
         "StatsItem": {
-            "Value": "0x0"
+            "Value": "0x98"
         },
         "Tool": {
             "Tooltip": "0x460",
@@ -281,7 +289,7 @@
             "Enabled": "0x4b1",
             "CanBeDropped": "0x4b0",
             "ManualActivationOnly": "0x4b2",
-            "RequiresHandle": "0x4b3"
+            "RequiresHandle": "0x355"
         },
         "Clothing": {
             "Template": "0xe8",
@@ -300,14 +308,14 @@
             "FieldOfView": "0x128",
             "ImagePlaneDepth": "0x2d4",
             "CameraType": "0x120",
-            "Viewport": "0x0",
-            "ViewportSize": "0x0"
+            "Viewport": null,
+            "ViewportSize": null
         },
         "BasePart": {
             "Primitive": "0x178",
             "Transparency": "0x118",
             "Color3": "0x11c",
-            "Shape": "0x0",
+            "Shape": null,
             "Massless": "0x122",
             "CastShadow": "0x120",
             "Locked": "0x121",
@@ -319,7 +327,7 @@
             "Owner": "0x220",
             "Size": "0x1c4",
             "Rotation": "0xb0",
-            "Flags": "0x0",
+            "Flags": null,
             "Material": "0x256",
             "AssemblyLinearVelocity": "0xe0",
             "AssemblyAngularVelocity": "0xec"
@@ -362,24 +370,24 @@
             "Icon": "0xb0"
         },
         "GuiObject": {
-            "ScreenGui_Enabled": "0x0",
+            "ScreenGui_Enabled": null,
             "Position": "0x2a8",
             "Size": "0x2c8",
-            "Visible": "0x730",
+            "Visible": null,
             "Image": "0x670",
             "Text": "0xa38",
             "RichText": "0x7d0",
             "BackgroundColor3": "0x2d8",
-            "BorderColor3": "0x2e4",
+            "BackgroundTransparency": "0x2e4",
+            "BorderColor3": null,
             "TextColor3": "0xae8",
             "LayoutOrder": "0x314",
             "ZIndex": "0x33c",
-            "BackgroundTransparency": "0x2e4",
             "Rotation": "0xd0"
         },
         "GuiBase2D": {
-            "AbsoluteSize": "0x0",
-            "AbsolutePosition": "0xa8",
+            "AbsoluteSize": null,
+            "AbsolutePosition": null,
             "AbsoluteRotation": "0xd0"
         },
         "UserInputService": {
@@ -425,10 +433,10 @@
             "SkyboxRt": "0x1a0",
             "SkyboxUp": "0x1d0",
             "SunAngularSize": "0x224",
-            "MoonAngularSize": "0x46",
+            "MoonAngularSize": "0x22c",
             "SunTextureId": "0x200",
             "MoonTextureId": "0xb0",
-            "SkyboxOrientation": "0x220",
+            "SkyboxOrientation": null,
             "StarCount": "0x230"
         },
         "Atmosphere": {
@@ -459,7 +467,7 @@
         },
         "ColorCorrectionEffect": {
             "Brightness": "0xdc",
-            "Contrast": "0x7f",
+            "Contrast": "0xe4",
             "TintColor": "0xd0",
             "Enabled": "0x98"
         },
@@ -512,16 +520,22 @@
         "LocalScript": {
             "GUID": "0xb8",
             "Hash": "0x188",
-            "ByteCode": "0x0"
+            "ByteCode": null
         },
         "ByteCode": {
             "Size": "0x28",
             "Pointer": "0x18"
         },
+        "ModuleScript": {
+            "GUID": "0xb8",
+            "Hash": null,
+            "IsCoreScript": null,
+            "ByteCode": null
+        },
         "Script": {
             "GUID": "0xb8",
             "Hash": "0x188",
-            "ByteCode": "0x0"
+            "ByteCode": null
         },
         "MeshContentProvider": {
             "LRUHolder": "0xc0"

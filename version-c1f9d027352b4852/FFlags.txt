@@ -1,5 +1,5 @@
 FFlagList::Pointer = 0x8b03ad8
-FFlagList::ToFlag = 0x30
+FFlagList::ToFlag = 0x30 [derived]
 FFlagList::ToValue = 0x20
 FFlags::LuauJitInlineSmallFunSize = 0x872ae70
 FFlags::EnableWebGPUChecks = 0x86ef230

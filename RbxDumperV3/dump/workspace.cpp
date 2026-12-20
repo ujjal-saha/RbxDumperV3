@@ -8,15 +8,15 @@ void Dump::Workspace() {
 	bool foundWorld = false;
 	if (Mem::IsValid(workspace)) {
 		while (pointer2Offset < 0x1000) {
-			uintptr_t pointer2 = Mem::Read<uintptr_t>(workspace + pointer2Offset);
-			if (!Mem::IsValid(pointer2)) {
-				pointer2Offset++;
+			uintptr_t pointer2 = 0;
+			if (!Mem::ReadChecked<uintptr_t>(workspace + pointer2Offset, pointer2) || !Mem::IsValid(pointer2)) {
+				pointer2Offset += sizeof(uintptr_t);
 				continue;
 			}
 
-			for (int i = 0; i < 0x300; i++) {
-				float gravity = Mem::Read<float>(pointer2 + i);
-				if (abs(gravity - 165.231f) <= 0.001f) {
+			for (int i = 0; i < 0x300; i += sizeof(float)) {
+				float gravity = 0.0f;
+				if (Mem::ReadChecked<float>(pointer2 + i, gravity) && std::isfinite(gravity) && abs(gravity - 165.231f) <= 0.001f) {
 					realGravityOffset = i;
 					foundWorld = true;
 					break;
@@ -24,39 +24,46 @@ void Dump::Workspace() {
 			}
 
 			if (foundWorld) break;
-			pointer2Offset++;
+			pointer2Offset += sizeof(uintptr_t);
 		}
 	}
-	if (!foundWorld) {
-		pointer2Offset = 0;
+	if (foundWorld) {
+		Globals::offsets.Add("World", "Workspace", pointer2Offset, "unsigned __int64");
+		Globals::offsets.Add("Gravity", "World", realGravityOffset, "float");
+	}
+	else {
 		Logger::Log(Logger::Level::Warning, "Failed to find Workspace::World");
+		Globals::offsets.AddNotFound("World", "Workspace", "unsigned __int64");
+		Globals::offsets.AddNotFound("Gravity", "World", "float");
 	}
 
-	Globals::offsets.add("World", "Workspace", pointer2Offset, "unsigned __int64");
-	Globals::offsets.add("Gravity", "World", realGravityOffset, "float");
-
-	uintptr_t world = (foundWorld && Mem::IsValid(workspace)) ? Mem::Read<uintptr_t>(workspace + pointer2Offset) : 0;
+	uintptr_t world = 0;
+	if (foundWorld && Mem::IsValid(workspace)) {
+		Mem::ReadChecked<uintptr_t>(workspace + pointer2Offset, world);
+	}
 
 	Helper::DoBasicScan(BasicScanConfig<float>(
 		"worldStepsPerSec",
 		"World",
 		{ world },
 		{ 240.f },
-		0x600
+		0x600, 0x1000, 0x0, false, 0.001f, { "world" }
 	));
 
 	Helper::DoBasicScan(BasicScanConfig<float>(
 		"FallenPartsDestroyHeight",
 		"World",
 		{ world },
-		{ -231.232f }
+		{ -231.232f },
+		0x0, 0x1000, 0x0, false, 0.001f, { "world" }
 	));
 
 	Helper::DoBasicScan(BasicScanConfig<float>(
 		"ReadOnlyGravity",
 		"Workspace",
 		{ workspace },
-		{ 165.231f }
+		{ 165.231f },
+		0x0, 0x1000, 0x0, false, 0.001f, { "workspace" }
 	));
 
 	uintptr_t gameTimeFolder = Roblox::FindFirstChild(workspace, "GameTime");
@@ -76,43 +83,69 @@ void Dump::Workspace() {
 			"Workspace",
 			{ workspace },
 			{ realGameTime },
-			0x0, 0x1000, 0x1, false, 2.f
+			0x0, 0x1000, 0x0, false, 2.f, { "workspace" }
 		));
 	} else {
-		Globals::offsets.add("DistributedGameTime", "Workspace", 0, "double");
+		Globals::offsets.AddNotFound("DistributedGameTime", "Workspace", "double");
 	}
 
+	// Widen AirProperties scan to full World object (0x0..0x1000), and fallback to Workspace itself.
 	uintptr_t airOffset = 0;
 	uintptr_t airDensityOffset = 0;
-	if (Mem::IsValid(world)) {
-		for (int i = 0x50; i < 0x250; i++) {
-			uintptr_t air = Mem::Read<uintptr_t>(world + i);
-			if (!Mem::IsValid(air)) continue;
+	uintptr_t air = 0;
+	bool foundAir = false;
+	bool airOnWorkspace = false;
 
-			bool found = false;
-			for (int j = 0x8; j < 0x100; j++) {
-				float airDensity = Mem::Read<float>(air + j);
-				if (abs(airDensity - 0.201f) <= 0.001f) {
+	auto tryFindAirProperties = [&](uintptr_t ownerBase, bool isWorkspace) -> bool {
+		if (!Mem::IsValid(ownerBase)) return false;
+		for (int i = 0x0; i < 0x1000; i += sizeof(uintptr_t)) {
+			uintptr_t candidateAir = 0;
+			if (!Mem::ReadChecked<uintptr_t>(ownerBase + i, candidateAir) || !Mem::IsValid(candidateAir)) continue;
+
+			for (int j = 0x8; j < 0x200; j += sizeof(float)) {
+				float airDensity = 0.0f;
+				if (Mem::ReadChecked<float>(candidateAir + j, airDensity) &&
+					std::isfinite(airDensity) &&
+					abs(airDensity - 0.201f) <= 0.001f) {
 					airOffset = i;
 					airDensityOffset = j;
-					found = true;
-					break;
+					air = candidateAir;
+					airOnWorkspace = isWorkspace;
+					return true;
 				}
 			}
-
-			if (found) break;
 		}
+		return false;
+	};
+
+	foundAir = tryFindAirProperties(world, false);
+	if (!foundAir) {
+		foundAir = tryFindAirProperties(workspace, true);
 	}
 
-	Globals::offsets.add("AirProperties", "World", airOffset, "unsigned __int64");
-	Globals::offsets.add("AirDensity", "AirProperties", airDensityOffset, "float");
+	if (foundAir) {
+		if (airOnWorkspace) {
+			Logger::Log(Logger::Level::Info, "AirProperties found on Workspace (not World)");
+			Globals::offsets.Add("AirProperties", "Workspace", airOffset, "unsigned __int64");
+			Globals::offsets.AddNotFound("AirProperties", "World", "unsigned __int64");
+		}
+		else {
+			Globals::offsets.Add("AirProperties", "World", airOffset, "unsigned __int64");
+		}
+		Globals::offsets.Add("AirDensity", "AirProperties", airDensityOffset, "float");
+	}
+	else {
+		Logger::Log(Logger::Level::Warning, "Failed to find World::AirProperties");
+		Globals::offsets.AddNotFound("AirProperties", "World", "unsigned __int64");
+		Globals::offsets.AddNotFound("AirDensity", "AirProperties", "float");
+	}
 
-	uintptr_t air = (airOffset && Mem::IsValid(world)) ? Mem::Read<uintptr_t>(world + airOffset) : 0;
 	Helper::DoBasicScan(BasicScanConfig<Vector3>(
 		"GlobalWind",
 		"AirProperties",
 		{ air },
-		{ Vector3(154.632f, 155.632f, 156.632f) }
+		{ Vector3(154.632f, 155.632f, 156.632f) },
+		0x0, 0x1000, 0x0, false, 0.001f, { "airProperties" }
 	));
 
 	uintptr_t primCountFolder = Roblox::FindFirstChild(workspace, "PrimCount");
@@ -124,34 +157,105 @@ void Dump::Workspace() {
 		Logger::Log(Logger::Level::Warning, "Failed to parse PrimCount");
 	}
 
+	// Widen Primitives scan to full World object (0x0..0x1000) and fallback to Workspace,
+	// tolerating null slots, allowing stride 0x8 and 0x10, lifting the 8192 cap,
+	// and accepting counts within a small tolerance of PrimCount.
 	uintptr_t primitivesPointer2Offset = 0;
-	if (Mem::IsValid(world) && primCount >= 0) {
-		for (int pointer2 = 0x150; pointer2 < 0x300; pointer2 += 8) {
-			uintptr_t primitivesPointer2 = Mem::Read<uintptr_t>(world + pointer2);
-			if (!Mem::IsValid(primitivesPointer2)) continue;
+	bool foundPrimitives = false;
+	bool primitivesOnWorkspace = false;
 
-			int totalPrims2 = 0;
-			for (int i = 0x0; i < 0x10000; i += 0x8) {
-				uintptr_t primitive = Mem::Read<uintptr_t>(primitivesPointer2 + i);
-				if (!primitive || !Mem::IsValid(primitive)) break;
+	if (primCount >= 0) {
+		const int tol = (std::max)(5, primCount / 20);
+		const size_t maxSlots = (std::max)(static_cast<size_t>(primCount) * 4 + 1024, static_cast<size_t>(65536));
+		int bestDiff = tol + 1;
+		size_t bestStride = 0;
+		int bestCount = 0;
 
-				int isValid = Mem::Read<int>(primitive + 0x8);
-				if (isValid == 0x6) {
-					totalPrims2++;
+		auto scanPrimitivesOn = [&](uintptr_t ownerBase, bool isWorkspace) {
+			if (!Mem::IsValid(ownerBase)) return;
+			for (int pointer2 = 0x0; pointer2 < 0x1000; pointer2 += sizeof(uintptr_t)) {
+				uintptr_t primitivesPointer2 = 0;
+				if (!Mem::ReadChecked<uintptr_t>(ownerBase + pointer2, primitivesPointer2) || !Mem::IsValid(primitivesPointer2)) {
+					continue;
+				}
+
+				for (size_t stride : { size_t(0x8), size_t(0x10) }) {
+					int totalPrims = 0;
+					size_t consecutiveNullOrBad = 0;
+					bool aborted = false;
+
+					const size_t maxBytes = maxSlots * stride;
+					constexpr size_t chunkSize = 0x1000;
+					for (size_t baseByte = 0; baseByte < maxBytes && !aborted; baseByte += chunkSize) {
+						const size_t toRead = (std::min)(chunkSize, maxBytes - baseByte);
+						const auto buf = Mem::ReadBytesSafe(primitivesPointer2 + baseByte, toRead);
+						if (buf.size() < sizeof(uintptr_t)) {
+							break;
+						}
+
+						for (size_t off = 0; off + sizeof(uintptr_t) <= buf.size(); off += stride) {
+							uintptr_t primitive = 0;
+							std::memcpy(&primitive, buf.data() + off, sizeof(primitive));
+							if (!primitive || !Mem::IsValid(primitive)) {
+								if (++consecutiveNullOrBad >= 64) {
+									aborted = true;
+									break;
+								}
+								continue;
+							}
+							consecutiveNullOrBad = 0;
+
+							int isValid = 0;
+							if (Mem::ReadChecked<int>(primitive + 0x8, isValid) && isValid == 0x6) {
+								totalPrims++;
+								if (totalPrims > primCount + tol) {
+									aborted = true;
+									break;
+								}
+							}
+						}
+					}
+
+					const int diff = std::abs(totalPrims - primCount);
+					if (totalPrims > 0 && diff <= tol && diff < bestDiff) {
+						bestDiff = diff;
+						bestStride = stride;
+						bestCount = totalPrims;
+						primitivesPointer2Offset = pointer2;
+						foundPrimitives = true;
+						primitivesOnWorkspace = isWorkspace;
+						if (diff == 0) return;
+					}
 				}
 			}
+		};
 
-			if (totalPrims2 == primCount) {
-				primitivesPointer2Offset = pointer2;
-				break;
-			}
+		scanPrimitivesOn(world, false);
+		if (!foundPrimitives) {
+			scanPrimitivesOn(workspace, true);
+		}
+
+		if (foundPrimitives) {
+			Logger::Log(Logger::Level::Info,
+				"Primitives matched on " + string(primitivesOnWorkspace ? "Workspace" : "World") +
+				" (stride=0x" + to_string(bestStride) + ", count=" + to_string(bestCount) +
+				", expected=" + to_string(primCount) + ")");
 		}
 	}
-	if (!primitivesPointer2Offset) {
-		Logger::Log(Logger::Level::Warning, "Failed to find World::Primitives");
-	}
 
-	Globals::offsets.add("Primitives", "World", primitivesPointer2Offset);
+	if (foundPrimitives) {
+		if (primitivesOnWorkspace) {
+			Globals::offsets.Add("Primitives", "Workspace", primitivesPointer2Offset, "unsigned __int64");
+			Globals::offsets.AddNotFound("Primitives", "World", "unsigned __int64");
+		}
+		else {
+			Globals::offsets.Add("Primitives", "World", primitivesPointer2Offset, "unsigned __int64");
+		}
+	}
+	else {
+		Logger::Log(Logger::Level::Warning, "Failed to find World::Primitives");
+		Globals::offsets.AddNotFound("Primitives", "World", "unsigned __int64");
+	}
 
 	uintptr_t allPrimCountFolder = Roblox::FindFirstChild(workspace, "AllPrimCount");
 	uintptr_t part3 = Roblox::GetFirstChild(allPrimCountFolder);
@@ -167,10 +271,11 @@ void Dump::Workspace() {
 			"PrimitiveCount",
 			"DataModel",
 			{ Globals::dataModel },
-			{ allPrimCount }
+			{ allPrimCount },
+			0x0, 0x1000, 0x0, false, 0.001f, { "dataModel" }
 		));
 	} else {
-		Globals::offsets.add("PrimitiveCount", "DataModel", 0, "int");
+		Globals::offsets.AddNotFound("PrimitiveCount", "DataModel", "int");
 	}
 
 	uintptr_t terrain = Roblox::FindFirstChild(workspace, "Terrain");
@@ -218,25 +323,30 @@ void Dump::Workspace() {
 	));
 
 	uintptr_t materialColorsOffset = 0;
+	bool foundMatColors = false;
 	if (Mem::IsValid(terrain)) {
-		for (int i = 0; i < 0x1000; i++) {
-			uintptr_t colors = Mem::Read<uintptr_t>(terrain + i);
-			if (!Mem::IsValid(colors)) continue;
+		for (int i = 0; i < 0x1000; i += sizeof(uintptr_t)) {
+			uintptr_t colors = 0;
+			if (!Mem::ReadChecked<uintptr_t>(terrain + i, colors) || !Mem::IsValid(colors)) continue;
 
-			bool found = false;
-			for (int j = 0x10; j < 0x50; j++) {
-				ColorUint_8 color = Mem::Read<ColorUint_8>(colors + j);
-				if (color == ColorUint_8(80, 84, 84)) {
+			for (int j = 0x6; j < 0x50; j++) {
+				ColorUint_8 color{};
+				if (Mem::ReadChecked<ColorUint_8>(colors + j, color) && color == ColorUint_8(80, 84, 84)) {
 					materialColorsOffset = i;
-					found = true;
+					foundMatColors = true;
 					break;
 				}
 			}
 
-			if (found) break;
+			if (foundMatColors) break;
 		}
 	}
-	Globals::offsets.add("MaterialColors", "Terrain", materialColorsOffset, "unsigned __int64");
+	if (foundMatColors) {
+		Globals::offsets.Add("MaterialColors", "Terrain", materialColorsOffset, "unsigned __int64");
+	}
+	else {
+		Globals::offsets.AddNotFound("MaterialColors", "Terrain", "unsigned __int64");
+	}
 
 	vector<pair<string, ColorUint_8>> materials = {
 		{"Asphalt", ColorUint_8(80, 84, 84)},
@@ -262,7 +372,10 @@ void Dump::Workspace() {
 		{"WoodPlanks", ColorUint_8(172, 148, 108)}
 	};
 
-	uintptr_t materialColors = (materialColorsOffset && Mem::IsValid(terrain)) ? Mem::Read<uintptr_t>(terrain + materialColorsOffset) : 0;
+	uintptr_t materialColors = 0;
+	if (foundMatColors && Mem::IsValid(terrain)) {
+		Mem::ReadChecked<uintptr_t>(terrain + materialColorsOffset, materialColors);
+	}
 	for (const auto& [materialName, materialColor] : materials) {
 		Helper::DoBasicScan(BasicScanConfig<ColorUint_8>(
 			materialName,

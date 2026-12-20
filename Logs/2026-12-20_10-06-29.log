@@ -1,0 +1,722 @@
+[2026-12-20 10:06:29] [INFO] config.json found
+[2026-12-20 10:06:29] [INFO] Initializing...
+[2026-12-20 10:06:29] [INFO] Detected Roblox window resolution: 1920x1080
+[2026-12-20 10:06:29] [INFO] Detected Roblox max FPS: 240
+[2026-12-20 10:06:29] [INFO] Client version: version-c1f9d027352b4852
+[2026-12-20 10:06:29] [SUCCESS] Init success!
+[2026-12-20 10:06:29] [INFO] Scanning for TaskScheduler::Pointer...
+[2026-12-20 10:06:31] [INFO] Scanning for VisualEngine::Pointer && FakeDataModel::Pointer...
+[2026-12-20 10:06:32] [SUCCESS] Finished main pointer dump!
+[2026-12-20 10:06:32] [+] TaskScheduler::Pointer = 0x939d9e8 (unsigned __int64)
+[2026-12-20 10:06:32] [+] VisualEngine::Pointer = 0x8e87878 (unsigned __int64)
+[2026-12-20 10:06:32] [+] FakeDataModel::Pointer = 0x940d350 (unsigned __int64)
+[2026-12-20 10:06:32] [+] PlayerConfigurer::Pointer = 0x92d0bd8 (unsigned __int64)
+[2026-12-20 10:06:32] [+] TaskScheduler::JobStart = 0xc8 (unsigned __int64)
+[2026-12-20 10:06:32] [+] TaskScheduler::JobEnd = 0xd0 (unsigned __int64)
+[2026-12-20 10:06:32] [+] TaskScheduler::JobName = 0x18 (string)
+[2026-12-20 10:06:32] [+] FakeDataModel::RealDataModel = 0x1f8 (unsigned __int64)
+[2026-12-20 10:06:32] [SUCCESS] DataModel found at: 1367452821184
+[2026-12-20 10:06:32] [WARNING] No offset found for VisualEngine::Dimensions
+[2026-12-20 10:06:32] [WARNING] VisualEngine::Dimensions = <unresolved> (Vector2)
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine: looking for size forms near 1920.000000x1080.000000 (direct 0x4000 + 1-level pointer indirect)
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xAF0 -> +0x8A6 int16 half (w/2,h/2) = 927, 515
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xB30 -> +0xE88 int32 rect {0,0,w,h} = {0.000, 0.000, 1920.000, 1080.000}
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xB30 -> +0xE90 int32 (w,h) = 1920, 1080
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xB30 -> +0xEA0 int32 (w,h) = 1920, 1080
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xB58 -> +0xE2C int32 (h,w) = 1000, 1896
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xB58 -> +0xFEC int32 (h,w) = 1000, 1896
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xB68 -> +0xC88 int32 rect {0,0,w/2,h/2} = {0.000, 0.000, 960.000, 540.000}
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xB68 -> +0xC90 int32 half (w/2,h/2) = 960, 540
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xB68 -> +0xCA0 int32 half (w/2,h/2) = 960, 540
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xBD8 -> +0x8C double half (w/2,h/2) = 906.035, 539.341
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xBD8 -> +0xFC double half (h/2,w/2) = 554.291, 939.11
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xBD8 -> +0x148 double half (w/2,h/2) = 979.251, 655.77
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xBD8 -> +0x14C double half (h/2,w/2) = 566.477, 853.709
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xBE8 -> +0x10 int32 rect {0,0,w,h} = {0.000, 0.000, 1920.000, 1080.000}
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xBE8 -> +0x18 int32 (w,h) = 1920, 1080
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xBE8 -> +0x1C int32 (h,w) = 1080, 1920
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xBE8 -> +0x20 int32 (w,h) = 1920, 1080
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xBE8 -> +0x230 int32 (w,h) = 1920, 1080
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xBE8 -> +0x240 int32 (w,h) = 1920, 1080
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xBE8 -> +0x24C int32 (h,w) = 821, 1920
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xBE8 -> +0x250 int32 (w,h) = 1920, 1080
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xBE8 -> +0x5B4 float recip (1/w,1/h) = 0.000520833, 0.000925926
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xBF0 -> +0x1E8 float half (h/2,w/2) = 578, 872
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xBF0 -> +0x1F0 float (h,w) = 1341, 2008
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xBF0 -> +0x518 float half (h/2,w/2) = 578, 872
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xBF0 -> +0x520 float (h,w) = 1341, 2008
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xC48 -> +0x2C int16 (w,h) = 1920, 1080
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xC48 -> +0x2E int16 (h,w) = 1080, 1920
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xC48 -> +0x30 int16 (w,h) = 1920, 1080
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xC58 -> +0x258 int32 half (w/2,h/2) = 960, 540
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xC58 -> +0x264 int32 half (w/2,h/2) = 960, 540
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xC58 -> +0x658 int32 half (w/2,h/2) = 960, 540
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xC58 -> +0x664 int32 half (w/2,h/2) = 960, 540
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xC60 -> +0xA60 int32 (w,h) = 2160, 945
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xC60 -> +0xA6E int16 (h,w) = 1257, 2200
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xC60 -> +0xA70 int16 (w,h) = 2200, 1257
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xC60 -> +0xB28 int16 (w,h) = 2160, 945
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xC60 -> +0xC2C int16 half (w/2,h/2) = 1027, 515
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xC60 -> +0xC2E int16 half (h/2,w/2) = 515, 1026
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xC70 -> +0xBB0 int32 half (h/2,w/2) = 528, 1024
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xD18 -> +0x288 int32 (w,h) = 2048, 1024
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xDD0 -> +0x8A6 int16 half (w/2,h/2) = 927, 515
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xDE0 -> +0x62C float half (w/2,h/2) = 920, 654.113
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xDE0 -> +0x64C float half (w/2,h/2) = 920, 670.188
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xDE0 -> +0x6EC float half (w/2,h/2) = 913.6, 603.2
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xDE0 -> +0x728 float half (w/2,h/2) = 824.987, 560.8
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xDE0 -> +0x738 float half (w/2,h/2) = 838.562, 551.2
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xDE0 -> +0x748 float half (w/2,h/2) = 844.6, 551.2
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xDE0 -> +0x758 float half (w/2,h/2) = 864.475, 559.2
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xDE0 -> +0x768 float half (w/2,h/2) = 881.3, 559.2
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xDE0 -> +0x778 float half (w/2,h/2) = 897.3, 559.2
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xDE0 -> +0x788 float half (w/2,h/2) = 913.3, 559.2
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xDE0 -> +0x79C float half (w/2,h/2) = 920, 654.113
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xDE0 -> +0x7BC float half (w/2,h/2) = 920, 670.188
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xDE0 -> +0x85C float half (w/2,h/2) = 913.6, 654.925
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0xDE0 -> +0x86C float half (w/2,h/2) = 913.6, 665.838
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0x1110 -> +0x60 int16 (h,w) = 1288, 1794
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0x1110 -> +0x1A0 int16 (h,w) = 1288, 1794
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0x1110 -> +0x220 int16 (h,w) = 1288, 1794
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0x1110 -> +0x260 int16 (h,w) = 1288, 1794
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0x1110 -> +0x2A0 int16 (h,w) = 1288, 1794
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0x1110 -> +0x360 int16 (h,w) = 1288, 1794
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0x1110 -> +0x380 int16 (h,w) = 1288, 1794
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0x1110 -> +0x500 int16 (h,w) = 1288, 1794
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0x1110 -> +0x580 int16 (h,w) = 1288, 1794
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0x1110 -> +0xD80 int16 (h,w) = 1288, 1794
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0x1110 -> +0xE00 int16 (h,w) = 1288, 1794
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0x1110 -> +0xEA0 int16 (h,w) = 1288, 1794
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0x1110 -> +0xF20 int16 (h,w) = 1288, 1794
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0x1450 -> +0x40 int16 (h,w) = 1288, 1794
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0x1450 -> +0x180 int16 (h,w) = 1288, 1794
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0x1450 -> +0x200 int16 (h,w) = 1288, 1794
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0x1450 -> +0x240 int16 (h,w) = 1288, 1794
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0x1450 -> +0x280 int16 (h,w) = 1288, 1794
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0x1450 -> +0x340 int16 (h,w) = 1288, 1794
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0x1450 -> +0x360 int16 (h,w) = 1288, 1794
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0x1450 -> +0x4E0 int16 (h,w) = 1288, 1794
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0x1450 -> +0x560 int16 (h,w) = 1288, 1794
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0x1450 -> +0xD60 int16 (h,w) = 1288, 1794
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine -> +0x1450 -> +0xDE0 int16 (h,w) = 1288, 1794
+[2026-12-20 10:06:32] [INFO] [DIAG] VisualEngine: logged 80 candidate(s); compare windowed vs fullscreen runs before promoting any offset
+[2026-12-20 10:06:32] [+] VisualEngine::ViewMatrix = 0x1b0 (ViewMatrix_t)
+[2026-12-20 10:06:32] [+] RenderView::LightingValid = 0x0 [placeholder] (bool)
+[2026-12-20 10:06:32] [+] RenderView::SkyValid = 0x0 [placeholder] (bool)
+[2026-12-20 10:06:32] [+] ScriptContext::RequireBypass = 0x0 [placeholder] (unknown)
+[2026-12-20 10:06:32] [+] MouseService::SensitivityPointer = 0x0 [placeholder] (float)
+[2026-12-20 10:06:32] [+] VisualEngine::RenderView = 0xc50 (unsigned __int64)
+[2026-12-20 10:06:32] [+] RenderView::VisualEngine = 0x20 (unsigned __int64)
+[2026-12-20 10:06:32] [INFO] RenderView::DeviceD3D11 candidate class = RBX::Graphics::DeviceD3D11
+[2026-12-20 10:06:32] [+] RenderView::DeviceD3D11 = 0x10 (unsigned __int64)
+[2026-12-20 10:06:32] [+] Instance::This = 0x8 [derived] (unsigned __int64)
+[2026-12-20 10:06:32] [+] Instance::NameContainer = 0x68 (unsigned __int64)
+[2026-12-20 10:06:32] [+] Instance::Name = 0x0 (unsigned __int64)
+[2026-12-20 10:06:32] [+] Instance::ChildrenStart = 0x70 (unsigned __int64)
+[2026-12-20 10:06:32] [+] Instance::ChildrenEnd = 0x8 [derived] (unsigned __int64)
+[2026-12-20 10:06:32] [+] Misc::StringLength = 0x10 (int)
+[2026-12-20 10:06:32] [+] Instance::Parent = 0x60 (unsigned __int64)
+[2026-12-20 10:06:32] [+] Instance::ClassDescriptor = 0x18 (unsigned __int64)
+[2026-12-20 10:06:32] [+] Instance::ClassName = 0x8 [derived] (string)
+[2026-12-20 10:06:32] [+] Instance::ClassBase = 0x1b8 (unsigned __int64)
+[2026-12-20 10:06:32] [WARNING] Failed to find attribute offsets!
+[2026-12-20 10:06:32] [WARNING] Instance::ComponentMap = <unresolved> (unsigned __int64)
+[2026-12-20 10:06:32] [WARNING] AttributesMap::Length = <unresolved> (unsigned __int64)
+[2026-12-20 10:06:32] [WARNING] AttributesMap::Attributes = <unresolved> (unsigned __int64)
+[2026-12-20 10:06:32] [WARNING] Attribute::Key = <unresolved> (unsigned __int64)
+[2026-12-20 10:06:32] [WARNING] Attribute::Value = <unresolved> (unsigned __int64)
+[2026-12-20 10:06:32] [WARNING] Attribute::Size = <unresolved> (unsigned __int64)
+[2026-12-20 10:06:32] [+] Misc::Adornee = 0xd8 (unsigned __int64)
+[2026-12-20 10:06:32] [+] HandleAdornment::CFrame = 0x100 (CFrame)
+[2026-12-20 10:06:32] [+] DataModel::PlaceId = 0x1a8 (unsigned __int64)
+[2026-12-20 10:06:32] [+] DataModel::GameId = 0x1a0 (unsigned __int64)
+[2026-12-20 10:06:32] [+] DataModel::CreatorId = 0x198 (unsigned __int64)
+[2026-12-20 10:06:32] [+] DataModel::ServerIP = 0x5d0 (string)
+[2026-12-20 10:06:32] [WARNING] [OVERLAP-SKIP] Excluded candidate 0x5e8 for DataModel::GameLoaded (overlaps DataModel::ServerIP [0x5d0..0x5f0))
+[2026-12-20 10:06:32] [WARNING] [AMBIGUOUS] Multiple matches for DataModel::GameLoaded (3 candidates: 0x608, 0x628, 0x848); taking first
+[2026-12-20 10:06:32] [+] DataModel::GameLoaded = 0x608 [FLAGGED: ambiguous (3 candidates)] (unsigned __int64)
+[2026-12-20 10:06:32] [+] DataModel::JobId = 0x108 (string)
+[2026-12-20 10:06:32] [+] DataModel::Workspace = 0x168 (unsigned __int64)
+[2026-12-20 10:06:32] [+] DataModel::ScriptContext = 0x450 (unsigned __int64)
+[2026-12-20 10:06:32] [+] DataModel::PlaceVersion = 0x1c4 (int)
+[2026-12-20 10:06:32] [+] TaskScheduler::MaxFPS = 0xb0 (double)
+[2026-12-20 10:06:32] [INFO] TaskScheduler::MaxFPS live cap = 240.000000
+[2026-12-20 10:06:32] [WARNING] [AMBIGUOUS] RunService::HeartbeatTask matched 8 candidates: (task=0xc8, fpsOff=0x80, fps=20, tag=Simulation), (task=0xc8, fpsOff=0xb8, fps=20, tag=Simulation), (task=0xc8, fpsOff=0xc0, fps=198.492, tag=Simulation), (task=0xc8, fpsOff=0xc8, fps=235.424, tag=Simulation), (task=0xd8, fpsOff=0x80, fps=20, tag=Heartbeat), (task=0xd8, fpsOff=0xb8, fps=20, tag=Heartbeat), (task=0xd8, fpsOff=0xc0, fps=330.819, tag=Heartbeat), (task=0xd8, fpsOff=0xc8, fps=236.092, tag=Heartbeat)
+[2026-12-20 10:06:32] [+] RunService::HeartbeatTask = 0xc8 [FLAGGED: ambiguous (8 candidates)] (unsigned __int64)
+[2026-12-20 10:06:32] [+] RunService::HeartbeatFPS = 0x80 [FLAGGED: ambiguous (8 candidates)] (double)
+[2026-12-20 10:06:32] [+] RenderJob::RenderView = 0x1e0 (unsigned __int64)
+[2026-12-20 10:06:32] [+] DataModel::ToRenderView1 = 0x1e0 (unsigned __int64)
+[2026-12-20 10:06:32] [+] DataModel::ToRenderView2 = 0x8 [derived] (unsigned __int64)
+[2026-12-20 10:06:32] [+] DataModel::ToRenderView3 = 0x28 (unsigned __int64)
+[2026-12-20 10:06:32] [+] RenderJob::FakeDataModel = 0x38 (unsigned __int64)
+[2026-12-20 10:06:32] [+] RenderJob::RealDataModel = 0x1f0 (unsigned __int64)
+[2026-12-20 10:06:32] [WARNING] [AMBIGUOUS] Multiple matches for VisualEngine::FakeDataModel (2 candidates: 0xaf0, 0xdd0); taking first
+[2026-12-20 10:06:32] [+] VisualEngine::FakeDataModel = 0xaf0 [FLAGGED: ambiguous (2 candidates)] (unsigned __int64)
+[2026-12-20 10:06:32] [+] Workspace::World = 0x430 (unsigned __int64)
+[2026-12-20 10:06:32] [+] World::Gravity = 0x298 (float)
+[2026-12-20 10:06:32] [+] World::worldStepsPerSec = 0x8f8 (float)
+[2026-12-20 10:06:32] [+] World::FallenPartsDestroyHeight = 0x28c (float)
+[2026-12-20 10:06:32] [+] Workspace::ReadOnlyGravity = 0xa28 (float)
+[2026-12-20 10:06:32] [+] Workspace::DistributedGameTime = 0x4f0 (double)
+[2026-12-20 10:06:32] [+] World::AirProperties = 0x2b0 (unsigned __int64)
+[2026-12-20 10:06:32] [+] AirProperties::AirDensity = 0x18 (float)
+[2026-12-20 10:06:32] [+] AirProperties::GlobalWind = 0x3c (Vector3)
+[2026-12-20 10:06:32] [INFO] Primitives matched on World (stride=0x8, count=100, expected=100)
+[2026-12-20 10:06:32] [+] World::Primitives = 0x320 (unsigned __int64)
+[2026-12-20 10:06:32] [+] DataModel::PrimitiveCount = 0x460 (int)
+[2026-12-20 10:06:32] [+] Terrain::GrassLength = 0x218 (float)
+[2026-12-20 10:06:32] [+] Terrain::WaterReflectance = 0x220 (float)
+[2026-12-20 10:06:32] [+] Terrain::WaterTransparency = 0x224 (float)
+[2026-12-20 10:06:32] [+] Terrain::WaterWaveSize = 0x228 (float)
+[2026-12-20 10:06:32] [+] Terrain::WaterWaveSpeed = 0x22c (float)
+[2026-12-20 10:06:32] [+] Terrain::WaterColor = 0x208 (Color3)
+[2026-12-20 10:06:32] [+] Terrain::MaterialColors = 0x4e8 (unsigned __int64)
+[2026-12-20 10:06:32] [WARNING] [AMBIGUOUS] Multiple matches for MaterialColors::Asphalt (2 candidates: 0x30, 0x210); taking first
+[2026-12-20 10:06:32] [+] MaterialColors::Asphalt = 0x30 [FLAGGED: ambiguous (2 candidates)] (ColorUint_8)
+[2026-12-20 10:06:32] [WARNING] [AMBIGUOUS] Multiple matches for MaterialColors::Basalt (2 candidates: 0x27, 0x207); taking first
+[2026-12-20 10:06:32] [+] MaterialColors::Basalt = 0x27 [FLAGGED: ambiguous (2 candidates)] (ColorUint_8)
+[2026-12-20 10:06:32] [WARNING] [AMBIGUOUS] Multiple matches for MaterialColors::Brick (2 candidates: 0xf, 0x1ef); taking first
+[2026-12-20 10:06:32] [+] MaterialColors::Brick = 0xf [FLAGGED: ambiguous (2 candidates)] (ColorUint_8)
+[2026-12-20 10:06:32] [WARNING] [AMBIGUOUS] Multiple matches for MaterialColors::Cobblestone (2 candidates: 0x33, 0x213); taking first
+[2026-12-20 10:06:32] [+] MaterialColors::Cobblestone = 0x33 [FLAGGED: ambiguous (2 candidates)] (ColorUint_8)
+[2026-12-20 10:06:32] [WARNING] [AMBIGUOUS] Multiple matches for MaterialColors::Concrete (2 candidates: 0xc, 0x1ec); taking first
+[2026-12-20 10:06:32] [+] MaterialColors::Concrete = 0xc [FLAGGED: ambiguous (2 candidates)] (ColorUint_8)
+[2026-12-20 10:06:32] [WARNING] [AMBIGUOUS] Multiple matches for MaterialColors::CrackedLava (2 candidates: 0x2d, 0x20d); taking first
+[2026-12-20 10:06:32] [+] MaterialColors::CrackedLava = 0x2d [FLAGGED: ambiguous (2 candidates)] (ColorUint_8)
+[2026-12-20 10:06:32] [WARNING] [AMBIGUOUS] Multiple matches for MaterialColors::Glacier (2 candidates: 0x1b, 0x1fb); taking first
+[2026-12-20 10:06:32] [+] MaterialColors::Glacier = 0x1b [FLAGGED: ambiguous (2 candidates)] (ColorUint_8)
+[2026-12-20 10:06:32] [+] MaterialColors::Grass = 0x6 (ColorUint_8)
+[2026-12-20 10:06:32] [WARNING] [AMBIGUOUS] Multiple matches for MaterialColors::Ground (2 candidates: 0x2a, 0x20a); taking first
+[2026-12-20 10:06:32] [+] MaterialColors::Ground = 0x2a [FLAGGED: ambiguous (2 candidates)] (ColorUint_8)
+[2026-12-20 10:06:32] [WARNING] [AMBIGUOUS] Multiple matches for MaterialColors::Ice (2 candidates: 0x36, 0x216); taking first
+[2026-12-20 10:06:32] [+] MaterialColors::Ice = 0x36 [FLAGGED: ambiguous (2 candidates)] (ColorUint_8)
+[2026-12-20 10:06:32] [WARNING] [AMBIGUOUS] Multiple matches for MaterialColors::LeafyGrass (2 candidates: 0x39, 0x219); taking first
+[2026-12-20 10:06:32] [+] MaterialColors::LeafyGrass = 0x39 [FLAGGED: ambiguous (2 candidates)] (ColorUint_8)
+[2026-12-20 10:06:32] [WARNING] [AMBIGUOUS] Multiple matches for MaterialColors::Limestone (2 candidates: 0x3f, 0x21f); taking first
+[2026-12-20 10:06:32] [+] MaterialColors::Limestone = 0x3f [FLAGGED: ambiguous (2 candidates)] (ColorUint_8)
+[2026-12-20 10:06:32] [WARNING] [AMBIGUOUS] Multiple matches for MaterialColors::Mud (2 candidates: 0x24, 0x204); taking first
+[2026-12-20 10:06:32] [+] MaterialColors::Mud = 0x24 [FLAGGED: ambiguous (2 candidates)] (ColorUint_8)
+[2026-12-20 10:06:32] [WARNING] [AMBIGUOUS] Multiple matches for MaterialColors::Pavement (2 candidates: 0x42, 0x222); taking first
+[2026-12-20 10:06:32] [+] MaterialColors::Pavement = 0x42 [FLAGGED: ambiguous (2 candidates)] (ColorUint_8)
+[2026-12-20 10:06:32] [WARNING] [AMBIGUOUS] Multiple matches for MaterialColors::Rock (2 candidates: 0x18, 0x1f8); taking first
+[2026-12-20 10:06:32] [+] MaterialColors::Rock = 0x18 [FLAGGED: ambiguous (2 candidates)] (ColorUint_8)
+[2026-12-20 10:06:32] [WARNING] [AMBIGUOUS] Multiple matches for MaterialColors::Salt (2 candidates: 0x3c, 0x21c); taking first
+[2026-12-20 10:06:32] [+] MaterialColors::Salt = 0x3c [FLAGGED: ambiguous (2 candidates)] (ColorUint_8)
+[2026-12-20 10:06:32] [WARNING] [AMBIGUOUS] Multiple matches for MaterialColors::Sand (2 candidates: 0x12, 0x1f2); taking first
+[2026-12-20 10:06:32] [+] MaterialColors::Sand = 0x12 [FLAGGED: ambiguous (2 candidates)] (ColorUint_8)
+[2026-12-20 10:06:32] [WARNING] [AMBIGUOUS] Multiple matches for MaterialColors::Sandstone (2 candidates: 0x21, 0x201); taking first
+[2026-12-20 10:06:32] [+] MaterialColors::Sandstone = 0x21 [FLAGGED: ambiguous (2 candidates)] (ColorUint_8)
+[2026-12-20 10:06:32] [WARNING] [AMBIGUOUS] Multiple matches for MaterialColors::Slate (2 candidates: 0x9, 0x1e9); taking first
+[2026-12-20 10:06:32] [+] MaterialColors::Slate = 0x9 [FLAGGED: ambiguous (2 candidates)] (ColorUint_8)
+[2026-12-20 10:06:32] [WARNING] [AMBIGUOUS] Multiple matches for MaterialColors::Snow (2 candidates: 0x1e, 0x1fe); taking first
+[2026-12-20 10:06:32] [+] MaterialColors::Snow = 0x1e [FLAGGED: ambiguous (2 candidates)] (ColorUint_8)
+[2026-12-20 10:06:32] [WARNING] [AMBIGUOUS] Multiple matches for MaterialColors::WoodPlanks (2 candidates: 0x15, 0x1f5); taking first
+[2026-12-20 10:06:32] [+] MaterialColors::WoodPlanks = 0x15 [FLAGGED: ambiguous (2 candidates)] (ColorUint_8)
+[2026-12-20 10:06:32] [+] Sound::SoundId = 0xb0 (string)
+[2026-12-20 10:06:32] [+] Sound::RollOffMaxDistance = 0x100 (float)
+[2026-12-20 10:06:32] [+] Sound::RollOffMinDistance = 0x104 (float)
+[2026-12-20 10:06:32] [+] Sound::PlaybackSpeed = 0xfc (float)
+[2026-12-20 10:06:32] [+] Sound::Volume = 0x110 (float)
+[2026-12-20 10:06:32] [WARNING] [AMBIGUOUS] Multiple matches for Sound::SoundGroup (4 candidates: 0xd0, 0x2d0, 0x4d0, 0xad0); taking first
+[2026-12-20 10:06:32] [+] Sound::SoundGroup = 0xd0 [FLAGGED: ambiguous (4 candidates)] (unsigned __int64)
+[2026-12-20 10:06:32] [WARNING] [AMBIGUOUS] Multiple matches for Sound::IsPlaying (5 candidates: 0x118, 0x135, 0x8b5, 0x975, 0x9b5); taking first
+[2026-12-20 10:06:32] [+] Sound::IsPlaying = 0x118 [FLAGGED: ambiguous (5 candidates)] (bool)
+[2026-12-20 10:06:32] [WARNING] [AMBIGUOUS] Multiple matches for Sound::Looped (2 candidates: 0x115, 0xfbf); taking first
+[2026-12-20 10:06:32] [+] Sound::Looped = 0x115 [FLAGGED: ambiguous (2 candidates)] (bool)
+[2026-12-20 10:06:32] [WARNING] [AMBIGUOUS] Multiple matches for SpawnLocation::AllowTeamChangeOnTouch (12 candidates: 0x1d8, 0x505, 0x515, 0x545, 0x9e5, 0xa95, 0xac0, 0xc25, 0xc95, 0xe95, 0xea5, 0xefd); taking first
+[2026-12-20 10:06:32] [+] SpawnLocation::AllowTeamChangeOnTouch = 0x1d8 [FLAGGED: ambiguous (12 candidates)] (bool)
+[2026-12-20 10:06:32] [WARNING] [AMBIGUOUS] Multiple matches for SpawnLocation::Enabled (34 candidates: 0x174, 0x1d9, 0x20d, 0x215, 0x22d, 0x255, 0x265, 0x31f, 0x320, 0x33d, 0x37d, 0x385, 0x38d, 0x3b5, 0x3b8, 0x44d, 0x46d, 0x745, 0x77d, 0x9ed, 0xb20, 0xb25, 0xb3d, 0xb85, 0xbb5, 0xbb8, 0xbe5, 0xc0d, 0xc15, 0xc45, 0xc55, 0xc65, 0xc6d, 0xee5); taking first
+[2026-12-20 10:06:32] [+] SpawnLocation::Enabled = 0x174 [FLAGGED: ambiguous (34 candidates)] (bool)
+[2026-12-20 10:06:32] [WARNING] [AMBIGUOUS] Multiple matches for SpawnLocation::Neutral (72 candidates: 0x1da, 0x225, 0x239, 0x23d, 0x274, 0x27d, 0x305, 0x311, 0x315, 0x319, 0x340, 0x48d, 0x4b5, 0x4fd, 0x55d, 0x565, 0x568, 0x56c, 0x575, 0x5a1, 0x5e9, 0x5ea, 0x70e, 0x895, 0x8c0, 0x8c5, 0x8d5, 0x8dd, 0x8e5, 0x8ed, 0x8f5, 0x8f8, 0x8fc, 0x905, 0x915, 0x945, 0x958, 0x95c, 0x965, 0x96d, 0x975, 0x99d, 0x9ad, 0x9cd, 0xcb5, 0xcb8, 0xcbc, 0xcc5, 0xccd, 0xcd5, 0xce0, 0xce5, 0xcf5, 0xcfd, 0xd15, 0xd21, 0xd25, 0xd5c, 0xd69, 0xd6a, 0xe5d, 0xe6d, 0xe75, 0xe8a, 0xe8e, 0xf6d, 0xf75, 0xfa1, 0xfa5, 0xfe9, 0xfea, 0xff0); taking first
+[2026-12-20 10:06:32] [+] SpawnLocation::Neutral = 0x1da [FLAGGED: ambiguous (72 candidates)] (bool)
+[2026-12-20 10:06:32] [+] SpawnLocation::ForcefieldDuration = 0x1d0 (int)
+[2026-12-20 10:06:32] [+] SpawnLocation::TeamColor = 0x1d4 (int)
+[2026-12-20 10:06:32] [+] SurfaceAppearance::AlphaMode = 0x1d8 (int)
+[2026-12-20 10:06:32] [+] SurfaceAppearance::Color = 0x1c0 (Color3)
+[2026-12-20 10:06:32] [+] SurfaceAppearance::ColorMap = 0xb0 (string)
+[2026-12-20 10:06:32] [+] SurfaceAppearance::EmissiveMaskContent = 0xe0 (string)
+[2026-12-20 10:06:32] [+] SurfaceAppearance::EmissiveStrength = 0x1dc (float)
+[2026-12-20 10:06:32] [+] SurfaceAppearance::EmissiveTint = 0x1cc (Color3)
+[2026-12-20 10:06:32] [+] SurfaceAppearance::MetalnessMap = 0x110 (string)
+[2026-12-20 10:06:32] [+] SurfaceAppearance::NormalMap = 0x140 (string)
+[2026-12-20 10:06:32] [+] SurfaceAppearance::RoughnessMap = 0x170 (string)
+[2026-12-20 10:06:32] [+] ParticleEmitter::Brightness = 0x544 (float)
+[2026-12-20 10:06:32] [+] ParticleEmitter::LightEmission = 0x560 (float)
+[2026-12-20 10:06:32] [+] ParticleEmitter::LightInfluence = 0x564 (float)
+[2026-12-20 10:06:32] [+] ParticleEmitter::Texture = 0x498 (string)
+[2026-12-20 10:06:32] [+] ParticleEmitter::ZOffset = 0x58c (float)
+[2026-12-20 10:06:32] [+] ParticleEmitter::Lifetime = 0x50c (Vector2)
+[2026-12-20 10:06:32] [+] ParticleEmitter::Rate = 0x570 (float)
+[2026-12-20 10:06:32] [WARNING] [AMBIGUOUS] Multiple matches for ParticleEmitter::Rotation (2 candidates: 0x51c, 0x520); taking first
+[2026-12-20 10:06:32] [+] ParticleEmitter::Rotation = 0x51c [FLAGGED: ambiguous (2 candidates)] (float)
+[2026-12-20 10:06:32] [WARNING] [AMBIGUOUS] Multiple matches for ParticleEmitter::RotSpeed (2 candidates: 0x514, 0x518); taking first
+[2026-12-20 10:06:32] [+] ParticleEmitter::RotSpeed = 0x514 [FLAGGED: ambiguous (2 candidates)] (float)
+[2026-12-20 10:06:32] [WARNING] [AMBIGUOUS] Multiple matches for ParticleEmitter::Speed (2 candidates: 0x524, 0x528); taking first
+[2026-12-20 10:06:32] [+] ParticleEmitter::Speed = 0x524 [FLAGGED: ambiguous (2 candidates)] (float)
+[2026-12-20 10:06:32] [+] ParticleEmitter::SpreadAngle = 0x52c (Vector2)
+[2026-12-20 10:06:32] [+] ParticleEmitter::Acceleration = 0x4e8 (Vector3)
+[2026-12-20 10:06:32] [+] ParticleEmitter::Drag = 0x548 (float)
+[2026-12-20 10:06:32] [+] ParticleEmitter::TimeScale = 0x584 (float)
+[2026-12-20 10:06:32] [+] ParticleEmitter::VelocityInheritance = 0x588 (float)
+[2026-12-20 10:06:32] [+] Beam::Brightness = 0x168 (float)
+[2026-12-20 10:06:32] [+] Beam::LightEmission = 0x174 (float)
+[2026-12-20 10:06:32] [+] Beam::LightInfluence = 0x178 (float)
+[2026-12-20 10:06:32] [+] Beam::Texture = 0x128 (string)
+[2026-12-20 10:06:32] [+] Beam::TextureLength = 0x184 (float)
+[2026-12-20 10:06:32] [+] Beam::TextureSpeed = 0x18c (float)
+[2026-12-20 10:06:32] [+] Beam::ZOffset = 0x198 (float)
+[2026-12-20 10:06:32] [+] Beam::Attachment0 = 0x148 (unsigned __int64)
+[2026-12-20 10:06:32] [+] Beam::Attachment1 = 0x158 (unsigned __int64)
+[2026-12-20 10:06:32] [+] Beam::CurveSize0 = 0x16c (float)
+[2026-12-20 10:06:32] [+] Beam::CurveSize1 = 0x170 (float)
+[2026-12-20 10:06:32] [+] Beam::Width0 = 0x190 (float)
+[2026-12-20 10:06:32] [+] Beam::Width1 = 0x194 (float)
+[2026-12-20 10:06:32] [+] Player::LocalPlayer = 0x118 (unsigned __int64)
+[2026-12-20 10:06:32] [WARNING] [AMBIGUOUS] Multiple matches for Player::UserId (3 candidates: 0xb8, 0x338, 0x348); taking first
+[2026-12-20 10:06:32] [+] Player::UserId = 0xb8 [FLAGGED: ambiguous (3 candidates)] (unsigned __int64)
+[2026-12-20 10:06:32] [+] Player::DisplayName = 0x120 (string)
+[2026-12-20 10:06:32] [+] Player::HealthDisplayDistance = 0x3d0 (float)
+[2026-12-20 10:06:32] [+] Player::NameDisplayDistance = 0x3e0 (float)
+[2026-12-20 10:06:32] [+] Player::ModelInstance = 0x2d0 (unsigned __int64)
+[2026-12-20 10:06:32] [+] Player::Team = 0x310 (unsigned __int64)
+[2026-12-20 10:06:32] [+] Team::BrickColor = 0xa0 (int)
+[2026-12-20 10:06:32] [+] Player::TeamColor = 0x3ec (int)
+[2026-12-20 10:06:32] [WARNING] No offset found for Player::LocaleId
+[2026-12-20 10:06:32] [WARNING] Player::LocaleId = <unresolved> (string)
+[2026-12-20 10:06:32] [+] Player::AccountAge = 0x394 (int)
+[2026-12-20 10:06:32] [+] Humanoid::Health = 0x184 (float)
+[2026-12-20 10:06:32] [+] Humanoid::MaxHealth = 0x1a0 (float)
+[2026-12-20 10:06:32] [WARNING] [AMBIGUOUS] Multiple matches for Humanoid::Walkspeed (2 candidates: 0x1c8, 0x39c); taking first
+[2026-12-20 10:06:32] [+] Humanoid::Walkspeed = 0x1c8 [FLAGGED: ambiguous (2 candidates)] (float)
+[2026-12-20 10:06:32] [+] Humanoid::WalkspeedCheck = 0x39c (float)
+[2026-12-20 10:06:32] [+] Humanoid::JumpPower = 0x19c (float)
+[2026-12-20 10:06:32] [+] Humanoid::JumpHeight = 0x198 (float)
+[2026-12-20 10:06:32] [WARNING] No offset found for Humanoid::HipHeight
+[2026-12-20 10:06:32] [WARNING] Humanoid::HipHeight = <unresolved> (float)
+[2026-12-20 10:06:32] [WARNING] [PLACE-NOTE] Humanoid::HipHeight now scans NPC Workspace.Humanoid for 1.998f; add a script in the test place setting Workspace.Humanoid.HipHeight = 1.998
+[2026-12-20 10:06:32] [+] Humanoid::MaxSlopeAngle = 0x1a4 (float)
+[2026-12-20 10:06:32] [+] Humanoid::SeatPart = 0xf0 (unsigned __int64)
+[2026-12-20 10:06:32] [WARNING] [AMBIGUOUS] Multiple matches for Humanoid::HumanoidRootPart (2 candidates: 0x460, 0x5d0); taking first
+[2026-12-20 10:06:32] [+] Humanoid::HumanoidRootPart = 0x460 [FLAGGED: ambiguous (2 candidates)] (unsigned __int64)
+[2026-12-20 10:06:32] [+] Humanoid::CameraOffset = 0x110 (Vector3)
+[2026-12-20 10:06:32] [+] Humanoid::HealthDisplayDistance = 0x17c (float)
+[2026-12-20 10:06:32] [+] Humanoid::NameDisplayDistance = 0x1a8 (float)
+[2026-12-20 10:06:32] [+] Humanoid::DisplayDistanceType = 0x174 (int)
+[2026-12-20 10:06:32] [+] Humanoid::HealthDisplayType = 0x180 (int)
+[2026-12-20 10:06:32] [+] Humanoid::NameOcclusion = 0x1ac (int)
+[2026-12-20 10:06:32] [+] Humanoid::DisplayName = 0xa0 (string)
+[2026-12-20 10:06:32] [+] Humanoid::MoveDirection = 0x134 (Vector3)
+[2026-12-20 10:06:32] [+] Humanoid::RigType = 0x1b8 (int)
+[2026-12-20 10:06:32] [WARNING] [AMBIGUOUS] Multiple matches for Humanoid::Jump (2 candidates: 0x1d4, 0x1dc); taking first
+[2026-12-20 10:06:32] [+] Humanoid::Jump = 0x1d4 [FLAGGED: ambiguous (2 candidates)] (bool)
+[2026-12-20 10:06:32] [WARNING] [AMBIGUOUS] Multiple matches for Humanoid::Sit (2 candidates: 0x1d6, 0x1d7); taking first
+[2026-12-20 10:06:32] [+] Humanoid::Sit = 0x1d6 [FLAGGED: ambiguous (2 candidates)] (bool)
+[2026-12-20 10:06:32] [WARNING] [AMBIGUOUS] Multiple matches for Humanoid::PlatformStand (2 candidates: 0x1d5, 0x1d9); taking first
+[2026-12-20 10:06:32] [+] Humanoid::PlatformStand = 0x1d5 [FLAGGED: ambiguous (2 candidates)] (bool)
+[2026-12-20 10:06:32] [+] Humanoid::UseJumpPower = 0x1d9 (bool)
+[2026-12-20 10:06:32] [+] Humanoid::AutomaticScalingEnabled = 0x1ce (bool)
+[2026-12-20 10:06:32] [+] Humanoid::BreakJointsOnDeath = 0x1d0 (bool)
+[2026-12-20 10:06:32] [WARNING] [AMBIGUOUS] Multiple matches for Humanoid::EvaluateStateMachine (4 candidates: 0x1d1, 0xfcc, 0xfd6, 0xfd9); taking first
+[2026-12-20 10:06:32] [+] Humanoid::EvaluateStateMachine = 0x1d1 [FLAGGED: ambiguous (4 candidates)] (bool)
+[2026-12-20 10:06:32] [WARNING] [OVERLAP-SKIP] Excluded candidate 0x1d6 for Humanoid::RequiresNeck (overlaps Humanoid::Sit [0x1d6..0x1d7))
+[2026-12-20 10:06:32] [+] Humanoid::RequiresNeck = 0x1d7 (bool)
+[2026-12-20 10:06:32] [WARNING] [AMBIGUOUS] Multiple matches for Humanoid::AutoJumpEnabled (3 candidates: 0x1cc, 0xfce, 0xfd0); taking first
+[2026-12-20 10:06:32] [+] Humanoid::AutoJumpEnabled = 0x1cc [FLAGGED: ambiguous (3 candidates)] (bool)
+[2026-12-20 10:06:32] [+] Humanoid::AutoRotate = 0x1cd (bool)
+[2026-12-20 10:06:32] [+] Humanoid::IsWalking = 0xa3e (bool)
+[2026-12-20 10:06:32] [+] Humanoid::MoveToPoint = 0x158 (Vector3)
+[2026-12-20 10:06:32] [+] Humanoid::MoveToPart = 0x100 (unsigned __int64)
+[2026-12-20 10:06:32] [WARNING] Failed to find Humanoid::WalkTimer (no changing double found)
+[2026-12-20 10:06:32] [WARNING] Humanoid::WalkTimer = <unresolved> (double)
+[2026-12-20 10:06:32] [+] Humanoid::HumanoidState = 0x8a8 (int)
+[2026-12-20 10:06:32] [+] Humanoid::HumanoidStateID = 0x20 (int)
+[2026-12-20 10:06:32] [+] Humanoid::FloorMaterial = 0x178 (int)
+[2026-12-20 10:06:32] [+] Seat::Occupant = 0x200 (unsigned __int64)
+[2026-12-20 10:06:32] [+] VehicleSeat::MaxSpeed = 0x208 (float)
+[2026-12-20 10:06:32] [+] VehicleSeat::SteerFloat = 0x20c (float)
+[2026-12-20 10:06:32] [+] VehicleSeat::ThrottleFloat = 0x210 (float)
+[2026-12-20 10:06:32] [+] VehicleSeat::Torque = 0x214 (float)
+[2026-12-20 10:06:32] [+] VehicleSeat::TurnSpeed = 0x218 (float)
+[2026-12-20 10:06:32] [+] Humanoid::TargetPoint = 0x140 (Vector3)
+[2026-12-20 10:06:33] [INFO] StatsItem::Value candidates: 0x98 (44.073 -> 69.851 ms), 0x338 (4.10931 -> 4.11853 ms), 0x4f8 (1.40503 -> 1.29849 ms)
+[2026-12-20 10:06:33] [WARNING] [AMBIGUOUS] StatsItem::Value matched 3 plausible doubles
+[2026-12-20 10:06:33] [+] StatsItem::Value = 0x98 [FLAGGED: ambiguous (3 candidates)] (double)
+[2026-12-20 10:06:33] [+] Tool::Tooltip = 0x460 (string)
+[2026-12-20 10:06:33] [+] Tool::TextureId = 0x358 (string)
+[2026-12-20 10:06:33] [+] Tool::Grip = 0x4a4 (Vector3)
+[2026-12-20 10:06:33] [WARNING] [OVERLAP-SKIP] Excluded candidate 0x46d for Tool::Enabled (overlaps Tool::Tooltip [0x460..0x480))
+[2026-12-20 10:06:33] [WARNING] [AMBIGUOUS] Multiple matches for Tool::Enabled (12 candidates: 0x16d, 0x19d, 0x33d, 0x34d, 0x37d, 0x3dd, 0x3fd, 0x4b1, 0x4cd, 0x5dd, 0x5ed, 0xbf5); taking first
+[2026-12-20 10:06:33] [+] Tool::Enabled = 0x16d [FLAGGED: ambiguous (12 candidates)] (bool)
+[2026-12-20 10:06:33] [+] Tool::CanBeDropped = 0x4b0 (bool)
+[2026-12-20 10:06:33] [WARNING] [AMBIGUOUS] Multiple matches for Tool::ManualActivationOnly (7 candidates: 0x4b2, 0xbc5, 0xc25, 0xce5, 0xd45, 0xe05, 0xf25); taking first
+[2026-12-20 10:06:33] [+] Tool::ManualActivationOnly = 0x4b2 [FLAGGED: ambiguous (7 candidates)] (bool)
+[2026-12-20 10:06:33] [WARNING] [AMBIGUOUS] Multiple matches for Tool::RequiresHandle (17 candidates: 0x4b3, 0x625, 0x6c5, 0x705, 0x725, 0x745, 0x765, 0x825, 0x845, 0x885, 0x8a5, 0x8c5, 0x8e5, 0x905, 0x925, 0x985, 0x9c5); taking first
+[2026-12-20 10:06:33] [+] Tool::RequiresHandle = 0x4b3 [FLAGGED: ambiguous (17 candidates)] (bool)
+[2026-12-20 10:06:33] [+] Clothing::Template = 0xe8 (string)
+[2026-12-20 10:06:33] [+] Clothing::Color3 = 0x108 (Color3)
+[2026-12-20 10:06:33] [+] CharacterMesh::BaseTextureId = 0xb0 (string)
+[2026-12-20 10:06:33] [+] CharacterMesh::OverlayTextureId = 0x110 (string)
+[2026-12-20 10:06:33] [+] CharacterMesh::MeshId = 0xe0 (string)
+[2026-12-20 10:06:33] [+] CharacterMesh::BodyPart = 0x130 (int)
+[2026-12-20 10:06:33] [+] Workspace::CurrentCamera = 0x4d0 (unsigned __int64)
+[2026-12-20 10:06:33] [+] Camera::Rotation = 0xc0 (Matrix3x3)
+[2026-12-20 10:06:33] [+] Camera::Position = 0xe4 [derived] (Vector3)
+[2026-12-20 10:06:33] [+] Camera::CameraSubject = 0xb0 (unsigned __int64)
+[2026-12-20 10:06:33] [+] Camera::FieldOfView = 0x128 (float)
+[2026-12-20 10:06:33] [+] Camera::ImagePlaneDepth = 0x2d4 (float)
+[2026-12-20 10:06:33] [+] Player::MinZoomDistance = 0x3a4 (float)
+[2026-12-20 10:06:33] [+] Player::MaxZoomDistance = 0x3a0 (float)
+[2026-12-20 10:06:33] [WARNING] [AMBIGUOUS] Multiple matches for Player::CameraMode (381 candidates: 0x3a8, 0x3ac, 0x3b4, 0x3b8, 0x3bc, 0x3c0, 0x3c4, 0x3cc, 0x3d4, 0x3dc, 0x408, 0x40c, 0x414, 0x418, 0x41c, 0x420, 0x424, 0x428, 0x42c, 0x430, 0x434, 0x438, 0x43c, 0x440, 0x444, 0x448, 0x44c, 0x450, 0x454, 0x458, 0x45c, 0x460, 0x464, 0x470, 0x474, 0x478, 0x490, 0x494, 0x4a0, 0x4a4, 0x4ac, 0x4b0, 0x4b8, 0x4bc, 0x4c8, 0x4cc, 0x4d4, 0x4d8, 0x4dc, 0x4e0, 0x4e4, 0x4f0, 0x4f4, 0x4fc, 0x500, 0x508, 0x50c, 0x518, 0x51c, 0x524, 0x528, 0x52c, 0x530, 0x534, 0x538, 0x53c, 0x548, 0x54c, 0x554, 0x558, 0x55c, 0x560, 0x564, 0x568, 0x56c, 0x5b8, 0x5bc, 0x5c0, 0x5c4, 0x5d0, 0x5d4, 0x5dc, 0x5e0, 0x5e4, 0x5e8, 0x5ec, 0x5f0, 0x5f4, 0x5fc, 0x608, 0x60c, 0x648, 0x64c, 0x66c, 0x674, 0x678, 0x67c, 0x688, 0x68c, 0x694, 0x698, 0x69c, 0x6a8, 0x6ac, 0x6b4, 0x6b8, 0x6bc, 0x6c8, 0x6cc, 0x6d4, 0x6d8, 0x6dc, 0x6e8, 0x6ec, 0x6f4, 0x6f8, 0x6fc, 0x708, 0x70c, 0x714, 0x718, 0x71c, 0x728, 0x72c, 0x734, 0x738, 0x73c, 0x748, 0x74c, 0x754, 0x758, 0x75c, 0x768, 0x76c, 0x774, 0x780, 0x788, 0x78c, 0x7a4, 0x7ac, 0x7b8, 0x7bc, 0x7c8, 0x7cc, 0x7d4, 0x7e8, 0x7ec, 0x7f4, 0x7fc, 0x808, 0x80c, 0x818, 0x81c, 0x824, 0x830, 0x838, 0x83c, 0x840, 0x848, 0x84c, 0x868, 0x86c, 0x870, 0x874, 0x880, 0x884, 0x888, 0x88c, 0x890, 0x894, 0x89c, 0x8a0, 0x8a4, 0x8b0, 0x8b4, 0x8bc, 0x8c0, 0x8c4, 0x8d0, 0x8d4, 0x8dc, 0x8e4, 0x8e8, 0x8ec, 0x8f4, 0x8f8, 0x8fc, 0x904, 0x908, 0x90c, 0x910, 0x914, 0x918, 0x91c, 0x924, 0x928, 0x92c, 0x934, 0x938, 0x93c, 0x944, 0x948, 0x958, 0x96c, 0x978, 0x988, 0x98c, 0x990, 0x994, 0x998, 0x99c, 0x9a0, 0x9a4, 0x9ac, 0x9b8, 0x9e0, 0x9e4, 0x9e8, 0x9ec, 0x9f8, 0x9fc, 0xa00, 0xa04, 0xa08, 0xa0c, 0xa10, 0xa14, 0xa20, 0xa24, 0xa28, 0xa2c, 0xa40, 0xa44, 0xa58, 0xa5c, 0xa70, 0xa74, 0xa94, 0xa9c, 0xaa0, 0xaa4, 0xaac, 0xab0, 0xab4, 0xab8, 0xabc, 0xac8, 0xacc, 0xad0, 0xad4, 0xad8, 0xadc, 0xae0, 0xae4, 0xae8, 0xaec, 0xaf8, 0xafc, 0xb00, 0xb04, 0xb08, 0xb0c, 0xb18, 0xb1c, 0xb20, 0xb24, 0xb30, 0xb34, 0xb38, 0xb3c, 0xb48, 0xb4c, 0xb50, 0xb54, 0xb58, 0xb5c, 0xb60, 0xb64, 0xb68, 0xb6c, 0xb70, 0xb74, 0xb78, 0xb7c, 0xb80, 0xb84, 0xb88, 0xb8c, 0xb90, 0xb94, 0xba0, 0xba4, 0xba8, 0xbac, 0xbb0, 0xbb4, 0xbd0, 0xbd4, 0xbe0, 0xbe4, 0xbf0, 0xbf4, 0xc08, 0xc0c, 0xc20, 0xc24, 0xc28, 0xc2c, 0xc38, 0xc3c, 0xc48, 0xc4c, 0xc58, 0xc5c, 0xc60, 0xc64, 0xc68, 0xc6c, 0xc70, 0xc74, 0xc78, 0xc7c, 0xc88, 0xc8c, 0xc98, 0xcb0, 0xcb4, 0xcb8, 0xcbc, 0xcd0, 0xce8, 0xcec, 0xcf0, 0xcf4, 0xd08, 0xd0c, 0xd10, 0xd14, 0xd28, 0xd2c, 0xd40, 0xd44, 0xd48, 0xd4c, 0xd58, 0xd5c, 0xd78, 0xd98, 0xd9c, 0xdb0, 0xdc8, 0xdcc, 0xdd0, 0xdd4, 0xde8, 0xe20, 0xe40, 0xe44, 0xe58, 0xe90, 0xea8, 0xeac, 0xeb0, 0xeb4, 0xec8, 0xf00, 0xf18, 0xf1c, 0xf20, 0xf24, 0xf38, 0xf70, 0xf88, 0xf8c, 0xf90, 0xf94, 0xfa8, 0xfe0, 0xfec, 0xff8, 0xffc); taking first
+[2026-12-20 10:06:33] [+] Player::CameraMode = 0x3a8 [FLAGGED: ambiguous (381 candidates)] (int)
+[2026-12-20 10:06:33] [WARNING] [AMBIGUOUS] Multiple matches for Camera::CameraType (3 candidates: 0x120, 0xea8, 0xee8); taking first
+[2026-12-20 10:06:33] [+] Camera::CameraType = 0x120 [FLAGGED: ambiguous (3 candidates)] (int)
+[2026-12-20 10:06:33] [WARNING] No offset found for Camera::Viewport
+[2026-12-20 10:06:33] [WARNING] Camera::Viewport = <unresolved> (short)
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera: looking for size forms near 1920.000000x1080.000000 (direct 0x4000 + 1-level pointer indirect)
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0xBE8 -> +0xBEA int16 (h,w) = 1270, 2105
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0xCF8 -> +0x6C int16 half (w/2,h/2) = 893, 440
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0xD10 -> +0x350 int32 (w,h) = 2048, 1280
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0xD10 -> +0x368 int32 half (h/2,w/2) = 528, 896
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0xE00 -> +0x908 double half (w/2,h/2) = 1022.42, 439.408
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0x1000 -> +0x770 int32 half (h/2,w/2) = 500, 1000
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0x1000 -> +0x7D0 int32 half (h/2,w/2) = 500, 1000
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0x1000 -> +0x7D4 int32 (h,w) = 1000, 2000
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0x1000 -> +0x890 int32 half (h/2,w/2) = 500, 1000
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0x1000 -> +0xAA8 int32 half (h/2,w/2) = 500, 1000
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0x1000 -> +0xAAC int32 (h,w) = 1000, 2000
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0x1000 -> +0xAE8 int32 half (h/2,w/2) = 500, 1000
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0x1000 -> +0xAEC int32 (h,w) = 1000, 2000
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0x1040 -> +0x870 int32 half (h/2,w/2) = 500, 1000
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0x1040 -> +0x8D0 int32 half (h/2,w/2) = 500, 1000
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0x1040 -> +0x8D4 int32 (h,w) = 1000, 2000
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0x1040 -> +0x990 int32 half (h/2,w/2) = 500, 1000
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0x1040 -> +0xBA8 int32 half (h/2,w/2) = 500, 1000
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0x1040 -> +0xBAC int32 (h,w) = 1000, 2000
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0x1040 -> +0xBE8 int32 half (h/2,w/2) = 500, 1000
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0x1040 -> +0xBEC int32 (h,w) = 1000, 2000
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0x1270 -> +0xE6A int16 (w,h) = 1830, 1146
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0x1270 -> +0xEF0 int16 (w,h) = 1696, 1146
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0x1278 -> +0x2A int16 half (w/2,h/2) = 1002, 489
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0x1290 -> +0xE8A int16 (w,h) = 1830, 1146
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0x1290 -> +0xF10 int16 (w,h) = 1696, 1146
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0x1298 -> +0x3F8 int16 half (w/2,h/2) = 853, 447
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0x1310 -> +0xF44 int16 (h,w) = 1284, 1798
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0x1330 -> +0x634 int16 (h,w) = 1284, 1798
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0x1330 -> +0xE94 int16 half (w/2,h/2) = 1089, 590
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0x1330 -> +0xEE4 int16 half (h/2,w/2) = 463, 966
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0x1330 -> +0xEEE int16 half (h/2,w/2) = 412, 965
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0x1330 -> +0xEF0 int16 half (w/2,h/2) = 965, 467
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0x1330 -> +0xF22 int16 half (h/2,w/2) = 555, 1076
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0x1330 -> +0xF84 int16 (w,h) = 1657, 1254
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0x1560 -> +0x6B6 int16 half (w/2,h/2) = 927, 515
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0x16B8 -> +0x9D4 int16 half (w/2,h/2) = 1061, 515
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0x1B88 -> +0xC6E int16 half (w/2,h/2) = 1027, 520
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0x1B88 -> +0xDEE int16 (w,h) = 2051, 1032
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0x1B88 -> +0xF2C int16 half (h/2,w/2) = 512, 833
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0x1C20 -> +0x50C int32 half (h/2,w/2) = 500, 1000
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0x1C20 -> +0xB10 int32 half (h/2,w/2) = 500, 1000
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0x1C20 -> +0xB14 int32 (h,w) = 1000, 2000
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0x1E40 -> +0x10C int32 half (h/2,w/2) = 500, 1000
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0x1E40 -> +0x710 int32 half (h/2,w/2) = 500, 1000
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0x1E40 -> +0x714 int32 (h,w) = 1000, 2000
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0x1E80 -> +0x20C int32 half (h/2,w/2) = 500, 1000
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0x1E80 -> +0x810 int32 half (h/2,w/2) = 500, 1000
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera -> +0x1E80 -> +0x814 int32 (h,w) = 1000, 2000
+[2026-12-20 10:06:33] [INFO] [DIAG] Camera: logged 49 candidate(s); compare windowed vs fullscreen runs before promoting any offset
+[2026-12-20 10:06:33] [WARNING] No offset found for Camera::ViewportSize
+[2026-12-20 10:06:33] [WARNING] Camera::ViewportSize = <unresolved> (Vector2)
+[2026-12-20 10:06:33] [+] BasePart::Primitive = 0x178 (unsigned __int64)
+[2026-12-20 10:06:33] [+] Primitive::Position = 0xd4 (Vector3)
+[2026-12-20 10:06:33] [+] Primitive::Validate = 0x6 [derived] [FLAGGED: misaligned (0x6) and mislabeled (workspace.cpp checks value 0x6 at primitive+0x8)] (unsigned __int64)
+[2026-12-20 10:06:33] [+] Primitive::Owner = 0x220 (unsigned __int64)
+[2026-12-20 10:06:33] [+] Primitive::Size = 0x1c4 (Vector3)
+[2026-12-20 10:06:33] [+] Primitive::Rotation = 0xb0 (Matrix3x3)
+[2026-12-20 10:06:33] [+] BasePart::Transparency = 0x118 (float)
+[2026-12-20 10:06:33] [WARNING] Failed to find Primitive::Flags
+[2026-12-20 10:06:33] [WARNING] Primitive::Flags = <unresolved> (BYTE)
+[2026-12-20 10:06:33] [+] PrimitiveFlags::Anchored = 0x2 [derived] (unknown)
+[2026-12-20 10:06:33] [+] PrimitiveFlags::CanCollide = 0x8 [derived] (unknown)
+[2026-12-20 10:06:33] [+] PrimitiveFlags::CanTouch = 0x10 [derived] (unknown)
+[2026-12-20 10:06:33] [+] PrimitiveFlags::CanQuery = 0x20 [derived] (unknown)
+[2026-12-20 10:06:33] [WARNING] [AMBIGUOUS] Multiple matches for BasePart::Color3 (3 candidates: 0x11c, 0x129, 0x329); taking first
+[2026-12-20 10:06:33] [+] BasePart::Color3 = 0x11c [FLAGGED: ambiguous (3 candidates)] (unsigned char)
+[2026-12-20 10:06:33] [+] Primitive::Material = 0x256 (unsigned short)
+[2026-12-20 10:06:33] [WARNING] No offset found for BasePart::Shape
+[2026-12-20 10:06:33] [WARNING] BasePart::Shape = <unresolved> (int)
+[2026-12-20 10:06:33] [WARNING] [AMBIGUOUS] Multiple matches for Primitive::AssemblyLinearVelocity (2 candidates: 0xe0, 0x128); taking first
+[2026-12-20 10:06:33] [+] Primitive::AssemblyLinearVelocity = 0xe0 [FLAGGED: ambiguous (2 candidates)] (Vector3)
+[2026-12-20 10:06:33] [WARNING] [AMBIGUOUS] Multiple matches for Primitive::AssemblyAngularVelocity (2 candidates: 0xec, 0x134); taking first
+[2026-12-20 10:06:33] [+] Primitive::AssemblyAngularVelocity = 0xec [FLAGGED: ambiguous (2 candidates)] (Vector3)
+[2026-12-20 10:06:33] [+] MeshPart::MeshId = 0x310 (string)
+[2026-12-20 10:06:33] [+] MeshPart::Texture = 0x340 (string)
+[2026-12-20 10:06:33] [+] MeshPart::MeshSize = 0x208 (Vector3)
+[2026-12-20 10:06:33] [+] BasePart::Massless = 0x122 (bool)
+[2026-12-20 10:06:33] [+] BasePart::CastShadow = 0x120 (bool)
+[2026-12-20 10:06:33] [+] BasePart::Locked = 0x121 (bool)
+[2026-12-20 10:06:33] [+] BasePart::Reflectance = 0xf4 (float)
+[2026-12-20 10:06:33] [+] Misc::Value = 0xa0 (string)
+[2026-12-20 10:06:33] [+] Model::PrimaryPart = 0x258 (unsigned __int64)
+[2026-12-20 10:06:33] [+] Model::Scale = 0x144 (float)
+[2026-12-20 10:06:33] [+] SpecialMesh::Scale = 0xac (Vector3)
+[2026-12-20 10:06:33] [+] SpecialMesh::MeshId = 0xe0 (string)
+[2026-12-20 10:06:33] [+] Attachment::Position = 0xac (Vector3)
+[2026-12-20 10:06:33] [+] JointInstance::Part0 = 0x100 (unsigned __int64)
+[2026-12-20 10:06:33] [+] JointInstance::Part1 = 0x110 (unsigned __int64)
+[2026-12-20 10:06:33] [+] WeldConstraint::Part0 = 0xa0 (unsigned __int64)
+[2026-12-20 10:06:33] [+] WeldConstraint::Part1 = 0xb0 (unsigned __int64)
+[2026-12-20 10:06:33] [+] UnionOperation::AssetId = 0x310 (string)
+[2026-12-20 10:06:33] [+] MouseService::InputObject = 0xe8 (unsigned __int64)
+[2026-12-20 10:06:33] [+] MouseService::InputObject2 = 0xf8 [derived] (unsigned __int64)
+[2026-12-20 10:06:33] [+] MouseService::MousePosition = 0xbc (Vector2)
+[2026-12-20 10:06:33] [+] PlayerMouse::Workspace = 0x138 (unsigned __int64)
+[2026-12-20 10:06:33] [+] Player::Mouse = 0x1390 (unsigned __int64)
+[2026-12-20 10:06:33] [+] PlayerMouse::Icon = 0xb0 (string)
+[2026-12-20 10:06:33] [WARNING] ScreenGui_Enabled: missing PlayerGui.Freecam
+[2026-12-20 10:06:33] [WARNING] Invalid target instance at index 0 (variable=Freecam, addr=0x0) for GuiObject::ScreenGui_Enabled
+[2026-12-20 10:06:33] [WARNING] GuiObject::ScreenGui_Enabled = <unresolved> (bool)
+[2026-12-20 10:06:33] [WARNING] [AMBIGUOUS] Multiple matches for GuiObject::Position (2 candidates: 0x2a8, 0x9a8); taking first
+[2026-12-20 10:06:33] [+] GuiObject::Position = 0x2a8 [FLAGGED: ambiguous (2 candidates)] (UDim2)
+[2026-12-20 10:06:33] [WARNING] [AMBIGUOUS] Multiple matches for GuiObject::Size (2 candidates: 0x2c8, 0x9c8); taking first
+[2026-12-20 10:06:33] [+] GuiObject::Size = 0x2c8 [FLAGGED: ambiguous (2 candidates)] (UDim2)
+[2026-12-20 10:06:33] [WARNING] [AMBIGUOUS] Multiple matches for GuiObject::Visible (20 candidates: 0x72d, 0x730, 0x74d, 0x765, 0x7ad, 0xa3c, 0xb15, 0xb25, 0xb4d, 0xb5d, 0xb85, 0xb95, 0xbbd, 0xbcd, 0xbf5, 0xc4d, 0xc5d, 0xc85, 0xc95, 0xccc); taking first
+[2026-12-20 10:06:33] [+] GuiObject::Visible = 0x72d [FLAGGED: ambiguous (20 candidates)] (bool)
+[2026-12-20 10:06:33] [WARNING] [AMBIGUOUS] Multiple matches for GuiObject::Image (3 candidates: 0x670, 0x698, 0x740); taking first
+[2026-12-20 10:06:33] [+] GuiObject::Image = 0x670 [FLAGGED: ambiguous (3 candidates)] (string)
+[2026-12-20 10:06:33] [+] GuiObject::Text = 0xa38 (string)
+[2026-12-20 10:06:33] [WARNING] [AMBIGUOUS] Multiple matches for GuiObject::RichText (3 candidates: 0x7d0, 0xa98, 0xab8); taking first
+[2026-12-20 10:06:33] [+] GuiObject::RichText = 0x7d0 [FLAGGED: ambiguous (3 candidates)] (string)
+[2026-12-20 10:06:33] [+] GuiObject::BackgroundColor3 = 0x2d8 (Color3)
+[2026-12-20 10:06:33] [WARNING] [AMBIGUOUS] Multiple matches for GuiObject::BackgroundTransparency (7 candidates: 0x2e4, 0x2e8, 0x2ec, 0x2fc, 0x9d8, 0x9dc, 0x9e0); taking first
+[2026-12-20 10:06:33] [+] GuiObject::BackgroundTransparency = 0x2e4 [FLAGGED: ambiguous (7 candidates)] (float)
+[2026-12-20 10:06:33] [WARNING] [OVERLAP-SKIP] Excluded candidate 0x2e4 for GuiObject::BorderColor3 (overlaps GuiObject::BackgroundTransparency [0x2e4..0x2e8))
+[2026-12-20 10:06:33] [+] GuiObject::BorderColor3 = 0x9d8 (Color3)
+[2026-12-20 10:06:33] [+] GuiObject::TextColor3 = 0xae8 (Color3)
+[2026-12-20 10:06:33] [+] GuiObject::LayoutOrder = 0x314 (int)
+[2026-12-20 10:06:33] [+] GuiObject::ZIndex = 0x33c (int)
+[2026-12-20 10:06:33] [WARNING] [AMBIGUOUS] Multiple matches for GuiObject::Rotation (3 candidates: 0xd0, 0x32c, 0x908); taking first
+[2026-12-20 10:06:33] [+] GuiObject::Rotation = 0xd0 [FLAGGED: ambiguous (3 candidates)] (float)
+[2026-12-20 10:06:33] [WARNING] No offset found for GuiBase2D::AbsoluteSize
+[2026-12-20 10:06:33] [WARNING] GuiBase2D::AbsoluteSize = <unresolved> (float)
+[2026-12-20 10:06:33] [WARNING] No offset found for GuiBase2D::AbsolutePosition
+[2026-12-20 10:06:33] [WARNING] GuiBase2D::AbsolutePosition = <unresolved> (float)
+[2026-12-20 10:06:33] [+] GuiBase2D::AbsoluteRotation = 0xd0 [derived] (float)
+[2026-12-20 10:06:33] [+] UserInputService::WindowInputState = 0x290 (unsigned __int64)
+[2026-12-20 10:06:33] [+] WindowInputState::CurrentTextBox = 0x48 (unsigned __int64)
+[2026-12-20 10:06:33] [+] WindowInputState::CapsLock = 0x40 [derived] (bool)
+[2026-12-20 10:06:33] [+] Textures::Decal_Texture = 0x1c8 (string)
+[2026-12-20 10:06:33] [+] Textures::Texture_Texture = 0x1c8 (string)
+[2026-12-20 10:06:33] [+] Lighting::ClockTime = 0xb0 (float)
+[2026-12-20 10:06:33] [+] Lighting::Brightness = 0x104 (float)
+[2026-12-20 10:06:33] [+] Lighting::EnvironmentDiffuseScale = 0x108 (float)
+[2026-12-20 10:06:33] [+] Lighting::EnvironmentSpecularScale = 0x10c (float)
+[2026-12-20 10:06:33] [+] Lighting::FogStart = 0x11c (float)
+[2026-12-20 10:06:33] [+] Lighting::FogEnd = 0x118 (float)
+[2026-12-20 10:06:33] [WARNING] [AMBIGUOUS] Multiple matches for Lighting::FogColor (2 candidates: 0xdc, 0x14c); taking first
+[2026-12-20 10:06:33] [+] Lighting::FogColor = 0xdc [FLAGGED: ambiguous (2 candidates)] (Color3)
+[2026-12-20 10:06:33] [+] Lighting::Ambient = 0xb8 (Color3)
+[2026-12-20 10:06:33] [+] Lighting::OutdoorAmbient = 0xe8 (Color3)
+[2026-12-20 10:06:33] [+] Lighting::ColorShift_Bottom = 0xc4 (Color3)
+[2026-12-20 10:06:33] [+] Lighting::ColorShift_Top = 0xd0 (Color3)
+[2026-12-20 10:06:33] [+] Lighting::ExposureCompensation = 0x110 (float)
+[2026-12-20 10:06:33] [+] Lighting::GeographicLatitude = 0x120 (float)
+[2026-12-20 10:06:33] [+] Lighting::LightColor = 0x14c (Color3)
+[2026-12-20 10:06:33] [+] Lighting::GradientTop = 0x140 (Color3)
+[2026-12-20 10:06:33] [+] Lighting::LightDirection = 0x158 (Vector3)
+[2026-12-20 10:06:33] [+] Lighting::GradientBottom = 0x180 (Color3)
+[2026-12-20 10:06:33] [WARNING] [AMBIGUOUS] Multiple matches for Lighting::GlobalShadows (161 candidates: 0x134, 0x135, 0x136, 0x18c, 0x18d, 0x1ad, 0x1b5, 0x1bd, 0x1c5, 0x1cd, 0x1d5, 0x1dd, 0x1e5, 0x1e8, 0x225, 0x22d, 0x255, 0x25d, 0x2cd, 0x2f5, 0x30d, 0x315, 0x370, 0x37d, 0x382, 0x385, 0x388, 0x38d, 0x3b5, 0x3cd, 0x3d5, 0x3dd, 0x3f5, 0x41d, 0x425, 0x42d, 0x44d, 0x455, 0x475, 0x4b5, 0x505, 0x50d, 0x54d, 0x555, 0x55d, 0x568, 0x575, 0x57a, 0x580, 0x5ad, 0x5c5, 0x5cd, 0x5d8, 0x5e4, 0x5e5, 0x5f5, 0x625, 0x62d, 0x655, 0x65d, 0x6cd, 0x6f5, 0x70d, 0x715, 0x745, 0x74d, 0x753, 0x770, 0x77d, 0x782, 0x788, 0x78d, 0x79d, 0x7b5, 0x7cd, 0x7d5, 0x825, 0x82d, 0x835, 0x855, 0x85d, 0x8cd, 0x8f5, 0x90d, 0x915, 0x970, 0x97d, 0x982, 0x985, 0x988, 0x98d, 0x9b5, 0x9c0, 0x9dd, 0x9e5, 0x9f5, 0xa25, 0xa2d, 0xa35, 0xa55, 0xa5d, 0xab1, 0xb05, 0xb0d, 0xb15, 0xb55, 0xb5d, 0xb70, 0xb7d, 0xb82, 0xb88, 0xbb5, 0xbc5, 0xbcd, 0xbd5, 0xbf5, 0xc25, 0xc2d, 0xc35, 0xc55, 0xc5d, 0xccd, 0xcf5, 0xd0d, 0xd15, 0xd4d, 0xd53, 0xd70, 0xd7d, 0xd7e, 0xd82, 0xd88, 0xd8d, 0xd9d, 0xdb5, 0xdcd, 0xdd5, 0xddd, 0xe0d, 0xe15, 0xe55, 0xe65, 0xe6d, 0xe93, 0xea0, 0xec5, 0xecd, 0xed5, 0xedd, 0xee5, 0xeed, 0xef5, 0xefd, 0xf0d, 0xf15, 0xf1d, 0xf75, 0xf85, 0xfcd, 0xfd5, 0xfdd); taking first
+[2026-12-20 10:06:33] [+] Lighting::GlobalShadows = 0x134 [FLAGGED: ambiguous (161 candidates)] (bool)
+[2026-12-20 10:06:33] [+] Lighting::MoonPosition = 0x174 (Vector3)
+[2026-12-20 10:06:33] [+] Lighting::SunPosition = 0x168 (Vector3)
+[2026-12-20 10:06:33] [+] Lighting::Source = 0x164 [derived] (int)
+[2026-12-20 10:06:33] [+] Lighting::Sky = 0x1b8 (unsigned __int64)
+[2026-12-20 10:06:33] [+] Sky::SkyboxBk = 0xe0 (string)
+[2026-12-20 10:06:33] [+] Sky::SkyboxDn = 0x110 (string)
+[2026-12-20 10:06:33] [+] Sky::SkyboxFt = 0x140 (string)
+[2026-12-20 10:06:33] [+] Sky::SkyboxLf = 0x170 (string)
+[2026-12-20 10:06:33] [+] Sky::SkyboxRt = 0x1a0 (string)
+[2026-12-20 10:06:33] [+] Sky::SkyboxUp = 0x1d0 (string)
+[2026-12-20 10:06:33] [WARNING] [AMBIGUOUS] Multiple matches for Sky::SunAngularSize (2 candidates: 0x224, 0x234); taking first
+[2026-12-20 10:06:33] [+] Sky::SunAngularSize = 0x224 [FLAGGED: ambiguous (2 candidates)] (float)
+[2026-12-20 10:06:33] [+] Sky::MoonAngularSize = 0x22c (float)
+[2026-12-20 10:06:33] [+] Sky::SunTextureId = 0x200 (string)
+[2026-12-20 10:06:33] [+] Sky::MoonTextureId = 0xb0 (string)
+[2026-12-20 10:06:33] [WARNING] [OVERLAP-SKIP] Excluded candidate 0x220 for Sky::SkyboxOrientation (overlaps Sky::SunAngularSize [0x224..0x228))
+[2026-12-20 10:06:33] [WARNING] No offset found for Sky::SkyboxOrientation
+[2026-12-20 10:06:33] [WARNING] Sky::SkyboxOrientation = <unresolved> [FLAGGED: all candidates overlapped (Sky::SunAngularSize@0x224)] (Vector3)
+[2026-12-20 10:06:33] [+] Sky::StarCount = 0x230 (int)
+[2026-12-20 10:06:33] [+] Atmosphere::Density = 0xb8 (float)
+[2026-12-20 10:06:33] [+] Atmosphere::Offset = 0xc4 (float)
+[2026-12-20 10:06:33] [+] Atmosphere::Color = 0xa0 (Color3)
+[2026-12-20 10:06:33] [+] Atmosphere::Decay = 0xac (Color3)
+[2026-12-20 10:06:33] [+] Atmosphere::Glare = 0xbc (float)
+[2026-12-20 10:06:33] [+] Atmosphere::Haze = 0xc0 (float)
+[2026-12-20 10:06:33] [WARNING] [AMBIGUOUS] Multiple matches for BloomEffect::Intensity (2 candidates: 0xa0, 0x2e0); taking first
+[2026-12-20 10:06:33] [+] BloomEffect::Intensity = 0xa0 [FLAGGED: ambiguous (2 candidates)] (float)
+[2026-12-20 10:06:33] [WARNING] [AMBIGUOUS] Multiple matches for BloomEffect::Size (2 candidates: 0xa4, 0x2e4); taking first
+[2026-12-20 10:06:33] [+] BloomEffect::Size = 0xa4 [FLAGGED: ambiguous (2 candidates)] (float)
+[2026-12-20 10:06:33] [WARNING] [AMBIGUOUS] Multiple matches for BloomEffect::Threshold (2 candidates: 0xa8, 0x2e8); taking first
+[2026-12-20 10:06:33] [+] BloomEffect::Threshold = 0xa8 [FLAGGED: ambiguous (2 candidates)] (float)
+[2026-12-20 10:06:33] [WARNING] [AMBIGUOUS] Multiple matches for BloomEffect::Enabled (5 candidates: 0x98, 0x205, 0x225, 0x28d, 0x2ad); taking first
+[2026-12-20 10:06:33] [+] BloomEffect::Enabled = 0x98 [FLAGGED: ambiguous (5 candidates)] (bool)
+[2026-12-20 10:06:33] [+] DepthOfFieldEffect::FocusDistance = 0xa4 (float)
+[2026-12-20 10:06:33] [+] DepthOfFieldEffect::FarIntensity = 0xa0 (float)
+[2026-12-20 10:06:33] [+] DepthOfFieldEffect::NearIntensity = 0xac (float)
+[2026-12-20 10:06:33] [+] DepthOfFieldEffect::InFocusRadius = 0xa8 (float)
+[2026-12-20 10:06:33] [+] DepthOfFieldEffect::Enabled = 0x98 [derived] (bool)
+[2026-12-20 10:06:33] [+] SunRaysEffect::Intensity = 0xa0 (float)
+[2026-12-20 10:06:33] [+] SunRaysEffect::Spread = 0xa4 (float)
+[2026-12-20 10:06:33] [+] SunRaysEffect::Enabled = 0x98 [derived] (bool)
+[2026-12-20 10:06:33] [WARNING] [AMBIGUOUS] Multiple matches for ColorCorrectionEffect::Brightness (2 candidates: 0xdc, 0x3bc); taking first
+[2026-12-20 10:06:33] [+] ColorCorrectionEffect::Brightness = 0xdc [FLAGGED: ambiguous (2 candidates)] (float)
+[2026-12-20 10:06:33] [+] ColorCorrectionEffect::Contrast = 0xe4 (float)
+[2026-12-20 10:06:33] [+] ColorCorrectionEffect::TintColor = 0xd0 (Color3)
+[2026-12-20 10:06:33] [+] ColorCorrectionEffect::Enabled = 0x98 [derived] (bool)
+[2026-12-20 10:06:33] [+] ColorGradingEffect::TonemapperPreset = 0xa0 (int)
+[2026-12-20 10:06:33] [+] ColorGradingEffect::Enabled = 0x98 [derived] (bool)
+[2026-12-20 10:06:33] [+] BlurEffect::Size = 0xa0 (float)
+[2026-12-20 10:06:33] [+] BlurEffect::Enabled = 0x98 [derived] (bool)
+[2026-12-20 10:06:33] [WARNING] [AMBIGUOUS] Multiple matches for ProximityPrompt::ActionText (3 candidates: 0x98, 0x498, 0x698); taking first
+[2026-12-20 10:06:33] [+] ProximityPrompt::ActionText = 0x98 [FLAGGED: ambiguous (3 candidates)] (string)
+[2026-12-20 10:06:33] [WARNING] [AMBIGUOUS] Multiple matches for ProximityPrompt::ObjectText (3 candidates: 0xd8, 0x4d8, 0x6d8); taking first
+[2026-12-20 10:06:33] [+] ProximityPrompt::ObjectText = 0xd8 [FLAGGED: ambiguous (3 candidates)] (string)
+[2026-12-20 10:06:33] [WARNING] [AMBIGUOUS] Multiple matches for ProximityPrompt::HoldDuration (3 candidates: 0x128, 0x528, 0x728); taking first
+[2026-12-20 10:06:33] [+] ProximityPrompt::HoldDuration = 0x128 [FLAGGED: ambiguous (3 candidates)] (float)
+[2026-12-20 10:06:33] [WARNING] [AMBIGUOUS] Multiple matches for ProximityPrompt::MaxActivationDistance (3 candidates: 0x130, 0x530, 0x730); taking first
+[2026-12-20 10:06:33] [+] ProximityPrompt::MaxActivationDistance = 0x130 [FLAGGED: ambiguous (3 candidates)] (float)
+[2026-12-20 10:06:33] [WARNING] [AMBIGUOUS] Multiple matches for ProximityPrompt::KeyCode (3 candidates: 0x12c, 0x52c, 0x72c); taking first
+[2026-12-20 10:06:33] [+] ProximityPrompt::KeyCode = 0x12c [FLAGGED: ambiguous (3 candidates)] (int)
+[2026-12-20 10:06:33] [WARNING] [AMBIGUOUS] Multiple matches for ProximityPrompt::GamepadKeyCode (3 candidates: 0x124, 0x524, 0x724); taking first
+[2026-12-20 10:06:33] [+] ProximityPrompt::GamepadKeyCode = 0x124 [FLAGGED: ambiguous (3 candidates)] (int)
+[2026-12-20 10:06:33] [WARNING] [AMBIGUOUS] Multiple matches for ProximityPrompt::Enabled (14 candidates: 0x13e, 0x73e, 0x920, 0xdbd, 0xe2d, 0xe30, 0xe4d, 0xe55, 0xe65, 0xe6d, 0xf1f, 0xf20, 0xf7d, 0xfb8); taking first
+[2026-12-20 10:06:33] [+] ProximityPrompt::Enabled = 0x13e [FLAGGED: ambiguous (14 candidates)] (bool)
+[2026-12-20 10:06:33] [WARNING] [AMBIGUOUS] Multiple matches for ProximityPrompt::RequiresLineOfSight (10 candidates: 0x13f, 0x2dd, 0x9b9, 0xc2d, 0xc30, 0xc4d, 0xc55, 0xc65, 0xc6d, 0xd1f); taking first
+[2026-12-20 10:06:33] [+] ProximityPrompt::RequiresLineOfSight = 0x13f [FLAGGED: ambiguous (10 candidates)] (bool)
+[2026-12-20 10:06:33] [+] ClickDetector::MaxActivationDistance = 0xd0 (float)
+[2026-12-20 10:06:33] [+] ClickDetector::MouseIcon = 0xb0 (string)
+[2026-12-20 10:06:33] [+] DragDetector::ReferenceInstance = 0x1b8 (unsigned __int64)
+[2026-12-20 10:06:33] [+] DragDetector::MaxActivationDistance = 0xd0 (float)
+[2026-12-20 10:06:33] [+] DragDetector::MaxDragAngle = 0x270 (float)
+[2026-12-20 10:06:33] [+] DragDetector::MaxDragTranslation = 0x234 (Vector3)
+[2026-12-20 10:06:33] [+] DragDetector::MinDragAngle = 0x27c (float)
+[2026-12-20 10:06:33] [+] DragDetector::MinDragTranslation = 0x240 (Vector3)
+[2026-12-20 10:06:33] [+] DragDetector::ActivatedCursorIcon = 0x188 (string)
+[2026-12-20 10:06:33] [WARNING] [AMBIGUOUS] Multiple matches for DragDetector::CursorIcon (2 candidates: 0xb0, 0xf58); taking first
+[2026-12-20 10:06:33] [+] DragDetector::CursorIcon = 0xb0 [FLAGGED: ambiguous (2 candidates)] (string)
+[2026-12-20 10:06:33] [+] DragDetector::MaxForce = 0x274 (float)
+[2026-12-20 10:06:33] [+] DragDetector::MaxTorque = 0x278 (float)
+[2026-12-20 10:06:33] [+] DragDetector::Responsiveness = 0x288 (float)
+[2026-12-20 10:06:33] [+] Misc::AnimationId = 0xa8 (string)
+[2026-12-20 10:06:33] [WARNING] [AMBIGUOUS] Multiple matches for AnimationTrack::Animation (2 candidates: 0xa0, 0xca0); taking first
+[2026-12-20 10:06:33] [+] AnimationTrack::Animation = 0xa0 [FLAGGED: ambiguous (2 candidates)] (unsigned __int64)
+[2026-12-20 10:06:33] [WARNING] [AMBIGUOUS] Multiple matches for AnimationTrack::Animator (2 candidates: 0xf8, 0xcf8); taking first
+[2026-12-20 10:06:33] [+] AnimationTrack::Animator = 0xf8 [FLAGGED: ambiguous (2 candidates)] (unsigned __int64)
+[2026-12-20 10:06:33] [+] AnimationTrack::Speed = 0xbc (float)
+[2026-12-20 10:06:33] [+] AnimationTrack::TimePosition = 0xc0 [derived] (float)
+[2026-12-20 10:06:33] [WARNING] [AMBIGUOUS] Multiple matches for AnimationTrack::Looped (4 candidates: 0xcd, 0xf5, 0xa68, 0xa69); taking first
+[2026-12-20 10:06:33] [+] AnimationTrack::Looped = 0xcd [FLAGGED: ambiguous (4 candidates)] (bool)
+[2026-12-20 10:06:33] [WARNING] [AMBIGUOUS] Multiple matches for AnimationTrack::IsPlaying (2 candidates: 0xa68, 0xa69); taking first
+[2026-12-20 10:06:33] [+] AnimationTrack::IsPlaying = 0xa68 [FLAGGED: ambiguous (2 candidates)] (bool)
+[2026-12-20 10:06:33] [+] Animator::ActiveAnimations = 0x940 (unsigned __int64)
+[2026-12-20 10:06:33] [+] LocalScript::GUID = 0xb8 (string)
+[2026-12-20 10:06:33] [WARNING] [AMBIGUOUS] Multiple matches for LocalScript::Hash (7 candidates: 0x188, 0x508, 0x6c8, 0x888, 0xc08, 0xdc8, 0xf88); taking first
+[2026-12-20 10:06:33] [+] LocalScript::Hash = 0x188 [FLAGGED: ambiguous (7 candidates)] (string)
+[2026-12-20 10:06:33] [WARNING] LocalScript::ByteCode exact-blob match failed (expected 90-byte Dumper9000 Luau blob, head=22 EE 32 E2, pointer=+0x18, size=+0x28)
+[2026-12-20 10:06:33] [INFO] [DIAG] LocalScript::ByteCode structural candidate +0x178 (embedded=0x13E7F07A170, ptr=0x13E87D24780, size=91, head=9A 49 A5 0B)
+[2026-12-20 10:06:33] [INFO] [DIAG] LocalScript::ByteCode structural candidate +0x4F8 (embedded=0x13E7F079CC0, ptr=0x13E572F70F0, size=864, head=DA 63 C4 86)
+[2026-12-20 10:06:33] [INFO] [DIAG] LocalScript::ByteCode structural candidate +0x6B8 (embedded=0x13E7F0772E0, ptr=0x13E6BA345B0, size=151, head=DF 99 E1 80)
+[2026-12-20 10:06:33] [INFO] [DIAG] LocalScript::ByteCode structural candidate +0xBF8 (embedded=0x13E7F079860, ptr=0x13E81728CE0, size=6135, head=18 E6 2D 72)
+[2026-12-20 10:06:33] [INFO] [DIAG] LocalScript::ByteCode structural candidate +0xCE8 (embedded=0x13E7F07BB10, ptr=0x13E60A1D840, size=54, head=B1 99 D1 19)
+[2026-12-20 10:06:33] [INFO] [DIAG] LocalScript::ByteCode structural candidate +0xDB8 (embedded=0x13E7F07A170, ptr=0x13E87D24780, size=91, head=9A 49 A5 0B)
+[2026-12-20 10:06:33] [INFO] [DIAG] LocalScript::ByteCode structural candidate +0xF78 (embedded=0x13E7F073FA0, ptr=0x13E864BC0E0, size=5696, head=A8 1C 6A B2)
+[2026-12-20 10:06:33] [WARNING] LocalScript::ByteCode = <unresolved> (unsigned __int64)
+[2026-12-20 10:06:33] [+] ByteCode::Size = 0x28 [derived] (unsigned __int64)
+[2026-12-20 10:06:33] [+] ByteCode::Pointer = 0x18 [derived] (unsigned __int64)
+[2026-12-20 10:06:33] [+] ModuleScript::GUID = 0xb8 (string)
+[2026-12-20 10:06:33] [WARNING] No offset found for ModuleScript::Hash
+[2026-12-20 10:06:33] [WARNING] ModuleScript::Hash = <unresolved> (string)
+[2026-12-20 10:06:33] [INFO] [DIAG] IsCoreScript: CoreGui found, 45 direct children
+[2026-12-20 10:06:33] [INFO] [DIAG] IsCoreScript: CorePackages found, 2 direct children
+[2026-12-20 10:06:33] [INFO] [DIAG] IsCoreScript: visited 30000 core nodes, classes: i didnt make this function yet :( x30000
+[2026-12-20 10:06:33] [WARNING] ModuleScript::IsCoreScript skipped (no ModuleScript found under CoreGui or CorePackages)
+[2026-12-20 10:06:33] [WARNING] ModuleScript::IsCoreScript = <unresolved> (bool)
+[2026-12-20 10:06:33] [WARNING] ModuleScript::ByteCode exact-blob match failed (expected 90-byte Dumper9000 Luau blob, head=22 EE 32 E2, pointer=+0x18, size=+0x28)
+[2026-12-20 10:06:33] [INFO] [DIAG] ModuleScript::ByteCode structural candidate +0x120 (embedded=0x13E7F07A170, ptr=0x13E87D24780, size=91, head=9A 49 A5 0B)
+[2026-12-20 10:06:33] [INFO] [DIAG] ModuleScript::ByteCode structural candidate +0x420 (embedded=0x13E7F07A120, ptr=0x13E6BDA0CD0, size=2643, head=E8 65 96 B4)
+[2026-12-20 10:06:33] [WARNING] ModuleScript::ByteCode = <unresolved> (unsigned __int64)
+[2026-12-20 10:06:33] [+] Script::GUID = 0xb8 (string)
+[2026-12-20 10:06:33] [WARNING] [AMBIGUOUS] Multiple matches for Script::Hash (2 candidates: 0x188, 0x348); taking first
+[2026-12-20 10:06:33] [+] Script::Hash = 0x188 [FLAGGED: ambiguous (2 candidates)] (string)
+[2026-12-20 10:06:33] [WARNING] Script::ByteCode exact-blob match failed (expected 90-byte Dumper9000 Luau blob, head=22 EE 32 E2, pointer=+0x18, size=+0x28)
+[2026-12-20 10:06:33] [INFO] [DIAG] Script::ByteCode structural candidate +0x178 (embedded=0x13E7F07A170, ptr=0x13E87D24780, size=91, head=9A 49 A5 0B)
+[2026-12-20 10:06:33] [INFO] [DIAG] Script::ByteCode structural candidate +0x338 (embedded=0x13E7F073FA0, ptr=0x13E864BC0E0, size=5696, head=A8 1C 6A B2)
+[2026-12-20 10:06:33] [WARNING] Script::ByteCode = <unresolved> (unsigned __int64)
+[2026-12-20 10:06:33] [+] MeshContentProvider::LRUHolder = 0xc0 (unsigned __int64)
+[2026-12-20 10:06:33] [+] LRUHolder::MemEnforcedLRUCache = 0x20 (unsigned __int64)
+[2026-12-20 10:06:33] [+] MemEnforcedLRUCache::Head = 0x8 (unsigned __int64)
+[2026-12-20 10:06:33] [+] LRUNode::Next = 0x0 [derived] (unsigned __int64)
+[2026-12-20 10:06:33] [+] LRUNode::AssetID = 0x10 (string)
+[2026-12-20 10:06:33] [+] LRUNode::CachedItem = 0x40 (unsigned __int64)
+[2026-12-20 10:06:33] [+] CachedItem::FileMeshData = 0x40 (unsigned __int64)
+[2026-12-20 10:06:33] [+] FileMeshData::AABBMin = 0x180 (Vector3)
+[2026-12-20 10:06:33] [+] FileMeshData::AABBMax = 0x18c [derived] (Vector3)
+[2026-12-20 10:06:33] [+] FileMeshData::Vertices = 0x0 (unsigned __int64)
+[2026-12-20 10:06:33] [+] FileMeshData::VerticesEnd = 0x8 [derived] (unsigned __int64)
+[2026-12-20 10:06:33] [+] FileMeshData::Faces = 0x30 (unsigned __int64)
+[2026-12-20 10:06:33] [+] FileMeshData::FacesEnd = 0x38 [derived] (unsigned __int64)
+[2026-12-20 10:06:34] [+] FFlagList::Pointer = 0x8b03ad8 (unsigned __int64)
+[2026-12-20 10:06:34] [+] FFlagList::ToFlag = 0x30 [derived] (unsigned __int64)
+[2026-12-20 10:06:34] [+] FFlagList::ToValue = 0x20 (unsigned __int64)
+[2026-12-20 10:06:34] [INFO] [VERIFY] Checking selected offsets against live game state...
+[2026-12-20 10:06:34] [SUCCESS] [VERIFY] PASS Instance::ChildrenStart/NameContainer/Name | DataModel has 153 children, first: Workspace, Run Service, GuiService, Stats, TimerService, SoundService, VideoCaptureService, NonReplicatedCSGDictionaryService, CSGDictionaryService, LogService
+[2026-12-20 10:06:34] [SUCCESS] [VERIFY] PASS Instance::ClassDescriptor/ClassName | class name read = "DataModel"
+[2026-12-20 10:06:34] [SUCCESS] [VERIFY] PASS DataModel::Workspace + Instance::Parent | name = "Workspace", parent = 0x13E628A26C0, DataModel = 0x13E628A26C0
+[2026-12-20 10:06:34] [SUCCESS] [VERIFY] PASS DataModel::PlaceId | read 113264082193197, config 113264082193197
+[2026-12-20 10:06:34] [SUCCESS] [VERIFY] PASS DataModel::GameId | read 8220026920, config 8220026920
+[2026-12-20 10:06:34] [SUCCESS] [VERIFY] PASS DataModel::CreatorId | read 8979812863, config 8979812863
+[2026-12-20 10:06:34] [SUCCESS] [VERIFY] PASS Player::LocalPlayer + UserId | name = "joy_bmw0", userId = 9250581899
+[2026-12-20 10:06:34] [INFO] [VERIFY] MANUAL Player identity | compare with your account: username "joy_bmw0", display name "joy_bmw0", user id 9250581899, locale "unresolved"
+[2026-12-20 10:06:34] [SUCCESS] [VERIFY] PASS Humanoid::Health/MaxHealth | health = 52.382, max = 88.817
+[2026-12-20 10:06:34] [SUCCESS] [VERIFY] PASS Humanoid::Walkspeed | walkspeed = 18.827
+[2026-12-20 10:06:34] [INFO] [VERIFY] MANUAL Humanoid values | compare with the game: health 52.382 / 88.817, walkspeed 18.827
+[2026-12-20 10:06:34] [SUCCESS] [VERIFY] PASS Workspace::CurrentCamera | name = "Camera"
+[2026-12-20 10:06:34] [SUCCESS] [VERIFY] PASS Camera::Rotation | rows are unit length and perpendicular
+[2026-12-20 10:06:34] [SUCCESS] [VERIFY] PASS Camera::CameraSubject | subject = 0x13E86F3D2D0, Humanoid = 0x13E86F3D2D0
+[2026-12-20 10:06:34] [SUCCESS] [VERIFY] PASS Camera::FieldOfView | fov = 1.316
+[2026-12-20 10:06:34] [SUCCESS] [VERIFY] PASS Camera::Position + Primitive::Position | camera 0.000,7.905,12.074 | root 0.000,3.120,0.000 | distance 12.988
+[2026-12-20 10:06:34] [SUCCESS] [VERIFY] DONE | pass=14 fail=0 skip=0
+[2026-12-20 10:06:34] [INFO] [VERIFY] Running alignment and overlap checks across all offsets...
+[2026-12-20 10:06:34] [WARNING] [ALIGN] Primitive::Validate = 0x6 (unsigned __int64) is not 8-byte aligned
+[2026-12-20 10:06:34] [WARNING] [OVERLAP] Instance: Instance::ChildrenEnd [0x8..0x10) overlaps Instance::ClassName [0x8..0x28)
+[2026-12-20 10:06:34] [WARNING] [OVERLAP] Instance: Instance::ChildrenEnd [0x8..0x10) overlaps Instance::This [0x8..0x10)
+[2026-12-20 10:06:34] [WARNING] [OVERLAP] Instance: Instance::ClassName [0x8..0x28) overlaps Instance::This [0x8..0x10)
+[2026-12-20 10:06:34] [WARNING] [OVERLAP] Instance: Instance::ClassName [0x8..0x28) overlaps Instance::ClassDescriptor [0x18..0x20)
+[2026-12-20 10:06:34] [WARNING] [VERIFY] OFFSETS | found=347 unresolved=23 placeholder=4 derived=26 flagged=87
+[2026-12-20 10:06:34] [INFO] Writing offsets to files...
+[2026-12-20 10:06:34] [INFO] Writing offsets to path version-c1f9d027352b4852/Offsets.txt...
+[2026-12-20 10:06:34] [SUCCESS] Offsets written to version-c1f9d027352b4852/Offsets.txt successfully.
+[2026-12-20 10:06:34] [INFO] Writing offsets to path version-c1f9d027352b4852/Offsets.hpp...
+[2026-12-20 10:06:34] [SUCCESS] Offsets written to version-c1f9d027352b4852/Offsets.hpp successfully.
+[2026-12-20 10:06:34] [INFO] Writing offsets to path version-c1f9d027352b4852/Offsets.cs...
+[2026-12-20 10:06:34] [SUCCESS] Offsets written to version-c1f9d027352b4852/Offsets.cs successfully.
+[2026-12-20 10:06:34] [INFO] Writing offsets to path version-c1f9d027352b4852/Offsets.json...
+[2026-12-20 10:06:34] [SUCCESS] Offsets written to version-c1f9d027352b4852/Offsets.json successfully.
+[2026-12-20 10:06:34] [INFO] Writing offsets to path version-c1f9d027352b4852/OffsetsHex.json...
+[2026-12-20 10:06:34] [SUCCESS] Offsets written to version-c1f9d027352b4852/OffsetsHex.json successfully.
+[2026-12-20 10:06:34] [INFO] Writing offsets to path version-c1f9d027352b4852/Types.json...
+[2026-12-20 10:06:34] [SUCCESS] Offsets written to version-c1f9d027352b4852/Types.json successfully.
+[2026-12-20 10:06:34] [INFO] Writing offsets to path version-c1f9d027352b4852/Struct.hpp...
+[2026-12-20 10:06:34] [SUCCESS] Offsets written to version-c1f9d027352b4852/Struct.hpp successfully.
+[2026-12-20 10:06:34] [INFO] Writing offsets to path version-c1f9d027352b4852/Unresolved.txt...
+[2026-12-20 10:06:34] [SUCCESS] Offsets written to version-c1f9d027352b4852/Unresolved.txt successfully.
+[2026-12-20 10:06:34] [INFO] Writing offsets to path version-c1f9d027352b4852/FFlags.txt...
+[2026-12-20 10:06:34] [SUCCESS] Offsets written to version-c1f9d027352b4852/FFlags.txt successfully.
+[2026-12-20 10:06:34] [INFO] Writing offsets to path version-c1f9d027352b4852/FFlags.hpp...
+[2026-12-20 10:06:34] [SUCCESS] Offsets written to version-c1f9d027352b4852/FFlags.hpp successfully.
+[2026-12-20 10:06:34] [INFO] Writing offsets to path version-c1f9d027352b4852/FFlags.cs...
+[2026-12-20 10:06:35] [SUCCESS] Offsets written to version-c1f9d027352b4852/FFlags.cs successfully.
+[2026-12-20 10:06:35] [INFO] Writing offsets to path version-c1f9d027352b4852/FFlags.json...
+[2026-12-20 10:06:35] [SUCCESS] Offsets written to version-c1f9d027352b4852/FFlags.json successfully.
+[2026-12-20 10:06:35] [INFO] Writing offsets to path version-c1f9d027352b4852/FFlagsHex.json...
+[2026-12-20 10:06:35] [SUCCESS] Offsets written to version-c1f9d027352b4852/FFlagsHex.json successfully.
+[2026-12-20 10:06:35] [WARNING] Unresolved (23): VisualEngine::Dimensions, Instance::ComponentMap, AttributesMap::Length, AttributesMap::Attributes, Attribute::Key, Attribute::Value, Attribute::Size, Player::LocaleId, Humanoid::HipHeight, Humanoid::WalkTimer, Camera::Viewport, Camera::ViewportSize, Primitive::Flags, BasePart::Shape, GuiObject::ScreenGui_Enabled, GuiBase2D::AbsoluteSize, GuiBase2D::AbsolutePosition, Sky::SkyboxOrientation, LocalScript::ByteCode, ModuleScript::Hash, ModuleScript::IsCoreScript, ModuleScript::ByteCode, Script::ByteCode
+[2026-12-20 10:06:35] [SUCCESS] Dumped 373 offsets (found=347, derived=26, placeholder=4, unresolved=23, flagged=87) and 15540 FFlags in 6.079548s

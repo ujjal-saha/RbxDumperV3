@@ -1,12 +1,16 @@
 {
     "Source": "https://offsets.imtheo.lol",
     "Roblox Version": "version-c1f9d027352b4852",
-    "Dumper Version": "2.2.5",
-    "Dumped With": "RbxDumperV2",
-    "Dumped At": "22:21 19/12/2026",
+    "Dumper Version": "3.0.0",
+    "Dumped With": "RbxDumperV3 (fork of RbxDumperV2)",
+    "Dumped At": "10:31 20/12/2026",
     "Source Code": "https://git.imtheo.lol/theo/RbxDumperV2",
     "Discord": "https://offsets.imtheo.lol/discord",
     "Total Offsets": 15540,
+    "Unresolved": 0,
+    "Placeholders": 0,
+    "Derived": 1,
+    "Flagged": 0,
     "FFlagOffsets": {
         "FFlagList": {
             "Pointer": 145767128,

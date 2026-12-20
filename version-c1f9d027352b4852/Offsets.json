@@ -1,12 +1,16 @@
 {
     "Source": "https://offsets.imtheo.lol",
     "Roblox Version": "version-c1f9d027352b4852",
-    "Dumper Version": "2.2.5",
-    "Dumped With": "RbxDumperV2",
-    "Dumped At": "22:21 19/12/2026",
+    "Dumper Version": "3.0.0",
+    "Dumped With": "RbxDumperV3 (fork of RbxDumperV2)",
+    "Dumped At": "10:31 20/12/2026",
     "Source Code": "https://git.imtheo.lol/theo/RbxDumperV2",
     "Discord": "https://offsets.imtheo.lol/discord",
-    "Total Offsets": 394,
+    "Total Offsets": 371,
+    "Unresolved": 25,
+    "Placeholders": 4,
+    "Derived": 26,
+    "Flagged": 59,
     "Offsets": {
         "TaskScheduler": {
             "Pointer": 154786280,
@@ -17,7 +21,7 @@
         },
         "VisualEngine": {
             "Pointer": 149452920,
-            "Dimensions": 0,
+            "Dimensions": null,
             "ViewMatrix": 432,
             "RenderView": 3152,
             "FakeDataModel": 2800
@@ -26,29 +30,23 @@
             "Pointer": 155243344,
             "RealDataModel": 504
         },
+        "PlayerConfigurer": {
+            "Pointer": 153947096
+        },
         "RenderView": {
             "LightingValid": 0,
             "SkyValid": 0,
-            "VisualEngine": 0,
-            "DeviceD3D11": 0
+            "VisualEngine": 32,
+            "DeviceD3D11": 16
         },
         "ScriptContext": {
             "RequireBypass": 0
-        },
-        "ModuleScript": {
-            "IsCoreScript": 0,
-            "GUID": 184,
-            "Hash": 0,
-            "ByteCode": 0
         },
         "MouseService": {
             "SensitivityPointer": 0,
             "InputObject": 232,
             "InputObject2": 248,
             "MousePosition": 188
-        },
-        "PlayerConfigurer": {
-            "Pointer": 0
         },
         "Instance": {
             "This": 8,
@@ -59,13 +57,23 @@
             "Parent": 96,
             "ClassDescriptor": 24,
             "ClassName": 8,
-            "ClassBase": 440
+            "ClassBase": 440,
+            "ComponentMap": null
         },
         "Misc": {
             "StringLength": 16,
             "Adornee": 216,
             "Value": 160,
             "AnimationId": 168
+        },
+        "AttributesMap": {
+            "Length": null,
+            "Attributes": null
+        },
+        "Attribute": {
+            "Key": null,
+            "Value": null,
+            "Size": null
         },
         "HandleAdornment": {
             "CFrame": 256
@@ -74,20 +82,20 @@
             "PlaceId": 424,
             "GameId": 416,
             "CreatorId": 408,
-            "GameLoaded": 1512,
+            "ServerIP": 1488,
+            "GameLoaded": 1544,
             "JobId": 264,
             "Workspace": 360,
             "ScriptContext": 1104,
             "PlaceVersion": 452,
-            "ServerIP": 1488,
             "ToRenderView1": 480,
             "ToRenderView2": 8,
             "ToRenderView3": 40,
             "PrimitiveCount": 1120
         },
         "RunService": {
-            "HeartbeatTask": 0,
-            "HeartbeatFPS": 0
+            "HeartbeatTask": 200,
+            "HeartbeatFPS": 128
         },
         "RenderJob": {
             "RenderView": 480,
@@ -104,12 +112,12 @@
             "Gravity": 664,
             "worldStepsPerSec": 2296,
             "FallenPartsDestroyHeight": 652,
-            "AirProperties": 0,
-            "Primitives": 0
+            "AirProperties": 688,
+            "Primitives": 800
         },
         "AirProperties": {
-            "AirDensity": 0,
-            "GlobalWind": 0
+            "AirDensity": 24,
+            "GlobalWind": 60
         },
         "Terrain": {
             "GrassLength": 536,
@@ -212,7 +220,7 @@
             "ModelInstance": 720,
             "Team": 784,
             "TeamColor": 1004,
-            "LocaleId": 256,
+            "LocaleId": null,
             "AccountAge": 916,
             "MinZoomDistance": 932,
             "MaxZoomDistance": 928,
@@ -229,7 +237,7 @@
             "WalkspeedCheck": 924,
             "JumpPower": 412,
             "JumpHeight": 408,
-            "HipHeight": 0,
+            "HipHeight": null,
             "MaxSlopeAngle": 420,
             "SeatPart": 240,
             "HumanoidRootPart": 1120,
@@ -249,17 +257,17 @@
             "AutomaticScalingEnabled": 462,
             "BreakJointsOnDeath": 464,
             "EvaluateStateMachine": 465,
-            "RequiresNeck": 470,
+            "RequiresNeck": 471,
             "AutoJumpEnabled": 460,
             "AutoRotate": 461,
             "IsWalking": 2622,
             "MoveToPoint": 344,
             "MoveToPart": 256,
-            "WalkTimer": 0,
+            "WalkTimer": null,
             "HumanoidState": 2216,
             "HumanoidStateID": 32,
             "FloorMaterial": 376,
-            "TargetPoint": 3
+            "TargetPoint": 20
         },
         "Seat": {
             "Occupant": 512
@@ -272,7 +280,7 @@
             "TurnSpeed": 536
         },
         "StatsItem": {
-            "Value": 0
+            "Value": 152
         },
         "Tool": {
             "Tooltip": 1120,
@@ -281,7 +289,7 @@
             "Enabled": 1201,
             "CanBeDropped": 1200,
             "ManualActivationOnly": 1202,
-            "RequiresHandle": 1203
+            "RequiresHandle": 853
         },
         "Clothing": {
             "Template": 232,
@@ -300,14 +308,14 @@
             "FieldOfView": 296,
             "ImagePlaneDepth": 724,
             "CameraType": 288,
-            "Viewport": 0,
-            "ViewportSize": 0
+            "Viewport": null,
+            "ViewportSize": null
         },
         "BasePart": {
             "Primitive": 376,
             "Transparency": 280,
             "Color3": 284,
-            "Shape": 0,
+            "Shape": null,
             "Massless": 290,
             "CastShadow": 288,
             "Locked": 289,
@@ -319,7 +327,7 @@
             "Owner": 544,
             "Size": 452,
             "Rotation": 176,
-            "Flags": 0,
+            "Flags": null,
             "Material": 598,
             "AssemblyLinearVelocity": 224,
             "AssemblyAngularVelocity": 236
@@ -362,24 +370,24 @@
             "Icon": 176
         },
         "GuiObject": {
-            "ScreenGui_Enabled": 0,
+            "ScreenGui_Enabled": null,
             "Position": 680,
             "Size": 712,
-            "Visible": 1840,
+            "Visible": null,
             "Image": 1648,
             "Text": 2616,
             "RichText": 2000,
             "BackgroundColor3": 728,
-            "BorderColor3": 740,
+            "BackgroundTransparency": 740,
+            "BorderColor3": null,
             "TextColor3": 2792,
             "LayoutOrder": 788,
             "ZIndex": 828,
-            "BackgroundTransparency": 740,
             "Rotation": 208
         },
         "GuiBase2D": {
-            "AbsoluteSize": 0,
-            "AbsolutePosition": 168,
+            "AbsoluteSize": null,
+            "AbsolutePosition": null,
             "AbsoluteRotation": 208
         },
         "UserInputService": {
@@ -425,10 +433,10 @@
             "SkyboxRt": 416,
             "SkyboxUp": 464,
             "SunAngularSize": 548,
-            "MoonAngularSize": 70,
+            "MoonAngularSize": 556,
             "SunTextureId": 512,
             "MoonTextureId": 176,
-            "SkyboxOrientation": 544,
+            "SkyboxOrientation": null,
             "StarCount": 560
         },
         "Atmosphere": {
@@ -459,7 +467,7 @@
         },
         "ColorCorrectionEffect": {
             "Brightness": 220,
-            "Contrast": 127,
+            "Contrast": 228,
             "TintColor": 208,
             "Enabled": 152
         },
@@ -512,16 +520,22 @@
         "LocalScript": {
             "GUID": 184,
             "Hash": 392,
-            "ByteCode": 0
+            "ByteCode": null
         },
         "ByteCode": {
             "Size": 40,
             "Pointer": 24
         },
+        "ModuleScript": {
+            "GUID": 184,
+            "Hash": null,
+            "IsCoreScript": null,
+            "ByteCode": null
+        },
         "Script": {
             "GUID": 184,
             "Hash": 392,
-            "ByteCode": 0
+            "ByteCode": null
         },
         "MeshContentProvider": {
             "LRUHolder": 192

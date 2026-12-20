@@ -5,10 +5,12 @@
 #include <DbgHelp.h>
 
 #include <algorithm>
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
 #include <string>
+#include <unordered_set>
 #include <vector>
 
 #pragma comment(lib, "Dbghelp.lib")
@@ -35,6 +37,8 @@ struct ModuleInfo {
 
 static std::vector<ModuleInfo> storedModules;
 static DWORD storedModulesPid = 0;
+static std::unordered_set<uintptr_t> missedModulePages;
+static std::chrono::steady_clock::time_point lastModuleSnapshotTime{};
 
 static std::string demangleSymbol(const std::string& mangledName) {
     try {
@@ -44,7 +48,7 @@ static std::string demangleSymbol(const std::string& mangledName) {
 
         std::string name = mangledName;
 
-        if (name.rfind(".?AV", 0) == 0) {
+        if (name.rfind(".?AV", 0) == 0 || name.rfind(".?AU", 0) == 0) {
             name = "?" + name.substr(4);
         }
 
@@ -125,9 +129,12 @@ static uintptr_t getModuleContaining(
         return 0;
     }
 
+    const auto now = std::chrono::steady_clock::now();
     if (storedModules.empty() || storedModulesPid != processId) {
         storedModules = getModules(processId);
         storedModulesPid = processId;
+        missedModulePages.clear();
+        lastModuleSnapshotTime = now;
     }
 
     for (const auto& module : storedModules) {
@@ -137,14 +144,24 @@ static uintptr_t getModuleContaining(
         }
     }
 
-    storedModules = getModules(processId);
-    for (const auto& module : storedModules) {
-        if (address >= module.baseAddress &&
-            address < module.endAddress) {
-            return module.baseAddress;
+    const uintptr_t page = address & ~uintptr_t(0xFFF);
+    if (missedModulePages.find(page) != missedModulePages.end()) {
+        return 0;
+    }
+
+    // Throttle snapshot refreshes so heap/non-module misses never rebuild repeatedly.
+    if (now - lastModuleSnapshotTime >= std::chrono::seconds(5)) {
+        storedModules = getModules(processId);
+        lastModuleSnapshotTime = now;
+        for (const auto& module : storedModules) {
+            if (address >= module.baseAddress &&
+                address < module.endAddress) {
+                return module.baseAddress;
+            }
         }
     }
 
+    missedModulePages.insert(page);
     return 0;
 }
 
@@ -153,24 +170,25 @@ std::string rtti::get(uintptr_t objectAddress) {
         return "???";
     }
 
-    const uintptr_t vtableAddress =
-        Mem::Read<uintptr_t>(objectAddress);
-
-    if (!vtableAddress || !Mem::IsValid(vtableAddress)) {
+    uintptr_t vtableAddress = 0;
+    if (!Mem::ReadChecked<uintptr_t>(objectAddress, vtableAddress) ||
+        !vtableAddress ||
+        !Mem::IsValid(vtableAddress) ||
+        vtableAddress <= sizeof(uintptr_t)) {
         return "???";
     }
 
-    const uintptr_t colAddress =
-        Mem::Read<uintptr_t>(
-            vtableAddress - sizeof(uintptr_t)
-        );
-
-    if (!colAddress || !Mem::IsValid(colAddress)) {
+    uintptr_t colAddress = 0;
+    if (!Mem::ReadChecked<uintptr_t>(vtableAddress - sizeof(uintptr_t), colAddress) ||
+        !colAddress ||
+        !Mem::IsValid(colAddress)) {
         return "???";
     }
 
-    const RttiCompleteObjectLocator col =
-        Mem::Read<RttiCompleteObjectLocator>(colAddress);
+    RttiCompleteObjectLocator col{};
+    if (!Mem::ReadChecked<RttiCompleteObjectLocator>(colAddress, col)) {
+        return "???";
+    }
 
     const uintptr_t moduleBase = getModuleContaining(
         Mem::TargetProcessId,
@@ -188,8 +206,24 @@ std::string rtti::get(uintptr_t objectAddress) {
         return "???";
     }
 
-    const TypeDescriptor typeInfo =
-        Mem::Read<TypeDescriptor>(typeInfoAddress);
+    TypeDescriptor typeInfo{};
+    if (!Mem::ReadChecked<TypeDescriptor>(typeInfoAddress, typeInfo)) {
+        // The 272-byte descriptor can cross into an unreadable page. The class name is at the start of
+        // the name field, so fall back to reading only its first bytes instead of failing.
+        bool gotName = false;
+        for (const size_t n : { size_t(128), size_t(64), size_t(32) }) {
+            const auto raw = Mem::ReadBytesSafe(typeInfoAddress + offsetof(TypeDescriptor, name), n);
+            if (raw.size() == n) {
+                std::memset(typeInfo.name, 0, sizeof(typeInfo.name));
+                std::memcpy(typeInfo.name, raw.data(), n);
+                gotName = true;
+                break;
+            }
+        }
+        if (!gotName) {
+            return "???";
+        }
+    }
 
     const size_t nameLen = strnlen(typeInfo.name, sizeof(typeInfo.name));
     if (nameLen == 0) {
@@ -199,15 +233,10 @@ std::string rtti::get(uintptr_t objectAddress) {
     return demangleSymbol(std::string(typeInfo.name, nameLen));
 }
 
-struct ScanRange {
-    uintptr_t startRva;
-    uintptr_t endRva;
-};
-
 // Reads the PE section table of the target module out of the remote process and
 // returns every non-executable section (.data/.rdata/.bss style) as an RVA range.
 // Empty result = failure (partial header read, bad signatures, implausible sizes).
-static std::vector<ScanRange> getDataRanges() {
+std::vector<rtti::ScanRange> rtti::getDataRanges() {
     std::vector<ScanRange> ranges;
 
     if (!Globals::baseAddress) {

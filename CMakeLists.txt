@@ -34,4 +34,4 @@ set(ZYDIS_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 
 FetchContent_MakeAvailable(Zydis)
 
-add_subdirectory(RbxDumperV2)
+add_subdirectory(RbxDumperV3)

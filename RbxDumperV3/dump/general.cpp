@@ -1,24 +1,26 @@
 #include "../globals.h"
 
 void Dump::General() {
-    Globals::offsets.add("This", "Instance", 0x8, "unsigned __int64");
+    Globals::offsets.AddDerived("This", "Instance", 0x8, "unsigned __int64");
 
     uintptr_t nameOffset = 0;
     uintptr_t nameBase = 0;
+    bool foundName = false;
 
     if (Mem::IsValid(Globals::dataModel)) {
-        for (int i = 0; i < 0x200; i++)
+        for (int i = 0; i < 0x200; i += sizeof(uintptr_t))
         {
-            uintptr_t one = Mem::Read<uintptr_t>(Globals::dataModel + i);
-            if (!Mem::IsValid(one)) continue;
+            uintptr_t one = 0;
+            if (!Mem::ReadChecked<uintptr_t>(Globals::dataModel + i, one) || !Mem::IsValid(one)) continue;
 
-            for (int j = 0; j < 0x40; j++)
+            for (int j = 0; j < 0x40; j += sizeof(uintptr_t))
             {
-                string s = Mem::ReadString(one + j);
-                if (s == "Ugc")
+                string s;
+                if (Mem::ReadStringChecked(one + j, s) && s == "Ugc")
                 {
                     nameBase = i;
                     nameOffset = j;
+                    foundName = true;
                     goto foundname;
                 }
             }
@@ -26,120 +28,147 @@ void Dump::General() {
     }
 
 foundname:
-    if (nameOffset || nameBase)
+    if (foundName)
     {
-        Globals::offsets.add("NameContainer", "Instance", nameBase, "unsigned __int64");
-        Globals::offsets.add("Name", "Instance", nameOffset, "unsigned __int64");
+        Globals::offsets.Add("NameContainer", "Instance", nameBase, "unsigned __int64");
+        Globals::offsets.Add("Name", "Instance", nameOffset, "unsigned __int64");
     }
     else
     {
         Logger::Log(Logger::Level::Warning, "!!!!! Name failed to bruteforce !!!!!");
+        Globals::offsets.AddNotFound("NameContainer", "Instance", "unsigned __int64");
+        Globals::offsets.AddNotFound("Name", "Instance", "unsigned __int64");
     }
 
     uintptr_t childrenStartOffset = 0;
-    uintptr_t nameBaseOff = Globals::offsets.get("NameContainer", "Instance").value;
-    uintptr_t nameFieldOff = Globals::offsets.get("Name", "Instance").value;
+    bool foundChildren = false;
+    const auto nameBaseOffEntry = Globals::offsets.get("NameContainer", "Instance");
+    const auto nameFieldOffEntry = Globals::offsets.get("Name", "Instance");
+    uintptr_t nameBaseOff = nameBaseOffEntry.value;
+    uintptr_t nameFieldOff = nameFieldOffEntry.value;
 
-    if (Mem::IsValid(Globals::dataModel) && nameBaseOff) {
-        for (int i = 0; i < 0x1000; i++)
+    if (Mem::IsValid(Globals::dataModel) && nameBaseOffEntry.found && nameFieldOffEntry.found) {
+        for (int i = 0; i < 0x1000; i += sizeof(uintptr_t))
         {
-            uintptr_t childrenListPtr = Mem::Read<uintptr_t>(Globals::dataModel + i);
-            if (!Mem::IsValid(childrenListPtr)) continue;
+            uintptr_t childrenListPtr = 0;
+            if (!Mem::ReadChecked<uintptr_t>(Globals::dataModel + i, childrenListPtr) || !Mem::IsValid(childrenListPtr)) continue;
 
-            uintptr_t listStart = Mem::Read<uintptr_t>(childrenListPtr);
-            if (!Mem::IsValid(listStart)) continue;
+            uintptr_t listStart = 0;
+            if (!Mem::ReadChecked<uintptr_t>(childrenListPtr, listStart) || !Mem::IsValid(listStart)) continue;
 
-            bool found = false;
             for (int i2 = 0; i2 < 100; i2++)
             {
-                uintptr_t child = Mem::Read<uintptr_t>(listStart + i2 * 0x10);
-                if (!Mem::IsValid(child)) continue;
+                uintptr_t child = 0;
+                if (!Mem::ReadChecked<uintptr_t>(listStart + i2 * 0x10, child) || !Mem::IsValid(child)) continue;
 
-                uintptr_t childNameBase = Mem::Read<uintptr_t>(child + nameBaseOff);
-                if (!Mem::IsValid(childNameBase)) continue;
+                uintptr_t childNameBase = 0;
+                if (!Mem::ReadChecked<uintptr_t>(child + nameBaseOff, childNameBase) || !Mem::IsValid(childNameBase)) continue;
 
-                string name = Mem::ReadString(childNameBase + nameFieldOff);
-
-                if (name == "Workspace" || name == "Players" || name == "Run Service")
+                string name;
+                if (Mem::ReadStringChecked(childNameBase + nameFieldOff, name) &&
+                    (name == "Workspace" || name == "Players" || name == "Run Service"))
                 {
                     childrenStartOffset = i;
-                    found = true;
+                    foundChildren = true;
                     break;
                 }
             }
-            if (found) break;
+            if (foundChildren) break;
         }
     }
 
-    Globals::offsets.add("ChildrenStart", "Instance", childrenStartOffset, "unsigned __int64");
-    Globals::offsets.add("ChildrenEnd", "Instance", 0x8, "unsigned __int64");
+    if (foundChildren) {
+        Globals::offsets.Add("ChildrenStart", "Instance", childrenStartOffset, "unsigned __int64");
+    }
+    else {
+        Globals::offsets.AddNotFound("ChildrenStart", "Instance", "unsigned __int64");
+    }
+    Globals::offsets.AddDerived("ChildrenEnd", "Instance", 0x8, "unsigned __int64");
 
     uintptr_t workspace = Roblox::FindFirstChild(Globals::dataModel, "Workspace");
-    uintptr_t workspaceNameBase = (Mem::IsValid(workspace) && nameBaseOff) ? Mem::Read<uintptr_t>(workspace + nameBaseOff) : 0;
-    uintptr_t workspaceString = Mem::IsValid(workspaceNameBase) ? (workspaceNameBase + nameFieldOff) : 0;
+    uintptr_t workspaceNameBase = 0;
+    if (Mem::IsValid(workspace) && nameBaseOffEntry.found) {
+        Mem::ReadChecked<uintptr_t>(workspace + nameBaseOff, workspaceNameBase);
+    }
+    uintptr_t workspaceString = (Mem::IsValid(workspaceNameBase) && nameFieldOffEntry.found) ? (workspaceNameBase + nameFieldOff) : 0;
 
     Helper::DoBasicScan(BasicScanConfig<int>(
         "StringLength",
         "Misc",
         { workspaceString },
-        { 9 }
+        { 9 },
+        0x0, 0x1000, 0x0, false, 0.001f, { "workspaceString" }
     ));
 
     Helper::DoBasicScan(BasicScanConfig<uintptr_t>(
         "Parent",
         "Instance",
         { workspace },
-        { Globals::dataModel }
+        { Globals::dataModel },
+        0x0, 0x1000, 0x0, false, 0.001f, { "workspace" }
     ));
 
     uintptr_t classDescriptorOffset = 0;
     uintptr_t classNameOffset = 0x8;
     bool foundClassDescriptor = false;
 
-    while (classDescriptorOffset < 0x1000) {
-        uintptr_t classDesc = Mem::Read<uintptr_t>(Globals::dataModel + classDescriptorOffset);
-        if (Mem::IsValid(classDesc)) {
-            uintptr_t namePtr = Mem::Read<uintptr_t>(classDesc + classNameOffset);
-            if (Mem::IsValid(namePtr) && Mem::ReadString(namePtr) == "DataModel") {
-                foundClassDescriptor = true;
-                break;
+    if (Mem::IsValid(Globals::dataModel)) {
+        while (classDescriptorOffset < 0x1000) {
+            uintptr_t classDesc = 0;
+            if (Mem::ReadChecked<uintptr_t>(Globals::dataModel + classDescriptorOffset, classDesc) && Mem::IsValid(classDesc)) {
+                uintptr_t namePtr = 0;
+                string className;
+                if (Mem::ReadChecked<uintptr_t>(classDesc + classNameOffset, namePtr) &&
+                    Mem::IsValid(namePtr) &&
+                    Mem::ReadStringChecked(namePtr, className) &&
+                    className == "DataModel") {
+                    foundClassDescriptor = true;
+                    break;
+                }
             }
+
+            classDescriptorOffset += sizeof(uintptr_t);
         }
-
-        classDescriptorOffset++;
     }
 
-    if (!foundClassDescriptor) {
-        classDescriptorOffset = 0;
+    if (foundClassDescriptor) {
+        Globals::offsets.Add("ClassDescriptor", "Instance", classDescriptorOffset, "unsigned __int64");
+    }
+    else {
         Logger::Log(Logger::Level::Warning, "Failed to find Instance::ClassDescriptor");
+        Globals::offsets.AddNotFound("ClassDescriptor", "Instance", "unsigned __int64");
     }
-
-    Globals::offsets.add("ClassDescriptor", "Instance", classDescriptorOffset, "unsigned __int64");
-    Globals::offsets.add("ClassName", "Instance", classNameOffset, "string");
+    Globals::offsets.AddDerived("ClassName", "Instance", classNameOffset, "string");
 
     uintptr_t baseClassOffset = 0x150;
     bool foundBaseClass = false;
     if (foundClassDescriptor && Mem::IsValid(workspace)) {
-        uintptr_t classDescriptor = Mem::Read<uintptr_t>(workspace + classDescriptorOffset);
-        if (Mem::IsValid(classDescriptor)) {
+        uintptr_t classDescriptor = 0;
+        if (Mem::ReadChecked<uintptr_t>(workspace + classDescriptorOffset, classDescriptor) && Mem::IsValid(classDescriptor)) {
             while (baseClassOffset < 0x1000) {
-                uintptr_t baseClass = Mem::Read<uintptr_t>(classDescriptor + baseClassOffset);
-                if (Mem::IsValid(baseClass)) {
-                    uintptr_t namePtr = Mem::Read<uintptr_t>(baseClass + classNameOffset);
-                    if (Mem::IsValid(namePtr) && Mem::ReadString(namePtr) == "WorldRoot") {
+                uintptr_t baseClass = 0;
+                if (Mem::ReadChecked<uintptr_t>(classDescriptor + baseClassOffset, baseClass) && Mem::IsValid(baseClass)) {
+                    uintptr_t namePtr = 0;
+                    string baseName;
+                    if (Mem::ReadChecked<uintptr_t>(baseClass + classNameOffset, namePtr) &&
+                        Mem::IsValid(namePtr) &&
+                        Mem::ReadStringChecked(namePtr, baseName) &&
+                        baseName == "WorldRoot") {
                         foundBaseClass = true;
                         break;
                     }
                 }
-                baseClassOffset++;
+                baseClassOffset += sizeof(uintptr_t);
             }
         }
     }
-    if (!foundBaseClass) {
-        baseClassOffset = 0;
-        Logger::Log(Logger::Level::Warning, "Failed to find Instance::ClassBase");
+    if (foundBaseClass) {
+        Globals::offsets.Add("ClassBase", "Instance", baseClassOffset, "unsigned __int64");
     }
-    Globals::offsets.add("ClassBase", "Instance", baseClassOffset, "unsigned __int64");
+    else {
+        Logger::Log(Logger::Level::Warning, "Failed to find Instance::ClassBase");
+        Globals::offsets.AddNotFound("ClassBase", "Instance", "unsigned __int64");
+    }
 
     uintptr_t knownInstance = Roblox::FindFirstChild(workspace, "Position");
     bool found = false;
@@ -217,6 +246,12 @@ foundname:
 
     if (!found) {
         Logger::Log(Logger::Level::Warning, "Failed to find attribute offsets!");
+        Globals::offsets.AddNotFound("ComponentMap", "Instance", "unsigned __int64");
+        Globals::offsets.AddNotFound("Length", "AttributesMap", "unsigned __int64");
+        Globals::offsets.AddNotFound("Attributes", "AttributesMap", "unsigned __int64");
+        Globals::offsets.AddNotFound("Key", "Attribute", "unsigned __int64");
+        Globals::offsets.AddNotFound("Value", "Attribute", "unsigned __int64");
+        Globals::offsets.AddNotFound("Size", "Attribute", "unsigned __int64");
     }
 
     uintptr_t boxHandleAdornment = Roblox::FindFirstChild(workspace, "BoxHandleAdornment");

@@ -14,15 +14,15 @@ void Dump::MeshContentProvider() {
     uintptr_t lrucache = 0; // MemEnforcedLRUCache pointer, not offset
     bool found = false;
     for (auto i = 0; i < 0x300; i += 0x8) {
-        auto lruholder = Mem::Read<uintptr_t>(mcp + i);
-        if (!Mem::IsValid(lruholder)) continue;
+        uintptr_t lruholder = 0;
+        if (!Mem::ReadChecked<uintptr_t>(mcp + i, lruholder) || !Mem::IsValid(lruholder)) continue;
         for (auto j = 0; j < 0x100; j += 0x8) {
-            auto candidate = Mem::Read<uintptr_t>(lruholder + j);
-            if (!Mem::IsValid(candidate)) continue;
+            uintptr_t candidate = 0;
+            if (!Mem::ReadChecked<uintptr_t>(lruholder + j, candidate) || !Mem::IsValid(candidate)) continue;
             auto rtti = rtti::get(candidate);
             if (!rtti.empty() && rtti.find("MemEnforcedLRUCache") != std::string::npos) {
-                Globals::offsets.add("LRUHolder", "MeshContentProvider", i);
-                Globals::offsets.add("MemEnforcedLRUCache", "LRUHolder", j);
+                Globals::offsets.Add("LRUHolder", "MeshContentProvider", i, "unsigned __int64");
+                Globals::offsets.Add("MemEnforcedLRUCache", "LRUHolder", j, "unsigned __int64");
                 lrucache = candidate;
                 found = true;
                 break;
@@ -32,67 +32,79 @@ void Dump::MeshContentProvider() {
     }
 
     if (!found || !Mem::IsValid(lrucache) ||
-        !Globals::offsets.get("LRUHolder", "MeshContentProvider").value ||
-        !Globals::offsets.get("MemEnforcedLRUCache", "LRUHolder").value) {
+        !Globals::offsets.get("LRUHolder", "MeshContentProvider").found ||
+        !Globals::offsets.get("MemEnforcedLRUCache", "LRUHolder").found) {
         Logger::Log(Logger::Level::Warning,
             "Failed to get MeshContentProvider::LRUHolder or LRUHolder::MemEnforcedLRUCache");
+        Globals::offsets.AddNotFound("LRUHolder", "MeshContentProvider", "unsigned __int64");
+        Globals::offsets.AddNotFound("MemEnforcedLRUCache", "LRUHolder", "unsigned __int64");
         return;
     }
 
+    bool foundHead = false;
     for (auto i = 0x8; i < 0x100; i += 0x8) {
-        auto ptr = Mem::Read<uintptr_t>(lrucache + i);
-        if (!Mem::IsValid(ptr)) continue;
-        auto next = Mem::Read<uintptr_t>(ptr);
-        auto prev = Mem::Read<uintptr_t>(ptr + 0x8);
-        if (Mem::IsValid(next) && Mem::IsValid(prev)) {
-            Globals::offsets.add("Head", "MemEnforcedLRUCache", i);
+        uintptr_t ptr = 0;
+        if (!Mem::ReadChecked<uintptr_t>(lrucache + i, ptr) || !Mem::IsValid(ptr)) continue;
+        uintptr_t next = 0, prev = 0;
+        if (Mem::ReadChecked<uintptr_t>(ptr, next) &&
+            Mem::ReadChecked<uintptr_t>(ptr + 0x8, prev) &&
+            Mem::IsValid(next) && Mem::IsValid(prev)) {
+            Globals::offsets.Add("Head", "MemEnforcedLRUCache", i, "unsigned __int64");
+            foundHead = true;
             break;
         }
     }
 
-    auto head = Globals::offsets.get("Head", "MemEnforcedLRUCache").value; // offset
-    if (!head) {
+    const auto headEntry = Globals::offsets.get("Head", "MemEnforcedLRUCache");
+    if (!foundHead || !headEntry.found) {
         Logger::Log(Logger::Level::Warning, "Failed to get MemEnforcedLRUCache::Head");
+        Globals::offsets.AddNotFound("Head", "MemEnforcedLRUCache", "unsigned __int64");
         return;
     }
 
-    auto sentinel = Mem::Read<uintptr_t>(lrucache + head);
-    if (!Mem::IsValid(sentinel)) {
+    uintptr_t sentinel = 0;
+    if (!Mem::ReadChecked<uintptr_t>(lrucache + headEntry.value, sentinel) || !Mem::IsValid(sentinel)) {
         Logger::Log(Logger::Level::Warning, "MemEnforcedLRUCache is empty");
         return;
     }
-    auto first_node = Mem::Read<uintptr_t>(sentinel);
-    if (!Mem::IsValid(first_node) || sentinel == first_node) {
+    uintptr_t first_node = 0;
+    if (!Mem::ReadChecked<uintptr_t>(sentinel, first_node) || !Mem::IsValid(first_node) || sentinel == first_node) {
         Logger::Log(Logger::Level::Warning, "MemEnforcedLRUCache is empty");
         return;
     }
 
+    bool foundAssetId = false;
     for (auto i = 0; i < 0x100; i += 0x8) {
-        auto str = Mem::ReadString(first_node + i);
-        if (!str.empty() && (str.find("rbxasset") != std::string::npos || str.find("http") != std::string::npos)) {
-            Globals::offsets.add("Next", "LRUNode", 0x0);
-            Globals::offsets.add("AssetID", "LRUNode", i);
+        std::string str;
+        if (Mem::ReadStringChecked(first_node + i, str) &&
+            !str.empty() &&
+            (str.find("rbxasset") != std::string::npos || str.find("http") != std::string::npos)) {
+            Globals::offsets.AddDerived("Next", "LRUNode", 0x0, "unsigned __int64");
+            Globals::offsets.Add("AssetID", "LRUNode", i, "string");
+            foundAssetId = true;
             break;
         }
     }
 
-    auto assetid = Globals::offsets.get("AssetID", "LRUNode").value;
-    if (!assetid) {
+    const auto assetidEntry = Globals::offsets.get("AssetID", "LRUNode");
+    if (!foundAssetId || !assetidEntry.found) {
         Logger::Log(Logger::Level::Warning, "Failed to get LRUNode::AssetID");
+        Globals::offsets.AddNotFound("AssetID", "LRUNode", "string");
         return;
     }
+    const auto assetid = assetidEntry.value;
 
     auto str = std::string("rightleg");
     auto node = first_node;
     uintptr_t rightleg_node = 0;
     for (auto i = 0; i < 0x2000 && node != sentinel; i++) {
-        auto id = Mem::ReadString(node + assetid);
-        if (!id.empty() && id.find(str) != std::string::npos) {
+        std::string id;
+        if (Mem::ReadStringChecked(node + assetid, id) && !id.empty() && id.find(str) != std::string::npos) {
             rightleg_node = node;
             break;
         }
-        auto next = Mem::Read<uintptr_t>(node);
-        if (!Mem::IsValid(next) || next == node) break;
+        uintptr_t next = 0;
+        if (!Mem::ReadChecked<uintptr_t>(node, next) || !Mem::IsValid(next) || next == node) break;
         node = next;
     }
 
@@ -107,28 +119,29 @@ void Dump::MeshContentProvider() {
     uintptr_t fmd_ptr = 0; // pointer to filemeshdata of rightleg node
     for (auto i = 0; i < 0x100; i += 0x8) {
         if (!i || i == assetid) continue;
-        auto cached_item = Mem::Read<uintptr_t>(rightleg_node + i);
-        if (!Mem::IsValid(cached_item)) continue;
-        auto vtable = Mem::Read<uintptr_t>(cached_item);
-        if (!Mem::IsValid(vtable)) continue;
+        uintptr_t cached_item = 0;
+        if (!Mem::ReadChecked<uintptr_t>(rightleg_node + i, cached_item) || !Mem::IsValid(cached_item)) continue;
+        uintptr_t vtable = 0;
+        if (!Mem::ReadChecked<uintptr_t>(cached_item, vtable) || !Mem::IsValid(vtable)) continue;
         for (auto j = 0x8; j < 0x100; j += 0x8) {
-            auto filemeshdata = Mem::Read<uintptr_t>(cached_item + j);
-            if (!Mem::IsValid(filemeshdata)) continue;
+            uintptr_t filemeshdata = 0;
+            if (!Mem::ReadChecked<uintptr_t>(cached_item + j, filemeshdata) || !Mem::IsValid(filemeshdata)) continue;
             for (auto k = 0; k < 0x300; k += 0x4) {
                 auto all_match = true;
                 for (auto l = 0; l < 3; l++) {
-                    auto val = Mem::Read<float>(filemeshdata + k + (l*4));
-                    if (std::isnan(val) || std::isinf(val) || std::abs(val - expected[l]) >= 0.01f) {
+                    float val = 0.0f;
+                    if (!Mem::ReadChecked<float>(filemeshdata + k + (l * 4), val) ||
+                        std::isnan(val) || std::isinf(val) || std::abs(val - expected[l]) >= 0.01f) {
                         all_match = false;
                         break;
                     }
                 }
                 if (all_match) {
                     fmd_ptr = filemeshdata;
-                    Globals::offsets.add("CachedItem", "LRUNode", i);
-                    Globals::offsets.add("FileMeshData", "CachedItem", j);
-                    Globals::offsets.add("AABBMin", "FileMeshData", k);
-                    Globals::offsets.add("AABBMax", "FileMeshData", k+12);
+                    Globals::offsets.Add("CachedItem", "LRUNode", i, "unsigned __int64");
+                    Globals::offsets.Add("FileMeshData", "CachedItem", j, "unsigned __int64");
+                    Globals::offsets.Add("AABBMin", "FileMeshData", k, "Vector3");
+                    Globals::offsets.AddDerived("AABBMax", "FileMeshData", k + 12, "Vector3");
                     found = true;
                     break;
                 }
@@ -138,13 +151,17 @@ void Dump::MeshContentProvider() {
         if (found) break;
     }
 
-    if (!fmd_ptr ||
-        !Globals::offsets.get("CachedItem", "LRUNode").value ||
-        !Globals::offsets.get("FileMeshData", "CachedItem").value ||
-        !Globals::offsets.get("AABBMin", "FileMeshData").value ||
-        !Globals::offsets.get("AABBMax", "FileMeshData").value) {
+    if (!found || !fmd_ptr ||
+        !Globals::offsets.get("CachedItem", "LRUNode").found ||
+        !Globals::offsets.get("FileMeshData", "CachedItem").found ||
+        !Globals::offsets.get("AABBMin", "FileMeshData").found ||
+        !Globals::offsets.get("AABBMax", "FileMeshData").found) {
         Logger::Log(Logger::Level::Warning,
             "Failed to get LRUNode::CachedItem or CachedItem::FileMeshData or FileMeshData::AABBMin or FileMeshData::AABBMax");
+        Globals::offsets.AddNotFound("CachedItem", "LRUNode", "unsigned __int64");
+        Globals::offsets.AddNotFound("FileMeshData", "CachedItem", "unsigned __int64");
+        Globals::offsets.AddNotFound("AABBMin", "FileMeshData", "Vector3");
+        Globals::offsets.AddNotFound("AABBMax", "FileMeshData", "Vector3");
         return;
     }
 
@@ -153,9 +170,10 @@ void Dump::MeshContentProvider() {
 
     size_t verts = SIZE_MAX;
     for (auto i = 0; i < 0x100; i += 0x8) {
-        auto start = Mem::Read<uintptr_t>(fmd_ptr + i);
-        auto end = Mem::Read<uintptr_t>(fmd_ptr + i + 0x8);
-        if (start && end &&
+        uintptr_t start = 0, end = 0;
+        if (Mem::ReadChecked<uintptr_t>(fmd_ptr + i, start) &&
+            Mem::ReadChecked<uintptr_t>(fmd_ptr + i + 0x8, end) &&
+            start && end &&
             Mem::IsValid(start) && Mem::IsValid(end) &&
             (end - start) == vert_bytes) {
             verts = i;
@@ -165,14 +183,17 @@ void Dump::MeshContentProvider() {
 
     if (verts == SIZE_MAX) {
         Logger::Log(Logger::Level::Warning, "Failed to get FileMeshData::Vertices");
+        Globals::offsets.AddNotFound("Vertices", "FileMeshData", "unsigned __int64");
+        Globals::offsets.AddNotFound("VerticesEnd", "FileMeshData", "unsigned __int64");
         return;
     }
 
     size_t faces = SIZE_MAX;
     for (auto i = verts + 0x10; i < 0x100; i += 0x8) {
-        auto start = Mem::Read<uintptr_t>(fmd_ptr + i);
-        auto end = Mem::Read<uintptr_t>(fmd_ptr + i + 0x8);
-        if (start && end &&
+        uintptr_t start = 0, end = 0;
+        if (Mem::ReadChecked<uintptr_t>(fmd_ptr + i, start) &&
+            Mem::ReadChecked<uintptr_t>(fmd_ptr + i + 0x8, end) &&
+            start && end &&
             Mem::IsValid(start) && Mem::IsValid(end) &&
             (end - start) == face_bytes) {
             faces = i;
@@ -182,11 +203,13 @@ void Dump::MeshContentProvider() {
 
     if (faces == SIZE_MAX) {
         Logger::Log(Logger::Level::Warning, "Failed to get FileMeshData::Faces");
+        Globals::offsets.AddNotFound("Faces", "FileMeshData", "unsigned __int64");
+        Globals::offsets.AddNotFound("FacesEnd", "FileMeshData", "unsigned __int64");
         return;
     }
 
-    Globals::offsets.add("Vertices", "FileMeshData", verts);
-    Globals::offsets.add("VerticesEnd", "FileMeshData", verts + 0x8);
-    Globals::offsets.add("Faces", "FileMeshData", faces);
-    Globals::offsets.add("FacesEnd", "FileMeshData", faces + 0x8);
+    Globals::offsets.Add("Vertices", "FileMeshData", verts, "unsigned __int64");
+    Globals::offsets.AddDerived("VerticesEnd", "FileMeshData", verts + 0x8, "unsigned __int64");
+    Globals::offsets.Add("Faces", "FileMeshData", faces, "unsigned __int64");
+    Globals::offsets.AddDerived("FacesEnd", "FileMeshData", faces + 0x8, "unsigned __int64");
 }

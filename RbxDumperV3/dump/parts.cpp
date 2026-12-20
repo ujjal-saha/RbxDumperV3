@@ -8,42 +8,62 @@ void Dump::Parts() {
 
     uintptr_t primitiveOffset = 0;
     uintptr_t positionOffset = 0;
+    bool foundPrim = false;
 
     auto readPrim = [&](uintptr_t part) -> uintptr_t {
-        return (Mem::IsValid(part) && primitiveOffset) ? Mem::Read<uintptr_t>(part + primitiveOffset) : 0;
+        uintptr_t p = 0;
+        if (foundPrim && Mem::IsValid(part)) {
+            Mem::ReadChecked<uintptr_t>(part + primitiveOffset, p);
+        }
+        return p;
     };
 
     if (Mem::IsValid(testPart1)) {
-        for (int i = 0; i < 0x1000; i++) {
-            uintptr_t primitive = Mem::Read<uintptr_t>(testPart1 + i);
-            if (!Mem::IsValid(primitive)) continue;
-            bool found = false;
+        for (int i = 0; i < 0x1000; i += sizeof(uintptr_t)) {
+            uintptr_t primitive = 0;
+            if (!Mem::ReadChecked<uintptr_t>(testPart1 + i, primitive) || !Mem::IsValid(primitive)) continue;
 
-            for (int j = 0x0; j <= 0xFFF; j++) {
-                Vector3 position = Mem::Read<Vector3>(primitive + j);
+            for (int j = 0x0; j <= 0xFFF; j += sizeof(float)) {
+                Vector3 position{};
+                if (!Mem::ReadChecked<Vector3>(primitive + j, position)) continue;
 
-                if (abs(position.x - 255.0f) <= 0.1f &&
+                if (std::isfinite(position.x) && std::isfinite(position.y) && std::isfinite(position.z) &&
+                    abs(position.x - 255.0f) <= 0.1f &&
                     abs(position.y - 84.7f) <= 0.1f &&
                     abs(position.z + 255.0f) <= 0.1f) {
 
-                    found = true;
+                    foundPrim = true;
                     positionOffset = j;
                     primitiveOffset = i;
                     break;
                 }
             }
 
-            if (found) break;
+            if (foundPrim) break;
         }
     }
 
-    Globals::offsets.add("Primitive", "BasePart", primitiveOffset, "unsigned __int64");
-    Globals::offsets.add("Position", "Primitive", positionOffset, "Vector3");
+    if (foundPrim) {
+        Globals::offsets.Add("Primitive", "BasePart", primitiveOffset, "unsigned __int64");
+        Globals::offsets.Add("Position", "Primitive", positionOffset, "Vector3");
+    }
+    else {
+        Globals::offsets.AddNotFound("Primitive", "BasePart", "unsigned __int64");
+        Globals::offsets.AddNotFound("Position", "Primitive", "Vector3");
+    }
 
     // Position
     uintptr_t testPart1Prim = readPrim(testPart1);
 
-    Globals::offsets.add("Validate", "Primitive", 0x6, "unsigned __int64");
+    Globals::offsets.AddDerived(
+        "Validate",
+        "Primitive",
+        0x6,
+        "unsigned __int64",
+        true,
+        true,
+        "misaligned (0x6) and mislabeled (workspace.cpp checks value 0x6 at primitive+0x8)"
+    );
     Helper::DoBasicScan(BasicScanConfig<uintptr_t>(
         "Owner",
         "Primitive",
@@ -72,25 +92,30 @@ void Dump::Parts() {
     bool foundRotation = false;
     if (Mem::IsValid(testPart3Prim)) {
         while (rotationOffset < 0x1000) {
-            Matrix3x3 rotationMatrix = Mem::Read<Matrix3x3>(testPart3Prim + rotationOffset);
-            Vector3 rotation = rotationMatrix.MatrixToEulerAngles();
+            Matrix3x3 rotationMatrix{};
+            if (Mem::ReadChecked<Matrix3x3>(testPart3Prim + rotationOffset, rotationMatrix)) {
+                Vector3 rotation = rotationMatrix.MatrixToEulerAngles();
 
-            if (abs(rotation.x + 78.81f) <= 0.1f &&
-                abs(rotation.y - 16.93f) <= 0.1f &&
-                abs(rotation.z - 21.32f) <= 0.1f) {
+                if (std::isfinite(rotation.x) && std::isfinite(rotation.y) && std::isfinite(rotation.z) &&
+                    abs(rotation.x + 78.81f) <= 0.1f &&
+                    abs(rotation.y - 16.93f) <= 0.1f &&
+                    abs(rotation.z - 21.32f) <= 0.1f) {
 
-                foundRotation = true;
-                break;
+                    foundRotation = true;
+                    break;
+                }
             }
 
-            rotationOffset++;
+            rotationOffset += sizeof(float);
         }
     }
-    if (!foundRotation) {
-        rotationOffset = 0;
-        Logger::Log(Logger::Level::Warning, "Failed to find Primitive::Rotation");
+    if (foundRotation) {
+        Globals::offsets.Add("Rotation", "Primitive", rotationOffset, "Matrix3x3");
     }
-    Globals::offsets.add("Rotation", "Primitive", rotationOffset, "Matrix3x3");
+    else {
+        Logger::Log(Logger::Level::Warning, "Failed to find Primitive::Rotation");
+        Globals::offsets.AddNotFound("Rotation", "Primitive", "Matrix3x3");
+    }
 
     // 67
     uintptr_t testPart4 = Roblox::FindFirstChild(workspace, "67");
@@ -108,37 +133,44 @@ void Dump::Parts() {
     bool foundFlags = false;
     if (Mem::IsValid(testPart1Prim) && Mem::IsValid(testPart2Prim) && Mem::IsValid(testPart3Prim) && Mem::IsValid(testPart4Prim)) {
         while (flagsOffset < 0x1000) {
-            bool collide1 = (Mem::Read<BYTE>(testPart1Prim + flagsOffset) & 0x8) != 0;
-            bool collide2 = (Mem::Read<BYTE>(testPart2Prim + flagsOffset) & 0x8) != 0;
-            bool collide3 = (Mem::Read<BYTE>(testPart3Prim + flagsOffset) & 0x8) != 0;
-            bool collide4 = (Mem::Read<BYTE>(testPart4Prim + flagsOffset) & 0x8) != 0;
+            BYTE f1 = 0, f2 = 0, f3 = 0, f4 = 0;
+            if (Mem::ReadChecked<BYTE>(testPart1Prim + flagsOffset, f1) &&
+                Mem::ReadChecked<BYTE>(testPart2Prim + flagsOffset, f2) &&
+                Mem::ReadChecked<BYTE>(testPart3Prim + flagsOffset, f3) &&
+                Mem::ReadChecked<BYTE>(testPart4Prim + flagsOffset, f4)) {
+                bool collide1 = (f1 & 0x8) != 0;
+                bool collide2 = (f2 & 0x8) != 0;
+                bool collide3 = (f3 & 0x8) != 0;
+                bool collide4 = (f4 & 0x8) != 0;
 
-            bool anchored1 = (Mem::Read<BYTE>(testPart1Prim + flagsOffset) & 0x2) != 0;
-            bool anchored2 = (Mem::Read<BYTE>(testPart2Prim + flagsOffset) & 0x2) != 0;
-            bool anchored3 = (Mem::Read<BYTE>(testPart3Prim + flagsOffset) & 0x2) != 0;
-            bool anchored4 = (Mem::Read<BYTE>(testPart4Prim + flagsOffset) & 0x2) != 0;
+                bool anchored1 = (f1 & 0x2) != 0;
+                bool anchored2 = (f2 & 0x2) != 0;
+                bool anchored3 = (f3 & 0x2) != 0;
+                bool anchored4 = (f4 & 0x2) != 0;
 
-            if (collide1 == true && collide2 == false && collide3 == true && collide4 == true
-                && anchored1 == true && anchored2 == true && anchored3 == true && anchored4 == false) {
-                foundFlags = true;
-                break;
+                if (collide1 == true && collide2 == false && collide3 == true && collide4 == true
+                    && anchored1 == true && anchored2 == true && anchored3 == true && anchored4 == false) {
+                    foundFlags = true;
+                    break;
+                }
             }
 
             flagsOffset++;
         }
     }
-    if (!foundFlags) {
-        flagsOffset = 0;
-        Logger::Log(Logger::Level::Warning, "Failed to find Primitive::Flags");
+    if (foundFlags) {
+        Globals::offsets.Add("Flags", "Primitive", flagsOffset, "BYTE");
     }
-    Globals::offsets.add("Flags", "Primitive", flagsOffset, "BYTE");
+    else {
+        Logger::Log(Logger::Level::Warning, "Failed to find Primitive::Flags");
+        Globals::offsets.AddNotFound("Flags", "Primitive", "BYTE");
+    }
 
-    Globals::offsets.add("Anchored", "PrimitiveFlags", 0x2);
-    Globals::offsets.add("CanCollide", "PrimitiveFlags", 0x8);
-    Globals::offsets.add("CanTouch", "PrimitiveFlags", 0x10);
-    Globals::offsets.add("CanQuery", "PrimitiveFlags", 0x20);
+    Globals::offsets.AddDerived("Anchored", "PrimitiveFlags", 0x2, "unknown");
+    Globals::offsets.AddDerived("CanCollide", "PrimitiveFlags", 0x8, "unknown");
+    Globals::offsets.AddDerived("CanTouch", "PrimitiveFlags", 0x10, "unknown");
+    Globals::offsets.AddDerived("CanQuery", "PrimitiveFlags", 0x20, "unknown");
 
-    uintptr_t localPlayer = Roblox::GetFirstChild(Roblox::FindFirstChild(Globals::dataModel, "Players"));
     uintptr_t meshPart = Roblox::FindFirstChild(workspace, "MeshPart");
 
     Helper::DoBasicScan(BasicScanConfig<uint8_t>(

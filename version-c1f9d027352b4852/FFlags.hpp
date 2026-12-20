@@ -3,12 +3,12 @@
 /*                       theo's offsets                         
 /*                  https://offsets.imtheo.lol                  
 /* -------------------------------------------------------------
-/*  Dumped With     : RbxDumperV2                               
+/*  Dumped With     : RbxDumperV3 (fork of RbxDumperV2)         
 /*  Source code     : https://git.imtheo.lol/theo/RbxDumperV2   
 /*  Roblox Version  : version-c1f9d027352b4852
-/*  Dumper Version  : 2.2.5
-/*  Dumped At       : 22:21 19/12/2026 (GMT)
-/*  Total Offsets   : 15540
+/*  Dumper Version  : 3.0.0
+/*  Dumped At       : 10:31 20/12/2026 (GMT)
+/*  Total Offsets   : 15540 (found=15539, derived=1, placeholder=0, unresolved=0, flagged=0)
 /* -------------------------------------------------------------
 /*  Join the discord!                                           
 /*  https://offsets.imtheo.lol/discord                          
@@ -22,7 +22,7 @@ namespace FFlagOffsets {
 
     namespace FFlagList {
          inline constexpr uintptr_t Pointer = 0x8b03ad8;
-         inline constexpr uintptr_t ToFlag = 0x30;
+         inline constexpr uintptr_t ToFlag = 0x30; // derived
          inline constexpr uintptr_t ToValue = 0x20;
     }
 

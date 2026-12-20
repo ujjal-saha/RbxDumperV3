@@ -86,13 +86,15 @@ public:
     }
 
     template<typename T>
-    static T Read(uint64_t address) {
-        if (!IsValid(address) || !processHandle || !ntReadVirtualMemoryFn) return T{};
+    static bool ReadChecked(uint64_t address, T& out) {
+        if (!IsValid(address) || !processHandle || !ntReadVirtualMemoryFn) {
+            return false;
+        }
 
         T buffer{};
-        SIZE_T bytesRead{};
+        SIZE_T bytesRead = 0;
 
-        ntReadVirtualMemoryFn(
+        NTSTATUS status = ntReadVirtualMemoryFn(
             processHandle,
             (PVOID)address,
             &buffer,
@@ -100,6 +102,18 @@ public:
             &bytesRead
         );
 
+        if (status != 0 || bytesRead != sizeof(T)) {
+            return false;
+        }
+
+        out = buffer;
+        return true;
+    }
+
+    template<typename T>
+    static T Read(uint64_t address) {
+        T buffer{};
+        ReadChecked<T>(address, buffer);
         return buffer;
     }
 
@@ -161,25 +175,35 @@ public:
         targetProcessId = 0;
     }
 
-    static std::string ReadString(uintptr_t addr) {
+    static bool ReadStringChecked(uintptr_t addr, std::string& out) {
         if (addr == 0 || !IsValid(addr))
-            return "invalid_str";
+            return false;
 
-        int length = Read<int>(addr + 0x10);
-        if (length > 15000 || length <= 0)
-            return "invalid_str";
+        int length = 0;
+        if (!ReadChecked<int>(addr + 0x10, length) || length > 15000 || length <= 0)
+            return false;
 
-        uintptr_t stringAddr = length >= 16 ? Read<uintptr_t>(addr) : addr;
-        if (!IsValid(stringAddr))
-            return "invalid_str";
+        uintptr_t stringAddr = addr;
+        if (length >= 16) {
+            if (!ReadChecked<uintptr_t>(addr, stringAddr) || !IsValid(stringAddr))
+                return false;
+        }
 
         const size_t toRead = (std::min)(static_cast<size_t>(length), static_cast<size_t>(200));
         auto buf = ReadBytesSafe(stringAddr, toRead);
-        if (buf.empty())
-            return "invalid_str";
+        if (buf.size() < toRead)
+            return false;
 
         auto nul = std::find(buf.begin(), buf.end(), '\0');
-        return std::string(buf.begin(), nul);
+        out = std::string(buf.begin(), nul);
+        return true;
+    }
+
+    static std::string ReadString(uintptr_t addr) {
+        std::string out;
+        if (!ReadStringChecked(addr, out))
+            return "invalid_str";
+        return out;
     }
 
     static std::string ReadRawString(uintptr_t addr) {
