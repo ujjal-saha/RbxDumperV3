@@ -50,7 +50,7 @@ void Dump::StaticDump()
 			for (const auto& instruction : taskInstructions)
 			{
 				if (instruction.info.mnemonic == ZYDIS_MNEMONIC_MOV) {
-					uintptr_t disp = Dissasembler::Decoder::GetRipDisplacement(instruction);
+					uintptr_t disp = Disassembler::Decoder::GetRipDisplacement(instruction);
 					if (disp == 0) continue;
 
 					uintptr_t addr = instruction.address + instruction.info.length + disp;
@@ -151,7 +151,7 @@ void Dump::StaticDump()
 
 					for (int r = 0x10; r < 0x30; r += 0x8)
 					{
-						string jobName;
+						std::string jobName;
 						if (Mem::ReadStringChecked(job + r, jobName) && jobName == "RenderJob") {
 							jobStartOff = i;
 							jobEndOff = j;
@@ -193,7 +193,7 @@ foundjob:
 		Mem::ReadChecked<uintptr_t>(fakeDataModel + realDataModelOffset.value, Globals::dataModel);
 	}
 	if (Mem::IsValid(Globals::dataModel)) {
-		Logger::Log(Logger::Level::Success, "DataModel found at: " + to_string(Globals::dataModel));
+		Logger::Log(Logger::Level::Success, "DataModel found at: " + std::to_string(Globals::dataModel));
 	} else {
 		Logger::Log(Logger::Level::Warning, "DataModel not found (0)");
 	}
@@ -254,7 +254,8 @@ foundjob:
 	}
 
 	std::vector<uintptr_t> visualEngineFields;
-	std::vector<std::pair<uintptr_t, std::string>> deviceFields;
+	std::vector<std::pair<uintptr_t, std::string>> exactDeviceFields;
+	std::vector<std::pair<uintptr_t, std::string>> looseDeviceFields;
 
 	if (Mem::IsValid(renderViewObject)) {
 		for (uintptr_t off = 0x0; off < 0x1000; off += sizeof(uintptr_t)) {
@@ -277,8 +278,12 @@ foundjob:
 			std::string lowered = rttiName;
 			std::transform(lowered.begin(), lowered.end(), lowered.begin(),
 				[](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-			if (lowered.find("d3d11") != std::string::npos) {
-				deviceFields.push_back({ off, rttiName });
+			if (lowered.find("deviced3d11") != std::string::npos &&
+				lowered.find("_ref_count") == std::string::npos) {
+				exactDeviceFields.push_back({ off, rttiName });
+			}
+			else if (lowered.find("d3d11") != std::string::npos) {
+				looseDeviceFields.push_back({ off, rttiName });
 			}
 		}
 	}
@@ -295,8 +300,11 @@ foundjob:
 		Globals::offsets.AddNotFound("VisualEngine", "RenderView", "unsigned __int64");
 	}
 
+	const auto& deviceFields = (exactDeviceFields.size() == 1) ? exactDeviceFields :
+		(!exactDeviceFields.empty() ? exactDeviceFields : looseDeviceFields);
+
 	if (deviceFields.size() == 1) {
-		Logger::Log(Logger::Level::Info, "RenderView::DeviceD3D11 candidate class = " + deviceFields[0].second);
+		Logger::Log(Logger::Level::Info, "RenderView::DeviceD3D11 matched class = " + deviceFields[0].second);
 		Globals::offsets.Add("DeviceD3D11", "RenderView", deviceFields[0].first, "unsigned __int64");
 	}
 	else {

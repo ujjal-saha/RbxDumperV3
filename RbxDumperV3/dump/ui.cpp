@@ -33,14 +33,29 @@ void Dump::UI() {
 		if (!Mem::IsValid(disabledUi)) Logger::Log(Logger::Level::Warning, "ScreenGui_Enabled: missing PlayerGui.NotEnabled");
 	}
 
-	Helper::DoBasicScan(BasicScanConfig<bool>(
-		"ScreenGui_Enabled",
-		"GuiObject",
-		{ freecam, enabledUi, disabledUi },
-		{ true, true, false },
-		0x300, 0x1000, 0x0, false, 0.001f,
-		{ "Freecam", "Enabled", "NotEnabled" }
-	));
+	if (Mem::IsValid(freecam) && Mem::IsValid(enabledUi) && Mem::IsValid(disabledUi)) {
+		Helper::DoBasicScan(BasicScanConfig<bool>(
+			"ScreenGui_Enabled",
+			"GuiObject",
+			{ freecam, enabledUi, disabledUi },
+			{ true, true, false },
+			0x300, 0x1000, 0x0, false, 0.001f,
+			{ "Freecam", "Enabled", "NotEnabled" }
+		));
+	}
+	else if (Mem::IsValid(enabledUi) && Mem::IsValid(disabledUi)) {
+		Helper::DoBasicScan(BasicScanConfig<bool>(
+			"ScreenGui_Enabled",
+			"GuiObject",
+			{ enabledUi, disabledUi },
+			{ true, false },
+			0x300, 0x1000, 0x0, false, 0.001f,
+			{ "Enabled", "NotEnabled" }
+		));
+	}
+	else {
+		Globals::offsets.AddNotFound("ScreenGui_Enabled", "GuiObject", "bool");
+	}
 
 	uintptr_t testFrame1 = Roblox::FindFirstChild(enabledUi, "Frame");
 	const UDim2 framePosUdim{ {0.144f, 27}, {0.122f, 87} };
@@ -64,19 +79,32 @@ void Dump::UI() {
 
 	uintptr_t visibleFrame = Roblox::FindFirstChild(enabledUi, "Visible");
 	uintptr_t invisibleFrame = Roblox::FindFirstChild(enabledUi, "NotVisible");
-
-	Helper::DoBasicScan(BasicScanConfig<bool>(
-		"Visible",
-		"GuiObject",
-		{ visibleFrame, testFrame1, invisibleFrame },
-		{ true, true, false },
-		0x400, 0x1000, 0x0, false, 0.001f,
-		{ "visibleFrame", "testFrame1", "invisibleFrame" }
-	));
-
 	uintptr_t imageLabel = Roblox::FindFirstChild(enabledUi, "ImageLabel");
+	uintptr_t textLabel = Roblox::FindFirstChild(enabledUi, "TextLabel");
 
-	Helper::DoBasicScan(BasicScanConfig<string>(
+	if (Mem::IsValid(visibleFrame) && Mem::IsValid(testFrame1) && Mem::IsValid(imageLabel) &&
+		Mem::IsValid(textLabel) && Mem::IsValid(invisibleFrame)) {
+		Helper::DoBasicScan(BasicScanConfig<bool>(
+			"Visible",
+			"GuiObject",
+			{ visibleFrame, testFrame1, imageLabel, textLabel, invisibleFrame },
+			{ true, true, true, true, false },
+			0x400, 0x1000, 0x0, false, 0.001f,
+			{ "visibleFrame", "testFrame1", "imageLabel", "textLabel", "invisibleFrame" }
+		));
+	}
+	else {
+		Helper::DoBasicScan(BasicScanConfig<bool>(
+			"Visible",
+			"GuiObject",
+			{ visibleFrame, testFrame1, invisibleFrame },
+			{ true, true, false },
+			0x400, 0x1000, 0x0, false, 0.001f,
+			{ "visibleFrame", "testFrame1", "invisibleFrame" }
+		));
+	}
+
+	Helper::DoBasicScan(BasicScanConfig<std::string>(
 		"Image",
 		"GuiObject",
 		{ imageLabel },
@@ -84,9 +112,7 @@ void Dump::UI() {
 		0x0, 0x1000, 0x0, false, 0.001f, { "imageLabel" }
 	));
 
-	uintptr_t textLabel = Roblox::FindFirstChild(enabledUi, "TextLabel");
-
-	Helper::DoBasicScan(BasicScanConfig<string>(
+	Helper::DoBasicScan(BasicScanConfig<std::string>(
 		"Text",
 		"GuiObject",
 		{ textLabel },
@@ -94,7 +120,7 @@ void Dump::UI() {
 		0x0, 0x1000, 0x0, false, 0.001f, { "textLabel" }
 	));
 
-	Helper::DoBasicScan(BasicScanConfig<string>(
+	Helper::DoBasicScan(BasicScanConfig<std::string>(
 		"RichText",
 		"GuiObject",
 		{ textLabel },
@@ -162,21 +188,65 @@ void Dump::UI() {
 	const Vector2 absSize = scaleFromBaseResolution(frameSizeUdim, 0.f);
 	const Vector2 absPos = scaleFromBaseResolution(framePosUdim, 58.f);
 
-	Helper::DoBasicScan(BasicScanConfig<float>(
-		"AbsoluteSize",
-		"GuiBase2D",
-		{ testFrame1 },
-		{ absSize.x },
-		0x0, 0x1000, 0x0, false, 10.f, { "testFrame1" }
-	));
+	// Prefer full Vector2 match (both X and Y) before single-axis float fallback to avoid false positives.
+	auto findUniqueVec2 = [&](const char* fieldName, uintptr_t target, const std::vector<Vector2>& expectedOptions, float tol) -> bool {
+		if (!Mem::IsValid(target)) return false;
+		std::vector<uintptr_t> hits;
+		for (const auto& exp : expectedOptions) {
+			for (uintptr_t off = 0x0; off < 0x1000; off += alignof(Vector2)) {
+				bool overlaps = false;
+				for (const auto& existing : Globals::offsets.offsets) {
+					if (!existing.found || existing.category != "GuiBase2D") continue;
+					const uintptr_t exEnd = existing.value + RbxDumper::OffsetList::GetTypeSize(existing.type);
+					if (off < exEnd && (off + sizeof(Vector2)) > existing.value) { overlaps = true; break; }
+				}
+				if (overlaps) continue;
+				Vector2 v{};
+				if (Mem::ReadChecked<Vector2>(target + off, v) && v.Equals(exp, tol)) {
+					if (std::find(hits.begin(), hits.end(), off) == hits.end()) hits.push_back(off);
+				}
+			}
+			if (!hits.empty()) break;
+		}
+		if (hits.size() == 1) {
+			Globals::offsets.Add(fieldName, "GuiBase2D", hits[0], "Vector2");
+			return true;
+		}
+		if (hits.size() > 1) {
+			uintptr_t refVal = 0;
+			if (Globals::GetReferenceOffset("GuiBase2D", fieldName, refVal) &&
+				std::find(hits.begin(), hits.end(), refVal) != hits.end()) {
+				Globals::offsets.Add(RbxDumper::Offset(fieldName, "GuiBase2D", refVal, "Vector2",
+					RbxDumper::OffsetStatus::Found, true, false, "", RbxDumper::OffsetConfidence::Medium));
+				return true;
+			}
+		}
+		return false;
+	};
 
-	Helper::DoBasicScan(BasicScanConfig<float>(
-		"AbsolutePosition",
-		"GuiBase2D",
-		{ testFrame1 },
-		{ absPos.x },
-		0x0, 0x1000, 0x0, false, 10.f, { "testFrame1" }
-	));
+	if (!findUniqueVec2("AbsoluteSize", testFrame1, { absSize, scaleFromBaseResolution(frameSizeUdim, 0.f) }, 8.f)) {
+		const auto absSizeRes = Helper::DoBasicScan(BasicScanConfig<float>(
+			"AbsoluteSize",
+			"GuiBase2D",
+			{ testFrame1 },
+			{ absSize.x },
+			0x0, 0x1000, 0x0, false, 10.f, { "testFrame1" }
+		));
+		if (!absSizeRes.found) {
+			Helper::LogSizeCandidates("GuiObject(testFrame1)", testFrame1, absSize.x, absSize.y);
+		}
+	}
+
+	const Vector2 absPosNoInset = scaleFromBaseResolution(framePosUdim, 0.f);
+	if (!findUniqueVec2("AbsolutePosition", testFrame1, { absPos, absPosNoInset }, 8.f)) {
+		Helper::DoBasicScan(BasicScanConfig<float>(
+			"AbsolutePosition",
+			"GuiBase2D",
+			{ testFrame1 },
+			{ absPos.x },
+			0x0, 0x1000, 0x0, false, 10.f, { "testFrame1" }
+		));
+	}
 
 	Globals::offsets.AddDerived("AbsoluteRotation", "GuiBase2D", rotationEntry.value, "float", rotationEntry.found);
 
@@ -217,7 +287,7 @@ void Dump::UI() {
 	uintptr_t workspace = Roblox::FindFirstChild(Globals::dataModel, "Workspace");
 	uintptr_t decal = Roblox::FindFirstChild(workspace, "Decal");
 
-	Helper::DoBasicScan(BasicScanConfig<string>(
+	Helper::DoBasicScan(BasicScanConfig<std::string>(
 		"Decal_Texture",
 		"Textures",
 		{ decal },
@@ -227,7 +297,7 @@ void Dump::UI() {
 
 	uintptr_t texture = Roblox::FindFirstChild(workspace, "Texture");
 
-	Helper::DoBasicScan(BasicScanConfig<string>(
+	Helper::DoBasicScan(BasicScanConfig<std::string>(
 		"Texture_Texture",
 		"Textures",
 		{ texture },

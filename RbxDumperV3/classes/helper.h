@@ -1,78 +1,79 @@
 #pragma once
 #include <cmath>
 #include <cstdio>
+#include <algorithm>
 #include <sstream>
 #include <type_traits>
 
 template<typename T>
 class BasicScanConfig {
 public:
-	string name;
-	string catagory;
+	std::string name;
+	std::string category;
 
-	vector<uintptr_t> targetInstances;
-	vector<T> expectedValues;
+	std::vector<uintptr_t> targetInstances;
+	std::vector<T> expectedValues;
 
 	uintptr_t start = 0x0;
 	uintptr_t end = 0x1000;
 	uintptr_t step = 0x0;
 
 	bool doubleRead = false;
-	float elipson = 0.001f;
-	vector<string> targetNames;
+	float epsilon = 0.001f;
+	std::vector<std::string> targetNames;
 
 	BasicScanConfig(
-		string name,
-		string catagory,
-		vector<uintptr_t> targetInstances,
-		vector<T> expectedValues,
+		std::string name,
+		std::string category,
+		std::vector<uintptr_t> targetInstances,
+		std::vector<T> expectedValues,
 		uintptr_t start = 0x0,
 		uintptr_t end = 0x1000,
 		uintptr_t step = 0x0,
 		bool doubleRead = false,
-		float elipson = 0.001f,
-		vector<string> targetNames = {}
+		float epsilon = 0.001f,
+		std::vector<std::string> targetNames = {}
 	) {
 		this->name = name;
-		this->catagory = catagory;
+		this->category = category;
 		this->targetInstances = targetInstances;
 		this->expectedValues = expectedValues;
 		this->start = start;
 		this->end = end;
 		this->step = step;
 		this->doubleRead = doubleRead;
-		this->elipson = elipson;
+		this->epsilon = epsilon;
 		this->targetNames = targetNames;
 	}
 };
 
 class RTTIScanConfig {
 public:
-	string name;
-	string catagory;
-	string type;
+	std::string name;
+	std::string category;
+	std::string type;
 
-	vector<uintptr_t> targetInstances;
-	vector<string> expectedValues;
+	std::vector<uintptr_t> targetInstances;
+	std::vector<std::string> expectedValues;
 
 	uintptr_t start = 0x0;
 	uintptr_t end = 0x1000;
 	uintptr_t step = 0x0;
-	vector<string> targetNames;
+	std::vector<std::string> targetNames;
 
 	RTTIScanConfig(
-		string name,
-		string catagory,
-		vector<uintptr_t> targetInstances,
-		vector<string> expectedValues,
-		string type = "unknown",
+		std::string name,
+		std::string category,
+		std::vector<uintptr_t> targetInstances,
+		std::vector<std::string> expectedValues,
+		std::string type = "unknown",
 		uintptr_t start = 0x0,
 		uintptr_t end = 0x1000,
 		uintptr_t step = 0x0,
-		vector<string> targetNames = {}
+		std::vector<std::string> targetNames = {}
 	) {
 		this->name = name;
-		this->catagory = catagory;
+		this->category = category;
 		this->targetInstances = targetInstances;
 		this->expectedValues = expectedValues;
 		this->start = start;
@@ -84,9 +85,9 @@ public:
 };
 
 namespace Helper {
-	inline string NormalizeTypeName(const string& input)
+	inline std::string NormalizeTypeName(const std::string& input)
 	{
-		string result = input;
+		std::string result = input;
 
 		if (result.rfind("struct ", 0) == 0)
 			result.erase(0, 7);
@@ -95,7 +96,7 @@ namespace Helper {
 			result.erase(0, 6);
 
 		size_t pos = result.find("std::basic_string");
-		if (pos != string::npos)
+		if (pos != std::string::npos)
 			result = "string";
 
 		return result;
@@ -104,11 +105,11 @@ namespace Helper {
 	template<typename T>
 	inline bool MatchesExpected(const T& actual, const T& expected, float epsilon)
 	{
-		if constexpr (is_floating_point_v<T>) {
+		if constexpr (std::is_floating_point_v<T>) {
 			return std::isfinite(actual) && std::isfinite(expected) && std::abs(actual - expected) <= epsilon;
 		}
-		else if constexpr (is_same_v<T, Vector2> || is_same_v<T, Vector3> || is_same_v<T, Color3> ||
-			is_same_v<T, CFrame> || is_same_v<T, UDim2> || is_same_v<T, ViewMatrix_t>) {
+		else if constexpr (std::is_same_v<T, Vector2> || std::is_same_v<T, Vector3> || std::is_same_v<T, Color3> ||
+			std::is_same_v<T, CFrame> || std::is_same_v<T, UDim2> || std::is_same_v<T, ViewMatrix_t>) {
 			return actual.Equals(expected, epsilon);
 		}
 		else {
@@ -116,44 +117,44 @@ namespace Helper {
 		}
 	}
 
-	// When true, a bool/byte/near-zero scan with several matches is reported as not found.
-	// When false (default), the first match is kept and flagged as ambiguous, as upstream did.
-	// The 2026-12-20 run with true dropped 35 offsets that the earlier run had found
-	// (for example the 0x98 Enabled flag shared by all post-processing effects).
+	// Reject low-entropy scans (bool/byte/small int/near-zero) when too many candidates match
+	// and no previous-version reference confirms one of them. 9+ unconfirmed low-entropy
+	// candidates are unreliable and prone to wrong picks.
 	inline constexpr bool kRejectAmbiguousLowEntropy = false;
+	inline constexpr size_t kMaxUnconfirmedLowEntropyCandidates = 9;
 
 	template<typename T>
-	inline bool IsLowEntropyScan(const vector<T>& expectedValues, float epsilon)
+	inline bool IsLowEntropyScan(const std::vector<T>& expectedValues, float epsilon)
 	{
-		if constexpr (is_same_v<T, bool> || is_same_v<T, uint8_t> || is_same_v<T, int8_t> || is_same_v<T, char>) {
+		if constexpr (std::is_same_v<T, bool> || std::is_same_v<T, uint8_t> || std::is_same_v<T, int8_t> || std::is_same_v<T, char>) {
 			return true;
 		}
-		else if constexpr (is_integral_v<T>) {
+		else if constexpr (std::is_integral_v<T>) {
 			for (const auto& v : expectedValues) {
 				if (v < -16 || v > 16) return false;
 			}
 			return true;
 		}
-		else if constexpr (is_floating_point_v<T>) {
+		else if constexpr (std::is_floating_point_v<T>) {
 			const double nearZeroThresh = (std::max)(0.05, static_cast<double>(epsilon) * 2.0);
 			for (const auto& v : expectedValues) {
 				if (std::abs(static_cast<double>(v)) > nearZeroThresh) return false;
 			}
 			return true;
 		}
-		else if constexpr (is_same_v<T, Vector2>) {
+		else if constexpr (std::is_same_v<T, Vector2>) {
 			for (const auto& v : expectedValues) {
 				if (std::abs(v.x) > 0.05f || std::abs(v.y) > 0.05f) return false;
 			}
 			return true;
 		}
-		else if constexpr (is_same_v<T, Vector3>) {
+		else if constexpr (std::is_same_v<T, Vector3>) {
 			for (const auto& v : expectedValues) {
 				if (std::abs(v.x) > 0.05f || std::abs(v.y) > 0.05f || std::abs(v.z) > 0.05f) return false;
 			}
 			return true;
 		}
-		else if constexpr (is_same_v<T, Color3>) {
+		else if constexpr (std::is_same_v<T, Color3>) {
 			for (const auto& v : expectedValues) {
 				if (std::abs(v.r) > 0.05f || std::abs(v.g) > 0.05f || std::abs(v.b) > 0.05f) return false;
 			}
@@ -164,7 +165,7 @@ namespace Helper {
 		}
 	}
 
-	inline string FormatOffsetList(const vector<uintptr_t>& offsets)
+	inline std::string FormatOffsetList(const std::vector<uintptr_t>& offsets)
 	{
 		std::ostringstream oss;
 		for (size_t i = 0; i < offsets.size(); ++i) {
@@ -177,7 +178,7 @@ namespace Helper {
 	template<typename T>
 	inline RbxDumper::Offset DoBasicScan(BasicScanConfig<T> config)
 	{
-		string typeString = NormalizeTypeName(typeid(T).name());
+		std::string typeString = NormalizeTypeName(typeid(T).name());
 		constexpr uintptr_t requiredAlign = alignof(T);
 		uintptr_t step = (config.step == 0) ? requiredAlign : config.step;
 		if (step < requiredAlign) {
@@ -185,8 +186,8 @@ namespace Helper {
 		}
 
 		if (config.targetInstances.empty() || config.targetInstances.size() != config.expectedValues.size() || step == 0) {
-			Logger::Log(Logger::Level::Warning, "Invalid scan config for " + config.catagory + "::" + config.name);
-			RbxDumper::Offset offset(config.name, config.catagory, 0, typeString, RbxDumper::OffsetStatus::NotFound, false);
+			Logger::Log(Logger::Level::Warning, "Invalid scan config for " + config.category + "::" + config.name);
+			RbxDumper::Offset offset(config.name, config.category, 0, typeString, RbxDumper::OffsetStatus::NotFound, false);
 			Globals::offsets.add(offset);
 			return offset;
 		}
@@ -194,26 +195,26 @@ namespace Helper {
 		for (size_t idx = 0; idx < config.targetInstances.size(); ++idx) {
 			uintptr_t inst = config.targetInstances[idx];
 			if (!Mem::IsValid(inst)) {
-				const string varName = (idx < config.targetNames.size() && !config.targetNames[idx].empty())
+				const std::string varName = (idx < config.targetNames.size() && !config.targetNames[idx].empty())
 					? config.targetNames[idx]
-					: ("targetInstances[" + to_string(idx) + "]");
+					: ("targetInstances[" + std::to_string(idx) + "]");
 				std::ostringstream msg;
 				msg << "Invalid target instance at index " << idx
 					<< " (variable=" << varName << ", addr=0x" << std::hex << inst << std::dec << ")"
-					<< " for " << config.catagory << "::" << config.name;
+					<< " for " << config.category << "::" << config.name;
 				Logger::Log(Logger::Level::Warning, msg.str());
-				RbxDumper::Offset offset(config.name, config.catagory, 0, typeString, RbxDumper::OffsetStatus::NotFound, false);
+				RbxDumper::Offset offset(config.name, config.category, 0, typeString, RbxDumper::OffsetStatus::NotFound, false);
 				Globals::offsets.add(offset);
 				return offset;
 			}
 		}
 
-		const string myBucket = RbxDumper::OffsetList::GetStructBucket(config.catagory, config.name);
+		const std::string myBucket = RbxDumper::OffsetList::GetStructBucket(config.category, config.name);
 		const size_t mySize = RbxDumper::OffsetList::GetTypeSize(typeString);
 		const uintptr_t alignedStart = (config.start + requiredAlign - 1) & ~(requiredAlign - 1);
 
-		vector<uintptr_t> candidates;
-		vector<string> excludedCollisions;
+		std::vector<uintptr_t> candidates;
+		std::vector<std::string> excludedCollisions;
 
 		for (uintptr_t i = alignedStart; i < config.end; i += step) {
 			if ((i % requiredAlign) != 0) {
@@ -226,7 +227,7 @@ namespace Helper {
 				uintptr_t addressToCheck = config.targetInstances[j] + i;
 				T valueAtAddress{};
 
-				if constexpr (is_same_v<T, string>)
+				if constexpr (std::is_same_v<T, std::string>)
 				{
 					if (config.doubleRead) {
 						uintptr_t firstRead = 0;
@@ -249,7 +250,7 @@ namespace Helper {
 					}
 				}
 
-				if (!MatchesExpected<T>(valueAtAddress, static_cast<T>(config.expectedValues[j]), config.elipson)) {
+				if (!MatchesExpected<T>(valueAtAddress, static_cast<T>(config.expectedValues[j]), config.epsilon)) {
 					allMatch = false;
 					break;
 				}
@@ -263,9 +264,9 @@ namespace Helper {
 			bool overlapsExisting = false;
 			for (const auto& existing : Globals::offsets.offsets) {
 				if (!existing.found || existing.status == RbxDumper::OffsetStatus::Placeholder) continue;
-				if (existing.name == config.name && existing.catagory == config.catagory) continue;
-				if (RbxDumper::OffsetList::IsBitmaskCategory(existing.catagory)) continue;
-				if (RbxDumper::OffsetList::GetStructBucket(existing.catagory, existing.name) != myBucket) continue;
+				if (existing.name == config.name && existing.category == config.category) continue;
+				if (RbxDumper::OffsetList::IsBitmaskCategory(existing.category)) continue;
+				if (RbxDumper::OffsetList::GetStructBucket(existing.category, existing.name) != myBucket) continue;
 
 				const uintptr_t exStart = existing.value;
 				const uintptr_t exEnd = exStart + RbxDumper::OffsetList::GetTypeSize(existing.type);
@@ -273,14 +274,14 @@ namespace Helper {
 					overlapsExisting = true;
 					std::ostringstream msg;
 					msg << "[OVERLAP-SKIP] Excluded candidate 0x" << std::hex << i
-						<< " for " << config.catagory << "::" << config.name
-						<< " (overlaps " << existing.catagory << "::" << existing.name
+						<< " for " << config.category << "::" << config.name
+						<< " (overlaps " << existing.category << "::" << existing.name
 						<< " [0x" << exStart << "..0x" << exEnd << "))";
 					Logger::Log(Logger::Level::Warning, msg.str());
-					excludedCollisions.push_back(existing.catagory + "::" + existing.name + "@0x" + FormatOffsetList({ existing.value }).substr(2));
+					excludedCollisions.push_back(existing.category + "::" + existing.name + "@0x" + FormatOffsetList({ existing.value }).substr(2));
 					if (i == exStart && existing.type == typeString) {
-						Globals::offsets.FlagOffset(existing.name, existing.catagory,
-							"scan pattern collision with " + config.catagory + "::" + config.name);
+						Globals::offsets.FlagOffset(existing.name, existing.category,
+							"scan pattern collision with " + config.category + "::" + config.name);
 					}
 					break;
 				}
@@ -292,50 +293,71 @@ namespace Helper {
 		}
 
 		if (candidates.empty()) {
-			Logger::Log(Logger::Level::Warning, "No offset found for " + config.catagory + "::" + config.name);
-			string reason = excludedCollisions.empty() ? "" : ("all candidates overlapped (" + excludedCollisions[0] + ")");
-			RbxDumper::Offset offset(config.name, config.catagory, 0, typeString, RbxDumper::OffsetStatus::NotFound, false, !reason.empty(), reason);
+			Logger::Log(Logger::Level::Warning, "No offset found for " + config.category + "::" + config.name);
+			std::string reason = excludedCollisions.empty() ? "" : ("all candidates overlapped (" + excludedCollisions[0] + ")");
+			RbxDumper::Offset offset(config.name, config.category, 0, typeString, RbxDumper::OffsetStatus::NotFound, false, !reason.empty(), reason);
 			Globals::offsets.add(offset);
 			return offset;
 		}
 
 		if (candidates.size() == 1) {
-			RbxDumper::Offset offset(config.name, config.catagory, candidates[0], typeString, RbxDumper::OffsetStatus::Found, true);
+			RbxDumper::Offset offset(config.name, config.category, candidates[0], typeString,
+				RbxDumper::OffsetStatus::Found, true, false, "", RbxDumper::OffsetConfidence::High);
 			Globals::offsets.add(offset);
 			return offset;
 		}
 
-		const string candList = FormatOffsetList(candidates);
-		if (kRejectAmbiguousLowEntropy && IsLowEntropyScan(config.expectedValues, config.elipson)) {
+		// Reference tie-break: if the previous version had an offset for this field and the live
+		// scan also matched that exact offset, take it. Both the old offset and the test-place
+		// value agree, so this is much safer than taking the first of several candidates.
+		{
+			uintptr_t refValue = 0;
+			if (Globals::GetReferenceOffset(config.category, config.name, refValue) &&
+				std::find(candidates.begin(), candidates.end(), refValue) != candidates.end()) {
+				Logger::Log(Logger::Level::Info,
+					"[REFERENCE] " + config.category + "::" + config.name + " -> 0x" +
+					FormatOffsetList({ refValue }).substr(2) + " (previous version, confirmed by live scan)");
+				RbxDumper::Offset offset(config.name, config.category, refValue, typeString,
+					RbxDumper::OffsetStatus::Found, true, false, "", RbxDumper::OffsetConfidence::Medium);
+				Globals::offsets.add(offset);
+				return offset;
+			}
+		}
+
+		const std::string candList = FormatOffsetList(candidates);
+		const bool lowEntropy = IsLowEntropyScan(config.expectedValues, config.epsilon);
+		if (lowEntropy && (kRejectAmbiguousLowEntropy || candidates.size() >= kMaxUnconfirmedLowEntropyCandidates)) {
 			Logger::Log(Logger::Level::Warning,
-				"[AMBIGUOUS] Rejecting low-entropy scan for " + config.catagory + "::" + config.name +
-				" (" + to_string(candidates.size()) + " candidates: " + candList + ")");
+				"[AMBIGUOUS] Rejecting low-entropy scan for " + config.category + "::" + config.name +
+				" (" + std::to_string(candidates.size()) + " candidates: " + candList + ")");
 			RbxDumper::Offset offset(
 				config.name,
-				config.catagory,
+				config.category,
 				0,
 				typeString,
 				RbxDumper::OffsetStatus::NotFound,
 				false,
 				true,
-				"ambiguous low-entropy scan (" + to_string(candidates.size()) + " candidates)"
+				"unreliable low-entropy scan (" + std::to_string(candidates.size()) + " candidates)",
+				RbxDumper::OffsetConfidence::Low
 			);
 			Globals::offsets.add(offset);
 			return offset;
 		}
 
 		Logger::Log(Logger::Level::Warning,
-			"[AMBIGUOUS] Multiple matches for " + config.catagory + "::" + config.name +
-			" (" + to_string(candidates.size()) + " candidates: " + candList + "); taking first");
+			"[AMBIGUOUS] Multiple matches for " + config.category + "::" + config.name +
+			" (" + std::to_string(candidates.size()) + " candidates: " + candList + "); taking first");
 		RbxDumper::Offset offset(
 			config.name,
-			config.catagory,
+			config.category,
 			candidates[0],
 			typeString,
 			RbxDumper::OffsetStatus::Found,
 			true,
 			true,
-			"ambiguous (" + to_string(candidates.size()) + " candidates)"
+			"ambiguous (" + std::to_string(candidates.size()) + " candidates)",
+			RbxDumper::OffsetConfidence::Low
 		);
 		Globals::offsets.add(offset);
 		return offset;
@@ -349,6 +371,6 @@ namespace Helper {
 
 	std::vector<uintptr_t> ScanStringRuntime(const std::string& target, uintptr_t maxScanSize = 0);
 	std::vector<uintptr_t> ScanXrefsRuntime(uintptr_t targetAddress, uintptr_t maxScanSize = 0);
-	std::vector<Dissasembler::Instruction> DisassembleRuntime(uintptr_t address, size_t size, size_t bytesAbove = 0);
-	std::vector<Dissasembler::Instruction> FindStringRuntime(const std::string& targetString, size_t bytesAbove = 100, size_t bytesTotal = 200);
+	std::vector<Disassembler::Instruction> DisassembleRuntime(uintptr_t address, size_t size, size_t bytesAbove = 0);
+	std::vector<Disassembler::Instruction> FindStringRuntime(const std::string& targetString, size_t bytesAbove = 100, size_t bytesTotal = 200);
 }

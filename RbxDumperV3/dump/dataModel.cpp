@@ -32,10 +32,10 @@ void Dump::DataModel() {
 	// (including its capacity slot at ServerIP + 0x18 which can equal 31).
 	bool foundServerIp = false;
 	if (Mem::IsValid(Globals::dataModel)) {
-		static const regex ipPattern(R"(^((25[0-5]|2[0-4]\d|1\d\d|\d\d|\d)\.){3}(25[0-5]|2[0-4]\d|1\d\d|\d\d|\d)\|(\d{1,5})$)");
+		static const std::regex ipPattern(R"(^((25[0-5]|2[0-4]\d|1\d\d|\d\d|\d)\.){3}(25[0-5]|2[0-4]\d|1\d\d|\d\d|\d)\|(\d{1,5})$)");
 		for (int i = 0; i < 0x1000; i += sizeof(uintptr_t)) {
-			string maybeIp;
-			if (Mem::ReadStringChecked(Globals::dataModel + i, maybeIp) && regex_match(maybeIp, ipPattern)) {
+			std::string maybeIp;
+			if (Mem::ReadStringChecked(Globals::dataModel + i, maybeIp) && std::regex_match(maybeIp, ipPattern)) {
 				Globals::offsets.Add("ServerIP", "DataModel", i, "string");
 				foundServerIp = true;
 				break;
@@ -56,10 +56,10 @@ void Dump::DataModel() {
 
 	uintptr_t workspace = Roblox::FindFirstChild(Globals::dataModel, "Workspace");
 	uintptr_t jobIdFolder = Roblox::FindFirstChild(workspace, "GetAJob");
-	string jobId = Roblox::GetName(Roblox::GetFirstChild(jobIdFolder));
+	std::string jobId = Roblox::GetName(Roblox::GetFirstChild(jobIdFolder));
 
 	if (!jobId.empty() && jobId != "invalid_str") {
-		Helper::DoBasicScan(BasicScanConfig<string>(
+		Helper::DoBasicScan(BasicScanConfig<std::string>(
 			"JobId",
 			"DataModel",
 			{ Globals::dataModel },
@@ -103,7 +103,7 @@ void Dump::DataModel() {
 	int expectedVersion = 0;
 	bool parsedPlaceVersion = false;
 	try {
-		expectedVersion = stoi(Roblox::GetName(part));
+		expectedVersion = std::stoi(Roblox::GetName(part));
 		parsedPlaceVersion = true;
 	} catch (...) {
 		Logger::Log(Logger::Level::Warning, "Failed to parse PlaceVersion");
@@ -140,7 +140,7 @@ void Dump::DataModel() {
 		Mem::ReadChecked<uintptr_t>(taskScheduler + jobEndEntry.value, jobEnd);
 	}
 
-	vector<uintptr_t> schedulerJobs;
+	std::vector<uintptr_t> schedulerJobs;
 	uintptr_t renderJob = 0;
 	if (Mem::IsValid(jobStart) && Mem::IsValid(jobEnd) && jobEnd > jobStart && (jobEnd - jobStart) < 0x10000) {
 		for (uintptr_t jobPtr = jobStart; jobPtr < jobEnd; jobPtr += 0x10) {
@@ -149,7 +149,7 @@ void Dump::DataModel() {
 			schedulerJobs.push_back(job);
 
 			if (jobNameEntry.found) {
-				string jobName;
+				std::string jobName;
 				if (Mem::ReadStringChecked(job + jobNameEntry.value, jobName) && jobName == "RenderJob") {
 					renderJob = job;
 				}
@@ -170,7 +170,7 @@ void Dump::DataModel() {
 			if (Mem::ReadChecked<double>(taskScheduler + targetFpsOffset, frameTime) &&
 				std::isfinite(frameTime) && frameTime > 0.0) {
 				double targetFps = 1.0 / frameTime;
-				if (abs(targetFps - Globals::maxFps) < 1.0) {
+				if (std::abs(targetFps - Globals::maxFps) < 1.0) {
 					foundMaxFps = true;
 					liveMaxFps = targetFps;
 					break;
@@ -181,7 +181,7 @@ void Dump::DataModel() {
 	}
 	if (foundMaxFps) {
 		Globals::offsets.Add("MaxFPS", "TaskScheduler", targetFpsOffset, "double");
-		Logger::Log(Logger::Level::Info, "TaskScheduler::MaxFPS live cap = " + to_string(liveMaxFps));
+		Logger::Log(Logger::Level::Info, "TaskScheduler::MaxFPS live cap = " + std::to_string(liveMaxFps));
 	}
 	else {
 		Globals::offsets.AddNotFound("MaxFPS", "TaskScheduler", "double");
@@ -196,9 +196,9 @@ void Dump::DataModel() {
 		uintptr_t fpsOff;
 		double fps;
 		bool matchesSchedulerOrName;
-		string label;
+		std::string label;
 	};
-	vector<HeartbeatCandidate> hbCandidates;
+	std::vector<HeartbeatCandidate> hbCandidates;
 
 	if (Mem::IsValid(runService)) {
 		for (uintptr_t off = 0x50; off < 0x1000; off += sizeof(uintptr_t)) {
@@ -209,15 +209,15 @@ void Dump::DataModel() {
 			if (!Mem::ReadChecked<uintptr_t>(taskPtr, vtable) || !Mem::IsValid(vtable)) continue;
 
 			bool inJobs = std::find(schedulerJobs.begin(), schedulerJobs.end(), taskPtr) != schedulerJobs.end();
-			string taskName;
+			std::string taskName;
 			if (jobNameEntry.found) {
 				Mem::ReadStringChecked(taskPtr + jobNameEntry.value, taskName);
 			}
-			const string rttiName = rtti::get(taskPtr);
+			const std::string rttiName = rtti::get(taskPtr);
 			const bool nameHint = inJobs ||
-				taskName.find("Heartbeat") != string::npos ||
-				rttiName.find("Heartbeat") != string::npos ||
-				rttiName.find("Task") != string::npos;
+				taskName.find("Heartbeat") != std::string::npos ||
+				rttiName.find("Heartbeat") != std::string::npos ||
+				rttiName.find("Task") != std::string::npos;
 
 			for (uintptr_t fOff = 0x80; fOff < 0x200; fOff += sizeof(double)) {
 				double dt = 0.0;
@@ -230,37 +230,91 @@ void Dump::DataModel() {
 		}
 	}
 
-	vector<HeartbeatCandidate> preferredHb;
+	std::vector<HeartbeatCandidate> heartbeatOnly;
+	std::vector<HeartbeatCandidate> preferredHb;
 	for (const auto& c : hbCandidates) {
+		if (c.label.find("Heartbeat") != std::string::npos) heartbeatOnly.push_back(c);
 		if (c.matchesSchedulerOrName) preferredHb.push_back(c);
 	}
-	const auto& chosenPool = !preferredHb.empty() ? preferredHb : hbCandidates;
+	const auto& stage1Pool = !heartbeatOnly.empty() ? heartbeatOnly : (!preferredHb.empty() ? preferredHb : hbCandidates);
+
+	// Exclude fixed 20 Hz step fields (dt == 0.05) if dynamic frame-rate candidates also exist,
+	// and prefer primary RunService member offsets (< 0x400) over duplicate trailing references.
+	std::vector<HeartbeatCandidate> dynamicPool;
+	for (const auto& c : stage1Pool) {
+		if (std::abs(c.fps - 20.0) > 0.25) {
+			dynamicPool.push_back(c);
+		}
+	}
+	const auto& stage2Pool = !dynamicPool.empty() ? dynamicPool : stage1Pool;
+	std::vector<HeartbeatCandidate> primaryPool;
+	for (const auto& c : stage2Pool) {
+		if (c.taskOff < 0x400) primaryPool.push_back(c);
+	}
+	const auto& chosenPool = !primaryPool.empty() ? primaryPool : stage2Pool;
 
 	if (chosenPool.size() == 1) {
 		const auto& c = chosenPool[0];
 		Logger::Log(Logger::Level::Info, "RunService::HeartbeatTask matched (" + c.label + "), measured fps=" +
-			to_string(c.fps) + ", MaxFPS cap=" + to_string(liveMaxFps));
+			std::to_string(c.fps) + ", MaxFPS cap=" + std::to_string(liveMaxFps));
 		Globals::offsets.Add("HeartbeatTask", "RunService", c.taskOff, "unsigned __int64");
 		Globals::offsets.Add("HeartbeatFPS", "RunService", c.fpsOff, "double");
 	}
 	else if (chosenPool.size() > 1) {
-		std::ostringstream candDesc;
-		for (size_t idx = 0; idx < chosenPool.size(); ++idx) {
-			if (idx > 0) candDesc << ", ";
-			candDesc << "(task=0x" << std::hex << chosenPool[idx].taskOff
-				<< ", fpsOff=0x" << chosenPool[idx].fpsOff << std::dec
-				<< ", fps=" << chosenPool[idx].fps << ", tag=" << chosenPool[idx].label << ")";
+		uintptr_t refTask = 0, refFps = 0;
+		const bool hasRefTask = Globals::GetReferenceOffset("RunService", "HeartbeatTask", refTask);
+		const bool hasRefFps = Globals::GetReferenceOffset("RunService", "HeartbeatFPS", refFps);
+
+		std::vector<HeartbeatCandidate> refMatches;
+		for (const auto& c : chosenPool) {
+			if ((!hasRefTask || c.taskOff == refTask) && (!hasRefFps || c.fpsOff == refFps)) {
+				refMatches.push_back(c);
+			}
 		}
-		Logger::Log(Logger::Level::Warning, "[AMBIGUOUS] RunService::HeartbeatTask matched " +
-			to_string(chosenPool.size()) + " candidates: " + candDesc.str());
-		Globals::offsets.Add(RbxDumper::Offset(
-			"HeartbeatTask", "RunService", chosenPool[0].taskOff, "unsigned __int64",
-			RbxDumper::OffsetStatus::Found, true, true,
-			"ambiguous (" + to_string(chosenPool.size()) + " candidates)"));
-		Globals::offsets.Add(RbxDumper::Offset(
-			"HeartbeatFPS", "RunService", chosenPool[0].fpsOff, "double",
-			RbxDumper::OffsetStatus::Found, true, true,
-			"ambiguous (" + to_string(chosenPool.size()) + " candidates)"));
+
+		if ((hasRefTask || hasRefFps) && refMatches.size() == 1) {
+			const auto& c = refMatches[0];
+			Logger::Log(Logger::Level::Info,
+				"[REFERENCE] RunService::HeartbeatTask -> 0x" + Helper::FormatOffsetList({ c.taskOff }).substr(2) +
+				", HeartbeatFPS -> 0x" + Helper::FormatOffsetList({ c.fpsOff }).substr(2) +
+				" (tag=" + c.label + ", fps=" + std::to_string(c.fps) + ")");
+			Globals::offsets.Add(RbxDumper::Offset("HeartbeatTask", "RunService", c.taskOff, "unsigned __int64",
+				RbxDumper::OffsetStatus::Found, true, false, "", RbxDumper::OffsetConfidence::Medium));
+			Globals::offsets.Add(RbxDumper::Offset("HeartbeatFPS", "RunService", c.fpsOff, "double",
+				RbxDumper::OffsetStatus::Found, true, false, "", RbxDumper::OffsetConfidence::Medium));
+		}
+		else {
+			// Pick the candidate closest to the live FPS cap rather than blindly taking index 0.
+			size_t bestIdx = 0;
+			double bestDiff = std::abs(chosenPool[0].fps - liveMaxFps);
+			std::ostringstream candDesc;
+			for (size_t idx = 0; idx < chosenPool.size(); ++idx) {
+				if (idx > 0) candDesc << ", ";
+				candDesc << "(task=0x" << std::hex << chosenPool[idx].taskOff
+					<< ", fpsOff=0x" << chosenPool[idx].fpsOff << std::dec
+					<< ", fps=" << chosenPool[idx].fps << ", tag=" << chosenPool[idx].label << ")";
+				const double diff = std::abs(chosenPool[idx].fps - liveMaxFps);
+				if (diff < bestDiff) {
+					bestDiff = diff;
+					bestIdx = idx;
+				}
+			}
+			Logger::Log(Logger::Level::Warning, "[AMBIGUOUS] RunService::HeartbeatTask matched " +
+				std::to_string(chosenPool.size()) + " candidates: " + candDesc.str() +
+				"; picking closest to MaxFPS=" + std::to_string(liveMaxFps));
+			const bool taskUnique = std::all_of(chosenPool.begin(), chosenPool.end(),
+				[&](const HeartbeatCandidate& c) { return c.taskOff == chosenPool[bestIdx].taskOff; });
+			Globals::offsets.Add(RbxDumper::Offset(
+				"HeartbeatTask", "RunService", chosenPool[bestIdx].taskOff, "unsigned __int64",
+				RbxDumper::OffsetStatus::Found, true, !taskUnique,
+				taskUnique ? "" : ("ambiguous (" + std::to_string(chosenPool.size()) + " candidates)"),
+				taskUnique ? RbxDumper::OffsetConfidence::High : RbxDumper::OffsetConfidence::Low));
+			Globals::offsets.Add(RbxDumper::Offset(
+				"HeartbeatFPS", "RunService", chosenPool[bestIdx].fpsOff, "double",
+				RbxDumper::OffsetStatus::Found, true, true,
+				"ambiguous (" + std::to_string(chosenPool.size()) + " candidates)",
+				RbxDumper::OffsetConfidence::Low));
+		}
 	}
 	else {
 		Logger::Log(Logger::Level::Warning, "Failed to find RunService::HeartbeatTask");
@@ -322,7 +376,7 @@ void Dump::DataModel() {
 			for (uintptr_t offset2 = 0x100; offset2 < 0x300; offset2 += sizeof(uintptr_t)) {
 				if (!Mem::ReadChecked<uintptr_t>(fakeDatamodel + offset2, maybeRealDatamodel) || !Mem::IsValid(maybeRealDatamodel)) continue;
 
-				string name = Roblox::GetName(maybeRealDatamodel);
+				std::string name = Roblox::GetName(maybeRealDatamodel);
 				if (name == "Ugc") {
 					Globals::offsets.Add("FakeDataModel", "RenderJob", offset1, "unsigned __int64");
 					Globals::offsets.Add("RealDataModel", "RenderJob", offset2, "unsigned __int64");

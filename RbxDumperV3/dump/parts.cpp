@@ -28,9 +28,9 @@ void Dump::Parts() {
                 if (!Mem::ReadChecked<Vector3>(primitive + j, position)) continue;
 
                 if (std::isfinite(position.x) && std::isfinite(position.y) && std::isfinite(position.z) &&
-                    abs(position.x - 255.0f) <= 0.1f &&
-                    abs(position.y - 84.7f) <= 0.1f &&
-                    abs(position.z + 255.0f) <= 0.1f) {
+                    std::abs(position.x - 255.0f) <= 0.1f &&
+                    std::abs(position.y - 84.7f) <= 0.1f &&
+                    std::abs(position.z + 255.0f) <= 0.1f) {
 
                     foundPrim = true;
                     positionOffset = j;
@@ -97,9 +97,9 @@ void Dump::Parts() {
                 Vector3 rotation = rotationMatrix.MatrixToEulerAngles();
 
                 if (std::isfinite(rotation.x) && std::isfinite(rotation.y) && std::isfinite(rotation.z) &&
-                    abs(rotation.x + 78.81f) <= 0.1f &&
-                    abs(rotation.y - 16.93f) <= 0.1f &&
-                    abs(rotation.z - 21.32f) <= 0.1f) {
+                    std::abs(rotation.x + 78.81f) <= 0.1f &&
+                    std::abs(rotation.y - 16.93f) <= 0.1f &&
+                    std::abs(rotation.z - 21.32f) <= 0.1f) {
 
                     foundRotation = true;
                     break;
@@ -129,15 +129,29 @@ void Dump::Parts() {
         { 0.231f, 0.749f }
     ));
 
-    uintptr_t flagsOffset = 0x100;
+    auto isKnownPrimitiveOverlap = [&](uintptr_t off, size_t size) {
+        for (const auto& existing : Globals::offsets.offsets) {
+            if (!existing.found || existing.status == RbxDumper::OffsetStatus::Placeholder) continue;
+            if (existing.category != "Primitive") continue;
+            const uintptr_t exEnd = existing.value + RbxDumper::OffsetList::GetTypeSize(existing.type);
+            if (off < exEnd && (off + size) > existing.value) return true;
+        }
+        return false;
+    };
+
+    uintptr_t flagsOffset = 0;
     bool foundFlags = false;
+    uint8_t detectedAnchoredMask = 0x2;
+    uint8_t detectedCollideMask = 0x8;
+
     if (Mem::IsValid(testPart1Prim) && Mem::IsValid(testPart2Prim) && Mem::IsValid(testPart3Prim) && Mem::IsValid(testPart4Prim)) {
-        while (flagsOffset < 0x1000) {
+        for (uintptr_t off = 0x8; off < 0x1000; ++off) {
+            if (isKnownPrimitiveOverlap(off, sizeof(BYTE))) continue;
             BYTE f1 = 0, f2 = 0, f3 = 0, f4 = 0;
-            if (Mem::ReadChecked<BYTE>(testPart1Prim + flagsOffset, f1) &&
-                Mem::ReadChecked<BYTE>(testPart2Prim + flagsOffset, f2) &&
-                Mem::ReadChecked<BYTE>(testPart3Prim + flagsOffset, f3) &&
-                Mem::ReadChecked<BYTE>(testPart4Prim + flagsOffset, f4)) {
+            if (Mem::ReadChecked<BYTE>(testPart1Prim + off, f1) &&
+                Mem::ReadChecked<BYTE>(testPart2Prim + off, f2) &&
+                Mem::ReadChecked<BYTE>(testPart3Prim + off, f3) &&
+                Mem::ReadChecked<BYTE>(testPart4Prim + off, f4)) {
                 bool collide1 = (f1 & 0x8) != 0;
                 bool collide2 = (f2 & 0x8) != 0;
                 bool collide3 = (f3 & 0x8) != 0;
@@ -150,12 +164,67 @@ void Dump::Parts() {
 
                 if (collide1 == true && collide2 == false && collide3 == true && collide4 == true
                     && anchored1 == true && anchored2 == true && anchored3 == true && anchored4 == false) {
+                    flagsOffset = off;
                     foundFlags = true;
                     break;
                 }
             }
+        }
 
-            flagsOffset++;
+        // Dynamic bitmask fallback if bit positions changed: require a unique offset where
+        // some (anchoredMask, collideMask) bit pair matches (T,T,T,F) and (T,F,T,T).
+        if (!foundFlags) {
+            struct FlagsCand { uintptr_t off; uint8_t anchoredBit; uint8_t collideBit; BYTE f1; BYTE f2; BYTE f3; BYTE f4; };
+            std::vector<FlagsCand> dynCands;
+            for (uintptr_t off = 0x8; off < 0x400; ++off) {
+                if (isKnownPrimitiveOverlap(off, sizeof(BYTE))) continue;
+                BYTE f1 = 0, f2 = 0, f3 = 0, f4 = 0;
+                if (!Mem::ReadChecked<BYTE>(testPart1Prim + off, f1) ||
+                    !Mem::ReadChecked<BYTE>(testPart2Prim + off, f2) ||
+                    !Mem::ReadChecked<BYTE>(testPart3Prim + off, f3) ||
+                    !Mem::ReadChecked<BYTE>(testPart4Prim + off, f4)) continue;
+
+                const uint8_t anchBits = static_cast<uint8_t>((f1 & f2 & f3) & ~f4);
+                const uint8_t collBits = static_cast<uint8_t>((f1 & f3 & f4) & ~f2);
+                if (anchBits && collBits && (anchBits != collBits)) {
+                    uint8_t aMask = anchBits & static_cast<uint8_t>(~collBits);
+                    uint8_t cMask = collBits & static_cast<uint8_t>(~anchBits);
+                    if (aMask && cMask) {
+                        dynCands.push_back({ off, aMask, cMask, f1, f2, f3, f4 });
+                    }
+                }
+            }
+
+            if (dynCands.size() == 1) {
+                flagsOffset = dynCands[0].off;
+                detectedAnchoredMask = dynCands[0].anchoredBit;
+                detectedCollideMask = dynCands[0].collideBit;
+                foundFlags = true;
+                Logger::Log(Logger::Level::Info, "[SELF-CAL] Primitive::Flags matched dynamically at 0x" +
+                    Helper::FormatOffsetList({ flagsOffset }).substr(2));
+            }
+            else if (!dynCands.empty()) {
+                uintptr_t refFlags = 0;
+                if (Globals::GetReferenceOffset("Primitive", "Flags", refFlags)) {
+                    for (const auto& c : dynCands) {
+                        if (c.off == refFlags) {
+                            flagsOffset = c.off;
+                            detectedAnchoredMask = c.anchoredBit;
+                            detectedCollideMask = c.collideBit;
+                            foundFlags = true;
+                            Logger::Log(Logger::Level::Info, "[REFERENCE] Primitive::Flags -> 0x" +
+                                Helper::FormatOffsetList({ flagsOffset }).substr(2));
+                            break;
+                        }
+                    }
+                }
+                if (!foundFlags) {
+                    for (size_t i = 0; i < dynCands.size() && i < 8; ++i) {
+                        Logger::Log(Logger::Level::Info, "[DIAG] Primitive::Flags candidate +0x" +
+                            Helper::FormatOffsetList({ dynCands[i].off }).substr(2));
+                    }
+                }
+            }
         }
     }
     if (foundFlags) {
@@ -166,8 +235,8 @@ void Dump::Parts() {
         Globals::offsets.AddNotFound("Flags", "Primitive", "BYTE");
     }
 
-    Globals::offsets.AddDerived("Anchored", "PrimitiveFlags", 0x2, "unknown");
-    Globals::offsets.AddDerived("CanCollide", "PrimitiveFlags", 0x8, "unknown");
+    Globals::offsets.AddDerived("Anchored", "PrimitiveFlags", detectedAnchoredMask, "unknown");
+    Globals::offsets.AddDerived("CanCollide", "PrimitiveFlags", detectedCollideMask, "unknown");
     Globals::offsets.AddDerived("CanTouch", "PrimitiveFlags", 0x10, "unknown");
     Globals::offsets.AddDerived("CanQuery", "PrimitiveFlags", 0x20, "unknown");
 
@@ -189,12 +258,50 @@ void Dump::Parts() {
         { 1088 }
     ));
 
-    Helper::DoBasicScan(BasicScanConfig<int>(
+    const auto shapeOff = Helper::DoBasicScan(BasicScanConfig<int>(
         "Shape",
         "BasePart",
         { testPart1, testPart2, testPart3 },
         { 1, 0, 2 }
     ));
+
+    if (!shapeOff.found && Mem::IsValid(testPart1) && Mem::IsValid(testPart2) && Mem::IsValid(testPart3)) {
+        // Fallback: Shape may be packed as a 1-byte enum instead of 4-byte int.
+        std::vector<uintptr_t> byteCands;
+        for (uintptr_t off = 0x40; off < 0x1000; ++off) {
+            bool overlaps = false;
+            for (const auto& existing : Globals::offsets.offsets) {
+                if (!existing.found || existing.category != "BasePart") continue;
+                const uintptr_t exEnd = existing.value + RbxDumper::OffsetList::GetTypeSize(existing.type);
+                if (off < exEnd && (off + 1) > existing.value) { overlaps = true; break; }
+            }
+            if (overlaps) continue;
+
+            uint8_t s1 = 0, s2 = 0, s3 = 0;
+            if (Mem::ReadChecked<uint8_t>(testPart1 + off, s1) &&
+                Mem::ReadChecked<uint8_t>(testPart2 + off, s2) &&
+                Mem::ReadChecked<uint8_t>(testPart3 + off, s3) &&
+                s1 == 1 && s2 == 0 && s3 == 2) {
+                byteCands.push_back(off);
+            }
+        }
+        if (byteCands.size() == 1) {
+            Globals::offsets.Add(RbxDumper::Offset("Shape", "BasePart", byteCands[0], "uint8_t",
+                RbxDumper::OffsetStatus::Found, true, false, "", RbxDumper::OffsetConfidence::Medium));
+        }
+        else if (!byteCands.empty()) {
+            uintptr_t refShape = 0;
+            if (Globals::GetReferenceOffset("BasePart", "Shape", refShape) &&
+                std::find(byteCands.begin(), byteCands.end(), refShape) != byteCands.end()) {
+                Globals::offsets.Add(RbxDumper::Offset("Shape", "BasePart", refShape, "uint8_t",
+                    RbxDumper::OffsetStatus::Found, true, false, "", RbxDumper::OffsetConfidence::Medium));
+            }
+            else {
+                Logger::Log(Logger::Level::Info, "[DIAG] BasePart::Shape byte candidates (" +
+                    std::to_string(byteCands.size()) + "): " + Helper::FormatOffsetList(byteCands));
+            }
+        }
+    }
 
     uintptr_t testPart6 = Roblox::FindFirstChild(workspace, "Velocity");
     uintptr_t testPart6Prim = readPrim(testPart6);
@@ -213,14 +320,14 @@ void Dump::Parts() {
         { Vector3(67.f, 67.69f, 6.f) }
     ));
 
-    Helper::DoBasicScan(BasicScanConfig<string>(
+    Helper::DoBasicScan(BasicScanConfig<std::string>(
         "MeshId",
         "MeshPart",
         { meshPart },
         { "rbxassetid://5281167063" }
     ));
 
-    Helper::DoBasicScan(BasicScanConfig<string>(
+    Helper::DoBasicScan(BasicScanConfig<std::string>(
         "Texture",
         "MeshPart",
         { meshPart },
@@ -268,7 +375,7 @@ void Dump::Parts() {
     ));
 
     uintptr_t value = Roblox::FindFirstChild(workspace, "Value");
-    Helper::DoBasicScan(BasicScanConfig<string>(
+    Helper::DoBasicScan(BasicScanConfig<std::string>(
         "Value",
         "Misc",
         { value },
@@ -301,7 +408,7 @@ void Dump::Parts() {
         { Vector3(17.2f, 13.f, 23.f) }
     ));
 
-    Helper::DoBasicScan(BasicScanConfig<string>(
+    Helper::DoBasicScan(BasicScanConfig<std::string>(
         "MeshId",
         "SpecialMesh",
         { specialMesh },
@@ -352,7 +459,7 @@ void Dump::Parts() {
     ));
 
     uintptr_t union2 = Roblox::FindFirstChild(workspace, "Union2");
-    Helper::DoBasicScan(BasicScanConfig<string>(
+    Helper::DoBasicScan(BasicScanConfig<std::string>(
         "AssetId",
         "UnionOperation",
         { union2 },

@@ -1,0 +1,22 @@
+# RbxDumperV3 (3.0.0) - Unresolved Offsets
+# Roblox Version: version-52ce6b53b208434f
+# Count: 18
+
+VisualEngine::Dimensions (Vector2)
+Instance::ComponentMap (unsigned __int64)
+AttributesMap::Length (unsigned __int64)
+AttributesMap::Attributes (unsigned __int64)
+Attribute::Key (unsigned __int64)
+Attribute::Value (unsigned __int64)
+Attribute::Size (unsigned __int64)
+Humanoid::HipHeight (float) - test place NPC script needed (HipHeight = 1.998)
+Humanoid::WalkTimer (double)
+Camera::Viewport (short)
+Camera::ViewportSize (Vector2)
+GuiObject::ScreenGui_Enabled (bool) - unreliable low-entropy scan (34 candidates)
+GuiObject::BorderColor3 (Color3) - all candidates overlapped (GuiObject::BackgroundTransparency@0x2e4)
+GuiBase2D::AbsoluteSize (float)
+GuiBase2D::AbsolutePosition (float)
+Sky::SkyboxOrientation (Vector3) - all candidates overlapped (Sky::SunAngularSize@0x224)
+ModuleScript::Hash (string)
+ModuleScript::IsCoreScript (bool)

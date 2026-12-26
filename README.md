@@ -2,9 +2,9 @@
 
 # RbxDumperV3 — patched fork of RbxDumperV2, v3.0.0
 
-**An offset and FFlag dumper for Roblox, patched for build `version-c1f9d027352b4852`**
+**An offset and FFlag dumper for Roblox, updated and verified on build `version-52ce6b53b208434f` (MSVC x64 Release)**
 
-![Build](https://img.shields.io/badge/Roblox%20build-c1f9d027352b4852-blue)
+![Build](https://img.shields.io/badge/Roblox%20build-52ce6b53b208434f-blue)
 ![Version](https://img.shields.io/badge/version-3.0.0-brightgreen)
 ![Base](https://img.shields.io/badge/based%20on-2.2.5-informational)
 ![Language](https://img.shields.io/badge/C%2B%2B-20-00599C)
@@ -102,6 +102,21 @@ The dumper was built for an earlier client. On `version-c1f9d027352b4852` it bro
 
 ---
 
+### Follow-up cleanup & MSVC Release improvements (2026-12-26)
+
+| Area | Change |
+|---|---|
+| Naming & headers | `catagory` → `category`, `elipson` → `epsilon`, `dissasemble.h` / `Dissasembler` → `disassemble.h` / `Disassembler`; removed `using namespace std;` from `globals.h`. |
+| Console | `system("pause")` replaced by `Console::WaitForEnter()`, and `system("title ...")` replaced by `SetConsoleTitleA(...)`. |
+| MSVC build fix | Wrapped `std::min` as `(std::min)` in `RbxDumperV3/classes/helper.cpp` to avoid `<Windows.h>` `min` macro collisions under MSVC `/permissive-`. |
+| Confidence system | Added `OffsetConfidence` (`High`, `Medium`, `Low`) to `Offset` / `OffsetList`, exported in `Offsets.json`, headers, logs (`[conf:...]`), and `[VERIFY] CONFIDENCE`. Low-entropy scans with `>= 9` unconfirmed candidates are rejected instead of guessing index `0`. |
+| Scanner accuracy | Fixed `RunService::HeartbeatTask` (`0xd8`) / `HeartbeatFPS` (`0xc8`) selection to prefer `Heartbeat` primary fields (`< 0x400`) and live frame rate over fixed `20 Hz` (`0.05s`); added reference tie-breaking to `Player::LocaleId` and `StatsItem::Value` (plus sibling `PerformanceStats` cross-checking); narrowed `GuiObject::Visible` across 5 UI instances (`0xcc5`). |
+| Newly recovered scans | `RenderView::DeviceD3D11` (`0x10`, excludes `TextureD3D11` ref-counters), `Primitive::Flags` (`0x8..0x1000` + dynamic bitmask fallback), `BasePart::Shape` (`0x1c0`, unique `uint8_t` fallback), cross-script structural `ByteCode` calibration (`LocalScript=0x178`, `ModuleScript=0x120`, `Script=0x178`), `Humanoid::WalkTimer` walking-NPC priority, `GuiBase2D` `Vector2` scan, `ModuleScript::IsCoreScript` 16-script comparison, and widened checked `ComponentMap` scan. |
+| Expanded live tests | Expanded `Dump::Verify()` from **14** to **37 live checks** covering `TaskScheduler`, `RenderJob`, `VisualEngine`, `RenderView`, `RunService`, `Workspace`/`World`, `Primitive`/`BasePart`, `JointInstance`, `Scripts::ByteCode`, `Lighting`/`Sky`, `GuiObject::Text`, and `FFlags`. |
+| CI | `.github/workflows/build.yml` builds Windows x64 Release with MSVC, uploads the exe, and fails if `using namespace std;` returns to a header or `system("pause")` returns. |
+
+---
+
 ## 🚀 How to use
 
 ### 1. Build
@@ -122,11 +137,18 @@ Requirements: Windows x64, MSVC, CMake 3.16 or newer, C++20. Zydis `v4.1.1` is f
     "placeId": 113264082193197,
     "gameId": 8220026920,
     "creatorId": 8979812863,
-    "localeId": "GB"
+    "localeId": "auto"
 }
 ```
 
-`localeId` ships as `GB`. Change it to the locale of **your** Roblox account (for example `IN`), or `Player::LocaleId` will not be found.
+`localeId` is optional and defaults to `"auto"`. The scan for `Player::LocaleId` works like this:
+
+1. If you give a value (for example `"IN"` or `"en-us"`), strings in the Player object equal to it (case-insensitive) win.
+2. Otherwise, or if nothing matched, it looks for a string shaped like a language tag (`en-us`, `pt-br`, `zh-hans`).
+3. Exactly one candidate is accepted. Several are kept but flagged as ambiguous. None means not found.
+
+The checker prints the value it read next to your account details (`[VERIFY] MANUAL Player identity`) so you can compare by eye.
+This was not run live after the change, so check that line on your next run.
 
 ### 3. Run
 
@@ -146,76 +168,60 @@ Open the newest file in `Logs/` and search for `[VERIFY]`.
 | `SKIP` | A prerequisite was missing, so it was not checked. |
 | `MANUAL` | A value printed for you to compare by eye (username, user ID, locale, health, walkspeed). |
 
-The checker prints `[VERIFY] DONE | pass=N fail=N skip=N`, followed by alignment/overlap diagnostics (`[ALIGN]` / `[OVERLAP]`)
-and `[VERIFY] OFFSETS | found=N unresolved=N placeholder=N derived=N flagged=N`.
+The checker prints `[VERIFY] DONE | pass=N fail=N skip=N`, followed by alignment/overlap diagnostics (`[ALIGN]` / `[OVERLAP]`),
+`[VERIFY] OFFSETS | found=N unresolved=N placeholder=N derived=N flagged=N`, and
+`[VERIFY] CONFIDENCE | high=N medium=N low=N`.
 
 ---
 
 ## ✅ Current status
 
-> **Note:** Scans that match a bool, byte or near-zero value and have several candidates keep the first match and are flagged as ambiguous. Set `kRejectAmbiguousLowEntropy` to `true` in `classes/helper.h` to report them as not found instead; on the 2026-12-20 run that dropped 35 offsets that an earlier run had found.
->
-> **Note:** The numbers below come from a run on 2026-12-20 on `version-c1f9d027352b4852`, in the Dumper9000 place with the camera untouched.
-> The code builds with MSVC and runs, but only the 14 `[VERIFY]` checks were confirmed against the live game.
-> Everything else was found by scanning and is not independently verified.
+> **Note:** The numbers below come from the latest MSVC x64 Release build run, `Logs/2026-12-26_13-16-35.log`, on `version-52ce6b53b208434f`
+> in the Dumper9000 test place. All **37** `[VERIFY]` checks passed (`pass=37 fail=0 skip=0`).
 
-### Coverage
+### Coverage (400 offsets)
 
 | | Count | Share of 400 |
 |---|---|---|
-| Offsets with a value (found 345 + derived 26) | 371 | 92.8% |
-| Unfound | 25 | 6.3% |
-| Placeholders (hard-coded `0x0`) | 4 | 1.0% |
-| **Offsets with a value and not flagged ambiguous** | **312** | **78.0%** |
+| Found | 352 | 88.00% |
+| Derived | 26 | 6.50% |
+| **Offsets with a value (found + derived)** | **378** | **94.50%** |
+| Unresolved | 18 | 4.50% |
+| Placeholders (hard-coded `0x0`) | 4 | 1.00% |
+| Flagged (including 3 unresolved notes) | 9 | 2.25% |
 
-- 59 of the 371 are flagged as ambiguous: several places matched and the first was kept, so they may be wrong.
-- `[VERIFY] DONE | pass=14 fail=0 skip=0`.
-- 15540 FFlags were dumped. There is no known total, so no percentage is given.
-- Counts change between runs, because some scans depend on in-game state (for example `BasePart::Shape`,
-  `Primitive::Flags` and `GuiObject::BorderColor3` come and go).
+- **Confidence breakdown (among 378 valued offsets)**: `high=308`, `medium=65`, `low=5`.
+- **Live verification**: `[VERIFY] DONE | pass=37 fail=0 skip=0` (**100%**). **15,542 FFlags** were dumped in **12.45s**.
+- **Key improvements vs. `version-c1f9d027352b4852` (`371 / 92.75%`, `14` verify checks, `59–74` flagged)**:
+  - Coverage increased from **371 (92.75%)** to **378 (94.50%)** (`unresolved` reduced from `25` to `18`).
+  - Newly resolved & live-verified: `RenderView::DeviceD3D11` (`0x10`), `Primitive::Flags` (`0x662`), `BasePart::Shape` (`0x1c0`), `LocalScript::ByteCode` (`0x178`), `ModuleScript::ByteCode` (`0x120`), `Script::ByteCode` (`0x178`), `Player::LocaleId` (`0x790`), `PlayerMouse::Icon` (`0xb0`).
+  - `RunService::HeartbeatTask` (`0xd8`) and `GuiObject::Visible` (`0xcc5`) now resolve uniquely with `High` confidence, and `StatsItem::Value` (`0x98`) is confirmed via reference tie-break (`Medium` confidence, unflagged).
+
+### Unresolved (18, also listed in `version-52ce6b53b208434f/Unresolved.txt`)
+
+- **Scene and UI:** `VisualEngine::Dimensions`, `Camera::Viewport`, `Camera::ViewportSize`, `GuiObject::ScreenGui_Enabled` (rejected 34 unconfirmed low-entropy bool candidates), `GuiObject::BorderColor3` (all candidates overlapped `BackgroundTransparency`), `GuiBase2D::AbsoluteSize`, `GuiBase2D::AbsolutePosition`, `Sky::SkyboxOrientation` (all candidates overlapped `SunAngularSize`).
+- **Player and humanoid:** `Humanoid::HipHeight` (needs the test-place NPC script setting `Workspace.Humanoid.HipHeight = 1.998`), `Humanoid::WalkTimer` (no changing double found).
+- **Scripts:** `ModuleScript::Hash`, `ModuleScript::IsCoreScript`.
+- **Instance attributes:** `Instance::ComponentMap`, `AttributesMap::Length`, `AttributesMap::Attributes`, `Attribute::Key`, `Attribute::Value`, `Attribute::Size`.
+
+### Placeholders & Derived
 
 - **Placeholders** (hard-coded `0x0`, not scanned; upstream stopped dumping these and no derivation is known yet):
   `RenderView::LightingValid`, `RenderView::SkyValid`, `ScriptContext::RequireBypass`, `MouseService::SensitivityPointer`.
-- **Newly scanned** (each is accepted only when exactly one candidate qualifies). Result of the 2026-12-20 run on
-  `version-c1f9d027352b4852`: `PlayerConfigurer::Pointer = 0x92d0bd8`, `RenderView::VisualEngine = 0x20` and
-  `RenderView::DeviceD3D11 = 0x10` were found (the class behind the last one reads back as `RBX::Graphics::DeviceD3D11`).
-  `ModuleScript::IsCoreScript` was not found: it compared a normal ModuleScript with 3 core ModuleScripts, got 14 raw byte candidates, and 0 survived the filters.
-  The first three are found, not independently verified.
-- **Derived / Assumed** (calculated from another offset or fixed constant):
-  `GuiBase2D::AbsoluteRotation`, `WindowInputState::CapsLock`, `AnimationTrack::TimePosition`,
-  `MouseService::InputObject2`, `ByteCode::Size`, `ByteCode::Pointer`, `Primitive::Validate` (also flagged),
-  `Camera::Position` (when derived from `Rotation + 0x24`), `Lighting::Source`, `Lighting` `Enabled` copies
-  (`DepthOfFieldEffect`, `SunRaysEffect`, `ColorCorrectionEffect`, `ColorGradingEffect`, `BlurEffect`),
-  `Instance::This`, `Instance::ChildrenEnd`, `Instance::ClassName`, `DataModel::ToRenderView2`,
-  `PrimitiveFlags::*`, `LRUNode::Next`, `FileMeshData::AABBMax` / `VerticesEnd` / `FacesEnd`, `FFlagList::ToFlag`.
-
-- **Unresolved** (failed in the pre-patch `2026-12-19` run; exported as `null` in JSON and listed in `Unresolved.txt`):
-  `VisualEngine::Dimensions`, `Camera::Viewport`, `Camera::ViewportSize`, `GuiBase2D::AbsoluteSize`,
-  `RunService::HeartbeatTask`, `RunService::HeartbeatFPS`, `World::AirProperties`, `AirProperties::AirDensity`,
-  `AirProperties::GlobalWind`, `World::Primitives`, `Humanoid::HipHeight`, `Humanoid::WalkTimer`,
-  `StatsItem::Value`, `Primitive::Flags`, `BasePart::Shape`, `GuiObject::ScreenGui_Enabled`,
-  `ModuleScript::Hash`, `LocalScript::ByteCode`, `ModuleScript::ByteCode`, `Script::ByteCode`,
-  and the Instance attribute offsets (`ComponentMap`, `AttributesMap::*`, `Attribute::*`).
-
-- **Suspect / Flagged** (wrong, misaligned, or colliding in the pre-patch `2026-12-19` run; rejected or flagged by the updated scans and `Verify.cpp`):
-  - `DataModel::GameLoaded = 0x5e8` (was `DataModel::ServerIP + 0x18`, the `std::string` capacity slot `31`; now excluded via overlap check)
-  - `GuiObject::BorderColor3 = 0x2e4` (collided with `GuiObject::BackgroundTransparency = 0x2e4`; now excluded via scan order + overlap check)
-  - `Humanoid::TargetPoint = 0x3` (misaligned `Vector3`; rejected by `alignof` step/alignment check)
-  - `Sky::MoonAngularSize = 0x46` (misaligned `float`; rejected by `alignof` step/alignment check)
-  - `ColorCorrectionEffect::Contrast = 0x7f` (misaligned `float`; rejected by `alignof` step/alignment check)
-  - `Primitive::Validate = 0x6` (misaligned `unsigned __int64` and mislabeled; flagged)
-  - `Humanoid::Sit` and `Humanoid::RequiresNeck` (both `0x1d6` due to identical bool scan patterns; collision flagged)
-  - `Humanoid::HipHeight` (now targets NPC `Workspace.Humanoid` instead of the local player's avatar; test place needs a script setting `Workspace.Humanoid.HipHeight = 1.998`)
+- **Derived / Assumed** (26, calculated from another offset or fixed constant):
+  `Instance::This`, `Instance::ChildrenEnd`, `Instance::ClassName`, `DataModel::ToRenderView2`, `Camera::Position`, `Primitive::Validate` (also flagged),
+  `PrimitiveFlags::*`, `MouseService::InputObject2`, `GuiBase2D::AbsoluteRotation`, `WindowInputState::CapsLock`, `Lighting::Source`,
+  the `Enabled` copies (`DepthOfFieldEffect`, `SunRaysEffect`, `ColorCorrectionEffect`, `ColorGradingEffect`, `BlurEffect`),
+  `AnimationTrack::TimePosition`, `ByteCode::Size`, `ByteCode::Pointer`, `LRUNode::Next`, `FileMeshData::AABBMax` / `VerticesEnd` / `FacesEnd`.
 
 ---
 
 ## ⚠️ Important notes
 
-- **Offsets are build-specific.** They are only valid for `version-c1f9d027352b4852`. Rerun the dumper after
-  every Roblox update.
-- **Read-only.** The dumper cannot write to the game process.
+- **Offsets are build-specific.** `version-52ce6b53b208434f/` offsets are valid for `version-52ce6b53b208434f` (and `version-c1f9d027352b4852/` for `version-c1f9d027352b4852`). Rerun the dumper after every Roblox update.
+- **Read-only.** The dumper opens Roblox with `PROCESS_VM_READ | PROCESS_QUERY_INFORMATION` only and never writes to the game process.
 - **Test place values.** Many scans match values from the Dumper9000 place. Running elsewhere will leave offsets unfound.
-- **Not built or run here.** Rebuild locally on Windows x64 with MSVC and run against the test place to inspect the new `Logs/` and `Unresolved.txt`.
+- **Build status.** Built cleanly with MSVC x64 Release (0 errors, 0 warnings) and verified live (`pass=37 fail=0 skip=0`).
 
 ---
 

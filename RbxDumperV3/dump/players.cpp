@@ -1,12 +1,13 @@
 #include "../globals.h"
+#include <cctype>
 
 bool isInRange(double value, double min, double max) {
 	return value >= min && value <= max;
 }
 
-vector<string> splitString2(const string& input, char delimiter) {
-	vector<string> result;
-	string current;
+std::vector<std::string> splitString2(const std::string& input, char delimiter) {
+	std::vector<std::string> result;
+	std::string current;
 	for (char c : input) {
 		if (c == delimiter) {
 			if (!current.empty()) result.push_back(current);
@@ -18,6 +19,101 @@ vector<string> splitString2(const string& input, char delimiter) {
 	}
 	if (!current.empty()) result.push_back(current);
 	return result;
+}
+
+static std::string toLowerAscii(std::string s) {
+	for (auto& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+	return s;
+}
+
+// Player::LocaleId.
+// The string the client stores is not guaranteed to look like what a person types into config.json
+// (it can be a language tag such as "en-us" rather than a region code such as "GB"), so an exact match
+// against one configured value can miss for every account. This scan therefore self-calibrates:
+//   1. If config.json has a localeId other than "auto", strings equal to it (case-insensitive) win.
+//   2. Otherwise, or if nothing matched, strings shaped like a language tag
+//      (^[a-z]{2,3}[-_][a-z0-9]{2,4}$, case-insensitive) are the candidates.
+// Exactly one candidate is accepted. Several are kept (first one) but flagged as ambiguous.
+static void scanLocaleId(uintptr_t localPlayer) {
+	const std::string configured = toLowerAscii(DumperConfig::localeId);
+	const bool useConfigured = !configured.empty() && configured != "auto";
+	static const std::regex tagRegex("^[a-z]{2,3}[-_][a-z0-9]{2,4}$", std::regex::icase);
+
+	std::vector<std::pair<uintptr_t, std::string>> exactMatches;
+	std::vector<std::pair<uintptr_t, std::string>> tagMatches;
+
+	if (Mem::IsValid(localPlayer)) {
+		for (uintptr_t off = 0x0; off < 0x1000; off += alignof(std::string)) {
+			bool overlaps = false;
+			for (const auto& existing : Globals::offsets.offsets) {
+				if (!existing.found || existing.category != "Player") continue;
+				const uintptr_t exEnd = existing.value + RbxDumper::OffsetList::GetTypeSize(existing.type);
+				if (off < exEnd && (off + sizeof(std::string)) > existing.value) {
+					overlaps = true;
+					break;
+				}
+			}
+			if (overlaps) continue;
+
+			std::string val;
+			if (!Mem::ReadStringChecked(localPlayer + off, val)) continue;
+
+			if (useConfigured && toLowerAscii(val) == configured) {
+				exactMatches.push_back({ off, val });
+			}
+			else if (std::regex_match(val, tagRegex)) {
+				tagMatches.push_back({ off, val });
+			}
+		}
+	}
+
+	if (useConfigured && exactMatches.empty() && !tagMatches.empty()) {
+		Logger::Log(Logger::Level::Warning,
+			"Player::LocaleId: config localeId \"" + DumperConfig::localeId +
+			"\" was not found in the Player object; falling back to language-tag detection");
+	}
+
+	const auto& matches = !exactMatches.empty() ? exactMatches : tagMatches;
+	for (const auto& m : matches) {
+		Logger::Log(Logger::Level::Info,
+			"Player::LocaleId candidate +0x" + Helper::FormatOffsetList({ m.first }).substr(2) + " = " + m.second);
+	}
+
+	if (matches.size() == 1) {
+		Globals::offsets.Add("LocaleId", "Player", matches[0].first, "string");
+	}
+	else if (matches.size() > 1) {
+		uintptr_t refValue = 0;
+		bool matchedRef = false;
+		if (Globals::GetReferenceOffset("Player", "LocaleId", refValue)) {
+			for (const auto& m : matches) {
+				if (m.first == refValue) {
+					matchedRef = true;
+					break;
+				}
+			}
+		}
+		if (matchedRef) {
+			Logger::Log(Logger::Level::Info,
+				"[REFERENCE] Player::LocaleId -> 0x" + Helper::FormatOffsetList({ refValue }).substr(2) +
+				" (previous version, confirmed by live scan)");
+			Globals::offsets.Add(RbxDumper::Offset("LocaleId", "Player", refValue, "string",
+				RbxDumper::OffsetStatus::Found, true, false, "", RbxDumper::OffsetConfidence::Medium));
+		}
+		else {
+			Logger::Log(Logger::Level::Warning,
+				"[AMBIGUOUS] Player::LocaleId matched " + std::to_string(matches.size()) + " strings");
+			Globals::offsets.Add(RbxDumper::Offset(
+				"LocaleId", "Player", matches[0].first, "string",
+				RbxDumper::OffsetStatus::Found, true, true,
+				"ambiguous (" + std::to_string(matches.size()) + " locale candidates)",
+				RbxDumper::OffsetConfidence::Low));
+		}
+	}
+	else {
+		Logger::Log(Logger::Level::Warning, "No offset found for Player::LocaleId");
+		Globals::offsets.AddNotFound("LocaleId", "Player", "string");
+	}
 }
 
 void Dump::Players() {
@@ -40,7 +136,7 @@ void Dump::Players() {
 		if (!candidateLocalPlayer) {
 			candidateLocalPlayer = playerChildren[0];
 		}
-		Logger::Log(Logger::Level::Info, "Players has " + to_string(playerChildren.size()) +
+		Logger::Log(Logger::Level::Info, "Players has " + std::to_string(playerChildren.size()) +
 			" players; selected local player candidate: " + Roblox::GetName(candidateLocalPlayer));
 	}
 
@@ -84,7 +180,7 @@ void Dump::Players() {
 	uintptr_t displayNameFolder = Roblox::FindFirstChild(workspace, "DisplayName");
 	std::string displayName = Roblox::GetName(Roblox::GetFirstChild(displayNameFolder));
 
-	Helper::DoBasicScan(BasicScanConfig<string>(
+	Helper::DoBasicScan(BasicScanConfig<std::string>(
 		"DisplayName",
 		"Player",
 		{ localPlayer },
@@ -139,19 +235,14 @@ void Dump::Players() {
 		{ 1015 }
 	));
 
-	Helper::DoBasicScan(BasicScanConfig<string>(
-		"LocaleId",
-		"Player",
-		{ localPlayer },
-		{ DumperConfig::localeId }
-	));
+	scanLocaleId(localPlayer);
 
 	uintptr_t accountAgeFolder = Roblox::FindFirstChild(workspace, "AccountAge");
 	uintptr_t accountAgePart = Roblox::GetFirstChild(accountAgeFolder);
 	int accountAge = 0;
 	bool parsedAccountAge = false;
 	try {
-		accountAge = stoi(Roblox::GetName(accountAgePart));
+		accountAge = std::stoi(Roblox::GetName(accountAgePart));
 		parsedAccountAge = true;
 	} catch (...) {
 		Logger::Log(Logger::Level::Warning, "Failed to parse AccountAge");
@@ -312,7 +403,7 @@ void Dump::Players() {
 		{ 1, 0, 1, 2 }
 	));
 
-	Helper::DoBasicScan(BasicScanConfig<string>(
+	Helper::DoBasicScan(BasicScanConfig<std::string>(
 		"DisplayName",
 		"Humanoid",
 		{ rHumanoid },
@@ -429,16 +520,20 @@ void Dump::Players() {
 
 	// Self-calibrating WalkTimer: check for an 8-byte aligned double that changes over time
 	// between two reads instead of matching an exact hardcoded 8.0.
+	// Prefer the walking NPC (humanoidNoob) first, then fall back to rHumanoid4.
 	{
-		uintptr_t walkTimerTarget = Mem::IsValid(rHumanoid4) ? rHumanoid4 : humanoidNoob;
-		vector<uintptr_t> walkTimerCandidates;
-		if (Mem::IsValid(walkTimerTarget)) {
+		std::vector<uintptr_t> walkTargets;
+		if (Mem::IsValid(humanoidNoob)) walkTargets.push_back(humanoidNoob);
+		if (Mem::IsValid(rHumanoid4) && rHumanoid4 != humanoidNoob) walkTargets.push_back(rHumanoid4);
+
+		std::vector<uintptr_t> walkTimerCandidates;
+		for (uintptr_t walkTimerTarget : walkTargets) {
 			struct DoubleSample { uintptr_t off; double v1; };
-			vector<DoubleSample> samples;
+			std::vector<DoubleSample> samples;
 			for (uintptr_t off = 0x100; off < 0x1000; off += sizeof(double)) {
 				bool overlaps = false;
 				for (const auto& existing : Globals::offsets.offsets) {
-					if (!existing.found || existing.catagory != "Humanoid") continue;
+					if (!existing.found || existing.category != "Humanoid") continue;
 					const uintptr_t exEnd = existing.value + RbxDumper::OffsetList::GetTypeSize(existing.type);
 					if (off < exEnd && (off + sizeof(double)) > existing.value) {
 						overlaps = true;
@@ -464,23 +559,35 @@ void Dump::Players() {
 						walkTimerCandidates.push_back(s.off);
 						Logger::Log(Logger::Level::Info,
 							"WalkTimer candidate +0x" + Helper::FormatOffsetList({ s.off }).substr(2) +
-							": " + to_string(s.v1) + " -> " + to_string(v2));
+							": " + std::to_string(s.v1) + " -> " + std::to_string(v2));
 					}
 				}
 			}
+			if (!walkTimerCandidates.empty()) break;
 		}
 
 		if (walkTimerCandidates.size() == 1) {
 			Globals::offsets.Add("WalkTimer", "Humanoid", walkTimerCandidates[0], "double");
 		}
 		else if (walkTimerCandidates.size() > 1) {
-			Logger::Log(Logger::Level::Warning,
-				"[AMBIGUOUS] Humanoid::WalkTimer had " + to_string(walkTimerCandidates.size()) +
-				" changing doubles: " + Helper::FormatOffsetList(walkTimerCandidates));
-			Globals::offsets.Add(RbxDumper::Offset(
-				"WalkTimer", "Humanoid", walkTimerCandidates[0], "double",
-				RbxDumper::OffsetStatus::Found, true, true,
-				"ambiguous (" + to_string(walkTimerCandidates.size()) + " changing doubles)"));
+			uintptr_t refValue = 0;
+			if (Globals::GetReferenceOffset("Humanoid", "WalkTimer", refValue) &&
+				std::find(walkTimerCandidates.begin(), walkTimerCandidates.end(), refValue) != walkTimerCandidates.end()) {
+				Logger::Log(Logger::Level::Info,
+					"[REFERENCE] Humanoid::WalkTimer -> 0x" + Helper::FormatOffsetList({ refValue }).substr(2));
+				Globals::offsets.Add(RbxDumper::Offset("WalkTimer", "Humanoid", refValue, "double",
+					RbxDumper::OffsetStatus::Found, true, false, "", RbxDumper::OffsetConfidence::Medium));
+			}
+			else {
+				Logger::Log(Logger::Level::Warning,
+					"[AMBIGUOUS] Humanoid::WalkTimer had " + std::to_string(walkTimerCandidates.size()) +
+					" changing doubles: " + Helper::FormatOffsetList(walkTimerCandidates));
+				Globals::offsets.Add(RbxDumper::Offset(
+					"WalkTimer", "Humanoid", walkTimerCandidates[0], "double",
+					RbxDumper::OffsetStatus::Found, true, true,
+					"ambiguous (" + std::to_string(walkTimerCandidates.size()) + " changing doubles)",
+					RbxDumper::OffsetConfidence::Low));
+			}
 		}
 		else {
 			Logger::Log(Logger::Level::Warning, "Failed to find Humanoid::WalkTimer (no changing double found)");
@@ -560,12 +667,12 @@ void Dump::Players() {
 	));
 
 	uintptr_t mouseHit = Roblox::GetFirstChild(Roblox::FindFirstChild(workspace, "MouseHit"));
-	vector<string> parts = splitString2(Roblox::GetName(mouseHit), ',');
+	std::vector<std::string> parts = splitString2(Roblox::GetName(mouseHit), ',');
 	Vector3 mouseHitPos(0.f, 0.f, 0.f);
 	bool parsedMouseHit = false;
 	if (parts.size() >= 3) {
 		try {
-			mouseHitPos = Vector3(stof(parts[0]), stof(parts[1]), stof(parts[2]));
+			mouseHitPos = Vector3(std::stof(parts[0]), std::stof(parts[1]), std::stof(parts[2]));
 			parsedMouseHit = true;
 		} catch (...) {
 			Logger::Log(Logger::Level::Warning, "Failed to parse MouseHit vector");
@@ -590,9 +697,9 @@ void Dump::Players() {
 	// Self-calibrating StatsItem::Value: read candidate doubles twice ~500ms apart,
 	// accept plausible values (1..2000 ms) that stay finite across both reads.
 	struct PingSample { uintptr_t off; double v1; double v2; };
-	vector<PingSample> pingCandidates;
+	std::vector<PingSample> pingCandidates;
 	if (Mem::IsValid(pingBase)) {
-		vector<pair<uintptr_t, double>> firstPass;
+		std::vector<std::pair<uintptr_t, double>> firstPass;
 		for (uintptr_t off = 0x50; off < 0x1000; off += sizeof(double)) {
 			double v1 = 0.0;
 			if (Mem::ReadChecked<double>(pingBase + off, v1) &&
@@ -615,11 +722,11 @@ void Dump::Players() {
 
 	if (pingCandidates.size() == 1) {
 		Logger::Log(Logger::Level::Info, "StatsItem::Value ping sample: " +
-			to_string(pingCandidates[0].v1) + " -> " + to_string(pingCandidates[0].v2) + " ms");
+			std::to_string(pingCandidates[0].v1) + " -> " + std::to_string(pingCandidates[0].v2) + " ms");
 		Globals::offsets.Add("Value", "StatsItem", pingCandidates[0].off, "double");
 	}
 	else if (pingCandidates.size() > 1) {
-		vector<PingSample> changed;
+		std::vector<PingSample> changed;
 		std::ostringstream desc;
 		for (size_t idx = 0; idx < pingCandidates.size(); ++idx) {
 			const auto& p = pingCandidates[idx];
@@ -633,12 +740,53 @@ void Dump::Players() {
 			Globals::offsets.Add("Value", "StatsItem", changed[0].off, "double");
 		}
 		else {
-			Logger::Log(Logger::Level::Warning,
-				"[AMBIGUOUS] StatsItem::Value matched " + to_string(pingCandidates.size()) + " plausible doubles");
-			Globals::offsets.Add(RbxDumper::Offset(
-				"Value", "StatsItem", pingCandidates[0].off, "double",
-				RbxDumper::OffsetStatus::Found, true, true,
-				"ambiguous (" + to_string(pingCandidates.size()) + " candidates)"));
+			// Cross-check sibling PerformanceStats items (e.g. CPU, Memory) and reference tie-break.
+			std::vector<uintptr_t> siblingStats;
+			for (uintptr_t child : Roblox::GetChildren(stats2)) {
+				if (Mem::IsValid(child) && child != pingBase) siblingStats.push_back(child);
+			}
+			std::vector<PingSample> crossValid;
+			const auto& pool = !changed.empty() ? changed : pingCandidates;
+			for (const auto& p : pool) {
+				bool okAll = !siblingStats.empty();
+				for (uintptr_t sib : siblingStats) {
+					double sv = 0.0;
+					if (!Mem::ReadChecked<double>(sib + p.off, sv) || !std::isfinite(sv) || sv < 0.0 || sv > 1.0e8) {
+						okAll = false;
+						break;
+					}
+				}
+				if (okAll) crossValid.push_back(p);
+			}
+
+			uintptr_t refValue = 0;
+			bool matchedRef = false;
+			if (Globals::GetReferenceOffset("StatsItem", "Value", refValue)) {
+				for (const auto& p : pool) {
+					if (p.off == refValue) { matchedRef = true; break; }
+				}
+			}
+
+			if (crossValid.size() == 1) {
+				Globals::offsets.Add(RbxDumper::Offset("Value", "StatsItem", crossValid[0].off, "double",
+					RbxDumper::OffsetStatus::Found, true, false, "", RbxDumper::OffsetConfidence::High));
+			}
+			else if (matchedRef) {
+				Logger::Log(Logger::Level::Info,
+					"[REFERENCE] StatsItem::Value -> 0x" + Helper::FormatOffsetList({ refValue }).substr(2) +
+					" (previous version, confirmed by live scan)");
+				Globals::offsets.Add(RbxDumper::Offset("Value", "StatsItem", refValue, "double",
+					RbxDumper::OffsetStatus::Found, true, false, "", RbxDumper::OffsetConfidence::Medium));
+			}
+			else {
+				Logger::Log(Logger::Level::Warning,
+					"[AMBIGUOUS] StatsItem::Value matched " + std::to_string(pingCandidates.size()) + " plausible doubles");
+				Globals::offsets.Add(RbxDumper::Offset(
+					"Value", "StatsItem", pool[0].off, "double",
+					RbxDumper::OffsetStatus::Found, true, true,
+					"ambiguous (" + std::to_string(pingCandidates.size()) + " candidates)",
+					RbxDumper::OffsetConfidence::Low));
+			}
 		}
 	}
 	else {
@@ -653,14 +801,14 @@ void Dump::Players() {
 	uintptr_t tool3 = Roblox::FindFirstChild(backpack, "Tool3");
 	uintptr_t tool4 = Roblox::FindFirstChild(backpack, "Tool4");
 
-	Helper::DoBasicScan(BasicScanConfig<string>(
+	Helper::DoBasicScan(BasicScanConfig<std::string>(
 		"Tooltip",
 		"Tool",
 		{ tool },
 		{ "meow" }
 	));
 
-	Helper::DoBasicScan(BasicScanConfig<string>(
+	Helper::DoBasicScan(BasicScanConfig<std::string>(
 		"TextureId",
 		"Tool",
 		{ tool },
@@ -704,7 +852,7 @@ void Dump::Players() {
 
 	uintptr_t clothing = Roblox::FindFirstChild(workspace, "Clothing");
 
-	Helper::DoBasicScan(BasicScanConfig<string>(
+	Helper::DoBasicScan(BasicScanConfig<std::string>(
 		"Template",
 		"Clothing",
 		{ clothing },
@@ -721,21 +869,21 @@ void Dump::Players() {
 	uintptr_t characterMesh = Roblox::FindFirstChild(workspace, "CharacterMesh");
 	uintptr_t characterMesh2 = Roblox::FindFirstChild(workspace, "CharacterMesh2");
 
-	Helper::DoBasicScan(BasicScanConfig<string>(
+	Helper::DoBasicScan(BasicScanConfig<std::string>(
 		"BaseTextureId",
 		"CharacterMesh",
 		{ characterMesh },
 		{ "rbxassetid://3242" }
 	));
 
-	Helper::DoBasicScan(BasicScanConfig<string>(
+	Helper::DoBasicScan(BasicScanConfig<std::string>(
 		"OverlayTextureId",
 		"CharacterMesh",
 		{ characterMesh },
 		{ "rbxassetid://2732" }
 	));
 
-	Helper::DoBasicScan(BasicScanConfig<string>(
+	Helper::DoBasicScan(BasicScanConfig<std::string>(
 		"MeshId",
 		"CharacterMesh",
 		{ characterMesh },

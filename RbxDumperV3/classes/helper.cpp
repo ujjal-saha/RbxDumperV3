@@ -13,8 +13,8 @@ namespace Helper {
         }
 
         if (config.targetInstances.empty() || config.targetInstances.size() != config.expectedValues.size() || step == 0) {
-            Logger::Log(Logger::Level::Warning, "Invalid RTTI scan config for " + config.catagory + "::" + config.name);
-            RbxDumper::Offset offset(config.name, config.catagory, 0, config.type, RbxDumper::OffsetStatus::NotFound, false);
+            Logger::Log(Logger::Level::Warning, "Invalid RTTI scan config for " + config.category + "::" + config.name);
+            RbxDumper::Offset offset(config.name, config.category, 0, config.type, RbxDumper::OffsetStatus::NotFound, false);
             Globals::offsets.add(offset);
             return offset;
         }
@@ -22,24 +22,24 @@ namespace Helper {
         for (size_t idx = 0; idx < config.targetInstances.size(); ++idx) {
             uintptr_t inst = config.targetInstances[idx];
             if (!Mem::IsValid(inst)) {
-                const string varName = (idx < config.targetNames.size() && !config.targetNames[idx].empty())
+                const std::string varName = (idx < config.targetNames.size() && !config.targetNames[idx].empty())
                     ? config.targetNames[idx]
-                    : ("targetInstances[" + to_string(idx) + "]");
+                    : ("targetInstances[" + std::to_string(idx) + "]");
                 std::ostringstream msg;
                 msg << "Invalid target instance at index " << idx
                     << " (variable=" << varName << ", addr=0x" << std::hex << inst << std::dec << ")"
-                    << " for RTTI scan " << config.catagory << "::" << config.name;
+                    << " for RTTI scan " << config.category << "::" << config.name;
                 Logger::Log(Logger::Level::Warning, msg.str());
-                RbxDumper::Offset offset(config.name, config.catagory, 0, config.type, RbxDumper::OffsetStatus::NotFound, false);
+                RbxDumper::Offset offset(config.name, config.category, 0, config.type, RbxDumper::OffsetStatus::NotFound, false);
                 Globals::offsets.add(offset);
                 return offset;
             }
         }
 
-        const string myBucket = RbxDumper::OffsetList::GetStructBucket(config.catagory, config.name);
+        const std::string myBucket = RbxDumper::OffsetList::GetStructBucket(config.category, config.name);
         const size_t mySize = sizeof(uintptr_t);
         const uintptr_t alignedStart = (config.start + requiredAlign - 1) & ~(requiredAlign - 1);
-        vector<uintptr_t> candidates;
+        std::vector<uintptr_t> candidates;
 
         for (uintptr_t i = alignedStart; i < config.end; i += step) {
             if ((i % requiredAlign) != 0) {
@@ -56,7 +56,7 @@ namespace Helper {
                     allMatch = false;
                     break;
                 }
-                string valueAtAddress = rtti::get(val);
+                std::string valueAtAddress = rtti::get(val);
 
                 if (valueAtAddress != config.expectedValues[j]) {
                     allMatch = false;
@@ -71,9 +71,9 @@ namespace Helper {
             bool overlapsExisting = false;
             for (const auto& existing : Globals::offsets.offsets) {
                 if (!existing.found || existing.status == RbxDumper::OffsetStatus::Placeholder) continue;
-                if (existing.name == config.name && existing.catagory == config.catagory) continue;
-                if (RbxDumper::OffsetList::IsBitmaskCategory(existing.catagory)) continue;
-                if (RbxDumper::OffsetList::GetStructBucket(existing.catagory, existing.name) != myBucket) continue;
+                if (existing.name == config.name && existing.category == config.category) continue;
+                if (RbxDumper::OffsetList::IsBitmaskCategory(existing.category)) continue;
+                if (RbxDumper::OffsetList::GetStructBucket(existing.category, existing.name) != myBucket) continue;
 
                 const uintptr_t exStart = existing.value;
                 const uintptr_t exEnd = exStart + RbxDumper::OffsetList::GetTypeSize(existing.type);
@@ -89,31 +89,44 @@ namespace Helper {
         }
 
         if (candidates.empty()) {
-            Logger::Log(Logger::Level::Warning, "No offset found for " + config.catagory + "::" + config.name);
-            RbxDumper::Offset offset(config.name, config.catagory, 0, config.type, RbxDumper::OffsetStatus::NotFound, false);
+            Logger::Log(Logger::Level::Warning, "No offset found for " + config.category + "::" + config.name);
+            RbxDumper::Offset offset(config.name, config.category, 0, config.type, RbxDumper::OffsetStatus::NotFound, false);
             Globals::offsets.add(offset);
             return offset;
         }
 
         if (candidates.size() > 1) {
+            uintptr_t refValue = 0;
+            if (Globals::GetReferenceOffset(config.category, config.name, refValue) &&
+                std::find(candidates.begin(), candidates.end(), refValue) != candidates.end()) {
+                Logger::Log(Logger::Level::Info,
+                    "[REFERENCE] " + config.category + "::" + config.name + " -> 0x" +
+                    FormatOffsetList({ refValue }).substr(2) + " (previous version, confirmed by live scan)");
+                RbxDumper::Offset offset(config.name, config.category, refValue, config.type,
+                    RbxDumper::OffsetStatus::Found, true, false, "", RbxDumper::OffsetConfidence::Medium);
+                Globals::offsets.add(offset);
+                return offset;
+            }
             Logger::Log(Logger::Level::Warning,
-                "[AMBIGUOUS] Multiple RTTI matches for " + config.catagory + "::" + config.name +
-                " (" + to_string(candidates.size()) + " candidates: " + FormatOffsetList(candidates) + "); taking first");
+                "[AMBIGUOUS] Multiple RTTI matches for " + config.category + "::" + config.name +
+                " (" + std::to_string(candidates.size()) + " candidates: " + FormatOffsetList(candidates) + "); taking first");
             RbxDumper::Offset offset(
                 config.name,
-                config.catagory,
+                config.category,
                 candidates[0],
                 config.type,
                 RbxDumper::OffsetStatus::Found,
                 true,
                 true,
-                "ambiguous (" + to_string(candidates.size()) + " candidates)"
+                "ambiguous (" + std::to_string(candidates.size()) + " candidates)",
+                RbxDumper::OffsetConfidence::Low
             );
             Globals::offsets.add(offset);
             return offset;
         }
 
-        RbxDumper::Offset offset(config.name, config.catagory, candidates[0], config.type, RbxDumper::OffsetStatus::Found, true);
+        RbxDumper::Offset offset(config.name, config.category, candidates[0], config.type,
+            RbxDumper::OffsetStatus::Found, true, false, "", RbxDumper::OffsetConfidence::High);
         Globals::offsets.add(offset);
         return offset;
     }
@@ -136,7 +149,7 @@ namespace Helper {
 
         while (current < scanEnd && VirtualQueryEx(handle, reinterpret_cast<LPCVOID>(current), &mbi, sizeof(mbi)) == sizeof(mbi)) {
             const uintptr_t regionStart = reinterpret_cast<uintptr_t>(mbi.BaseAddress);
-            const uintptr_t regionEnd = min(regionStart + mbi.RegionSize, scanEnd);
+            const uintptr_t regionEnd = (std::min)(regionStart + mbi.RegionSize, scanEnd);
 
             if (mbi.State == MEM_COMMIT && !(mbi.Protect & PAGE_GUARD) && !(mbi.Protect & PAGE_NOACCESS)) {
                 auto buffer = Mem::ReadBytesSafe(regionStart, regionEnd - regionStart);
@@ -177,7 +190,7 @@ namespace Helper {
 
         while (current < scanEnd && VirtualQueryEx(handle, reinterpret_cast<LPCVOID>(current), &mbi, sizeof(mbi)) == sizeof(mbi)) {
             const uintptr_t regionStart = reinterpret_cast<uintptr_t>(mbi.BaseAddress);
-            const uintptr_t regionEnd = min(regionStart + mbi.RegionSize, scanEnd);
+            const uintptr_t regionEnd = (std::min)(regionStart + mbi.RegionSize, scanEnd);
 
             if (mbi.State == MEM_COMMIT && !(mbi.Protect & PAGE_GUARD) && !(mbi.Protect & PAGE_NOACCESS) &&
                 (mbi.Protect & (PAGE_EXECUTE | PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY))) {
@@ -230,7 +243,7 @@ namespace Helper {
         return xrefs;
     }
 
-    std::vector<Dissasembler::Instruction> DisassembleRuntime(uintptr_t address, size_t size, size_t bytesAbove)
+    std::vector<Disassembler::Instruction> DisassembleRuntime(uintptr_t address, size_t size, size_t bytesAbove)
     {
         const uintptr_t startAddress = (address > bytesAbove) ? address - bytesAbove : address;
         const size_t totalSize = size + (address - startAddress);
@@ -239,11 +252,11 @@ namespace Helper {
         if (buffer.empty())
             return {};
 
-        Dissasembler::Decoder dec(buffer);
+        Disassembler::Decoder dec(buffer);
         return dec.Disassemble(0, buffer.size(), startAddress - Globals::baseAddress);
     }
 
-    std::vector<Dissasembler::Instruction> FindStringRuntime(const std::string& targetString, size_t bytesAbove, size_t bytesTotal)
+    std::vector<Disassembler::Instruction> FindStringRuntime(const std::string& targetString, size_t bytesAbove, size_t bytesTotal)
     {
         auto matches = ScanStringRuntime(targetString);
         if (matches.empty()) {

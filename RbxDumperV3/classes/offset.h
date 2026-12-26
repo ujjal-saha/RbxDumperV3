@@ -12,45 +12,67 @@ namespace RbxDumper
 		Derived
 	};
 
+	enum class OffsetConfidence {
+		Unknown,
+		Low,
+		Medium,
+		High
+	};
+
 	class Offset
 	{
 	public:
-		string name;
-		string catagory;
-		string type;
+		std::string name;
+		std::string category;
+		std::string type;
 		uintptr_t value;
 		bool found = false;
 		OffsetStatus status = OffsetStatus::NotFound;
+		OffsetConfidence confidence = OffsetConfidence::Unknown;
 		bool flagged = false;
-		string flagReason;
+		std::string flagReason;
 
-		Offset(string name, string catagory, uintptr_t value,
-			string type = "unknown",
+		Offset(std::string name, std::string category, uintptr_t value,
+			std::string type = "unknown",
 			OffsetStatus status = OffsetStatus::Found,
 			bool found = true,
 			bool flagged = false,
-			string flagReason = "")
+			std::string flagReason = "",
+			OffsetConfidence confidence = OffsetConfidence::Unknown)
 		{
 			this->name = name;
-			this->catagory = catagory;
+			this->category = category;
 			this->value = value;
 			this->type = type;
 			this->status = status;
 			this->found = found;
 			this->flagged = flagged;
 			this->flagReason = flagReason;
+			if (confidence != OffsetConfidence::Unknown) {
+				this->confidence = confidence;
+			}
+			else if (!found || status == OffsetStatus::NotFound || status == OffsetStatus::Placeholder) {
+				this->confidence = OffsetConfidence::Low;
+			}
+			else if (flagged) {
+				this->confidence = OffsetConfidence::Low;
+			}
+			else {
+				this->confidence = OffsetConfidence::High;
+			}
 		}
 
 		bool IsResolved() const { return found && status != OffsetStatus::Placeholder; }
-		string StatusLabel() const;
-		string ToString() const;
-		string ToHeader() const;
-		string ToCS() const;
+		std::string StatusLabel() const;
+		std::string ConfidenceLabel() const;
+		std::string ToString() const;
+		std::string ToHeader() const;
+		std::string ToCS() const;
 		void Print() const;
 
-		string toString() const { return ToString(); }
-		string toHeader() const { return ToHeader(); }
-		string toCS() const { return ToCS(); }
+		std::string toString() const { return ToString(); }
+		std::string toHeader() const { return ToHeader(); }
+		std::string toCS() const { return ToCS(); }
 		void print() const { Print(); }
 	};
 
@@ -67,38 +89,40 @@ namespace RbxDumper
 	class OffsetList
 	{
 	public:
-		string namespaceName;
-		vector<Offset> offsets;
+		std::string namespaceName;
+		std::vector<Offset> offsets;
 
-		static size_t GetTypeSize(const string& type);
-		static size_t GetTypeAlignment(const string& type);
-		static string GetStructBucket(const string& catagory, const string& name);
-		static bool IsBitmaskCategory(const string& catagory);
+		static size_t GetTypeSize(const std::string& type);
+		static size_t GetTypeAlignment(const std::string& type);
+		static std::string GetStructBucket(const std::string& category, const std::string& name);
+		static bool IsBitmaskCategory(const std::string& category);
 
 		void Add(Offset offset, bool silent = false);
-		void Add(string name, string catagory, uintptr_t value);
-		void Add(string name, string catagory, uintptr_t value, string type);
-		void AddSilent(string name, string catagory, uintptr_t value);
-		void AddNotFound(string name, string catagory, string type = "unknown", string flagReason = "");
-		void AddPlaceholder(string name, string catagory, string type = "unknown");
-		void AddDerived(string name, string catagory, uintptr_t value, string type = "unknown", bool found = true, bool flagged = false, string flagReason = "");
-		void FlagOffset(const string& name, const string& catagory, const string& reason);
-		Offset Get(string name, string catagory = "") const;
+		void Add(std::string name, std::string category, uintptr_t value);
+		void Add(std::string name, std::string category, uintptr_t value, std::string type);
+		void AddSilent(std::string name, std::string category, uintptr_t value);
+		void AddNotFound(std::string name, std::string category, std::string type = "unknown", std::string flagReason = "");
+		void AddPlaceholder(std::string name, std::string category, std::string type = "unknown");
+		void AddDerived(std::string name, std::string category, uintptr_t value, std::string type = "unknown", bool found = true, bool flagged = false, std::string flagReason = "");
+		void FlagOffset(const std::string& name, const std::string& category, const std::string& reason);
+		void SetConfidence(const std::string& name, const std::string& category, OffsetConfidence confidence);
+		Offset Get(std::string name, std::string category = "") const;
 
-		vector<Offset> GetUnresolved() const;
+		std::vector<Offset> GetUnresolved() const;
 		void GetCounts(size_t& outFound, size_t& outUnresolved, size_t& outPlaceholder, size_t& outDerived, size_t& outFlagged) const;
+		void GetConfidenceCounts(size_t& outHigh, size_t& outMedium, size_t& outLow) const;
 		void RunStructuralChecks(bool flagViolations = true);
 
-		void DumpToFile(string path, FileType type, bool hex = true) const;
+		void DumpToFile(std::string path, FileType type, bool hex = true) const;
 
 		void add(Offset offset, bool silent = false) { Add(offset, silent); }
-		void add(string name, string catagory, uintptr_t value) { Add(name, catagory, value); }
-		void add(string name, string catagory, uintptr_t value, string type) { Add(name, catagory, value, type); }
-		void addSilent(string name, string catagory, uintptr_t value) { AddSilent(name, catagory, value); }
-		Offset get(string name, string catagory = "") const { return Get(name, catagory); }
-		void dumpToFile(string path, FileType type, bool hex = true) const { DumpToFile(path, type, hex); }
+		void add(std::string name, std::string category, uintptr_t value) { Add(name, category, value); }
+		void add(std::string name, std::string category, uintptr_t value, std::string type) { Add(name, category, value, type); }
+		void addSilent(std::string name, std::string category, uintptr_t value) { AddSilent(name, category, value); }
+		Offset get(std::string name, std::string category = "") const { return Get(name, category); }
+		void dumpToFile(std::string path, FileType type, bool hex = true) const { DumpToFile(path, type, hex); }
 
-		OffsetList(string namespaceName) {
+		OffsetList(std::string namespaceName) {
 			this->namespaceName = namespaceName;
 		}
 	};

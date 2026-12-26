@@ -2,7 +2,7 @@
 #include <algorithm>
 #include <map>
 
-unordered_map<string, pair<size_t, string>> typeMap = {
+std::unordered_map<std::string, std::pair<size_t, std::string>> typeMap = {
 	{"unsigned __int64", {sizeof(uintptr_t), "uintptr_t"}},
 	{"uintptr_t", {sizeof(uintptr_t), "uintptr_t"}},
 	{"Vector3", {sizeof(Vector3), "Vector3"}},
@@ -31,7 +31,7 @@ unordered_map<string, pair<size_t, string>> typeMap = {
 
 namespace RbxDumper
 {
-	string Offset::StatusLabel() const {
+	std::string Offset::StatusLabel() const {
 		switch (status) {
 		case OffsetStatus::Found: return "found";
 		case OffsetStatus::NotFound: return "not found";
@@ -41,13 +41,23 @@ namespace RbxDumper
 		return "unknown";
 	}
 
-	string Offset::ToString() const {
-		stringstream stream;
+	std::string Offset::ConfidenceLabel() const {
+		switch (confidence) {
+		case OffsetConfidence::High: return "high";
+		case OffsetConfidence::Medium: return "medium";
+		case OffsetConfidence::Low: return "low";
+		case OffsetConfidence::Unknown: return "unknown";
+		}
+		return "unknown";
+	}
+
+	std::string Offset::ToString() const {
+		std::stringstream stream;
 		if (!found && status == OffsetStatus::NotFound) {
-			stream << catagory << "::" << name << " = <unresolved>";
+			stream << category << "::" << name << " = <unresolved>";
 		}
 		else {
-			stream << catagory << "::" << name << " = 0x" << hex << value << dec;
+			stream << category << "::" << name << " = 0x" << std::hex << value << std::dec;
 		}
 
 		if (status == OffsetStatus::Placeholder) {
@@ -57,31 +67,39 @@ namespace RbxDumper
 			stream << " [derived]";
 		}
 
+		if (IsResolved() && confidence != OffsetConfidence::High) {
+			stream << " [conf:" << ConfidenceLabel() << "]";
+		}
+
 		if (flagged) {
 			stream << " [FLAGGED" << (flagReason.empty() ? "" : ": " + flagReason) << "]";
 		}
 		return stream.str();
 	}
 
-	string Offset::ToHeader() const {
-		stringstream stream;
-		stream << "     inline constexpr uintptr_t " << name << " = 0x" << hex << value << dec << ";";
-		if (status == OffsetStatus::Placeholder || status == OffsetStatus::Derived || flagged) {
+	std::string Offset::ToHeader() const {
+		std::stringstream stream;
+		stream << "     inline constexpr uintptr_t " << name << " = 0x" << std::hex << value << std::dec << ";";
+		const bool showConf = IsResolved() && confidence != OffsetConfidence::High;
+		if (status == OffsetStatus::Placeholder || status == OffsetStatus::Derived || showConf || flagged) {
 			stream << " //";
 			if (status == OffsetStatus::Placeholder) stream << " placeholder";
 			else if (status == OffsetStatus::Derived) stream << " derived";
+			if (showConf) stream << " conf=" << ConfidenceLabel();
 			if (flagged) stream << " FLAGGED" << (flagReason.empty() ? "" : ": " + flagReason);
 		}
 		return stream.str();
 	}
 
-	string Offset::ToCS() const {
-		stringstream stream;
-		stream << "     public const long " << name << " = 0x" << hex << value << dec << ";";
-		if (status == OffsetStatus::Placeholder || status == OffsetStatus::Derived || flagged) {
+	std::string Offset::ToCS() const {
+		std::stringstream stream;
+		stream << "     public const long " << name << " = 0x" << std::hex << value << std::dec << ";";
+		const bool showConf = IsResolved() && confidence != OffsetConfidence::High;
+		if (status == OffsetStatus::Placeholder || status == OffsetStatus::Derived || showConf || flagged) {
 			stream << " //";
 			if (status == OffsetStatus::Placeholder) stream << " placeholder";
 			else if (status == OffsetStatus::Derived) stream << " derived";
+			if (showConf) stream << " conf=" << ConfidenceLabel();
 			if (flagged) stream << " FLAGGED" << (flagReason.empty() ? "" : ": " + flagReason);
 		}
 		return stream.str();
@@ -96,7 +114,7 @@ namespace RbxDumper
 		}
 	}
 
-	size_t OffsetList::GetTypeSize(const string& type) {
+	size_t OffsetList::GetTypeSize(const std::string& type) {
 		auto it = typeMap.find(type);
 		if (it != typeMap.end()) {
 			return it->second.first;
@@ -104,7 +122,7 @@ namespace RbxDumper
 		return sizeof(uintptr_t);
 	}
 
-	size_t OffsetList::GetTypeAlignment(const string& type) {
+	size_t OffsetList::GetTypeAlignment(const std::string& type) {
 		if (type == "bool" || type == "BYTE" || type == "unsigned char" || type == "uint8_t" || type == "ColorUint_8") {
 			return 1;
 		}
@@ -119,20 +137,20 @@ namespace RbxDumper
 		return 8;
 	}
 
-	bool OffsetList::IsBitmaskCategory(const string& catagory) {
-		return catagory == "PrimitiveFlags";
+	bool OffsetList::IsBitmaskCategory(const std::string& category) {
+		return category == "PrimitiveFlags";
 	}
 
-	string OffsetList::GetStructBucket(const string& catagory, const string& name) {
-		if (catagory == "Player" && name == "LocalPlayer") return "Players";
-		if (catagory == "GuiObject" && name == "ScreenGui_Enabled") return "ScreenGui";
-		if (catagory == "Textures") return "Textures::" + name;
-		if (catagory == "Misc") return "Misc::" + name;
-		if (catagory == "DataModel" && name == "ScriptContext") return "DataModelChildren";
-		if (catagory == "DataModel" && name == "ToRenderView2") return "DataModel_RV1";
-		if (catagory == "DataModel" && name == "ToRenderView3") return "DataModel_RV2";
-		if (catagory == "RenderJob" && name == "RealDataModel") return "FakeDataModel_RJ";
-		return catagory;
+	std::string OffsetList::GetStructBucket(const std::string& category, const std::string& name) {
+		if (category == "Player" && name == "LocalPlayer") return "Players";
+		if (category == "GuiObject" && name == "ScreenGui_Enabled") return "ScreenGui";
+		if (category == "Textures") return "Textures::" + name;
+		if (category == "Misc") return "Misc::" + name;
+		if (category == "DataModel" && name == "ScriptContext") return "DataModelChildren";
+		if (category == "DataModel" && name == "ToRenderView2") return "DataModel_RV1";
+		if (category == "DataModel" && name == "ToRenderView3") return "DataModel_RV2";
+		if (category == "RenderJob" && name == "RealDataModel") return "FakeDataModel_RJ";
+		return category;
 	}
 
 	void OffsetList::Add(Offset offset, bool silent) {
@@ -140,11 +158,12 @@ namespace RbxDumper
 			offset.Print();
 		}
 		for (auto& existing : offsets) {
-			if (existing.name == offset.name && existing.catagory == offset.catagory) {
+			if (existing.name == offset.name && existing.category == offset.category) {
 				existing.value = offset.value;
 				existing.type = offset.type;
 				existing.found = offset.found;
 				existing.status = offset.status;
+				existing.confidence = offset.confidence;
 				existing.flagged = offset.flagged;
 				existing.flagReason = offset.flagReason;
 				return;
@@ -153,52 +172,53 @@ namespace RbxDumper
 		offsets.push_back(offset);
 	}
 
-	void OffsetList::AddSilent(string name, string catagory, uintptr_t value)
+	void OffsetList::AddSilent(std::string name, std::string category, uintptr_t value)
 	{
-		Offset offset(name, catagory, value, "unknown", OffsetStatus::Found, true);
+		Offset offset(name, category, value, "unknown", OffsetStatus::Found, true);
 		Add(offset, true);
 	}
 
-	void OffsetList::Add(string name, string catagory, uintptr_t value)
+	void OffsetList::Add(std::string name, std::string category, uintptr_t value)
 	{
-		Offset offset(name, catagory, value, "unknown", OffsetStatus::Found, true);
+		Offset offset(name, category, value, "unknown", OffsetStatus::Found, true);
 		Add(offset, false);
 	}
 
-	void OffsetList::Add(string name, string catagory, uintptr_t value, string type)
+	void OffsetList::Add(std::string name, std::string category, uintptr_t value, std::string type)
 	{
-		Offset offset(name, catagory, value, type, OffsetStatus::Found, true);
+		Offset offset(name, category, value, type, OffsetStatus::Found, true);
 		Add(offset, false);
 	}
 
-	void OffsetList::AddNotFound(string name, string catagory, string type, string flagReason)
+	void OffsetList::AddNotFound(std::string name, std::string category, std::string type, std::string flagReason)
 	{
-		Offset offset(name, catagory, 0, type, OffsetStatus::NotFound, false, !flagReason.empty(), flagReason);
+		Offset offset(name, category, 0, type, OffsetStatus::NotFound, false, !flagReason.empty(), flagReason);
 		Add(offset, false);
 	}
 
-	void OffsetList::AddPlaceholder(string name, string catagory, string type)
+	void OffsetList::AddPlaceholder(std::string name, std::string category, std::string type)
 	{
-		Offset offset(name, catagory, 0, type, OffsetStatus::Placeholder, false);
+		Offset offset(name, category, 0, type, OffsetStatus::Placeholder, false);
 		Add(offset, false);
 	}
 
-	void OffsetList::AddDerived(string name, string catagory, uintptr_t value, string type, bool found, bool flagged, string flagReason)
+	void OffsetList::AddDerived(std::string name, std::string category, uintptr_t value, std::string type, bool found, bool flagged, std::string flagReason)
 	{
 		OffsetStatus st = found ? OffsetStatus::Derived : OffsetStatus::NotFound;
-		Offset offset(name, catagory, found ? value : 0, type, st, found, flagged, flagReason);
+		Offset offset(name, category, found ? value : 0, type, st, found, flagged, flagReason);
 		Add(offset, false);
 	}
 
-	void OffsetList::FlagOffset(const string& name, const string& catagory, const string& reason)
+	void OffsetList::FlagOffset(const std::string& name, const std::string& category, const std::string& reason)
 	{
 		for (auto& existing : offsets) {
-			if (existing.name == name && existing.catagory == catagory) {
+			if (existing.name == name && existing.category == category) {
 				existing.flagged = true;
+				existing.confidence = OffsetConfidence::Low;
 				if (existing.flagReason.empty()) {
 					existing.flagReason = reason;
 				}
-				else if (existing.flagReason.find(reason) == string::npos) {
+				else if (existing.flagReason.find(reason) == std::string::npos) {
 					existing.flagReason += "; " + reason;
 				}
 				return;
@@ -206,14 +226,24 @@ namespace RbxDumper
 		}
 	}
 
-	Offset OffsetList::Get(string name, string catagory) const {
+	void OffsetList::SetConfidence(const std::string& name, const std::string& category, OffsetConfidence confidence)
+	{
+		for (auto& existing : offsets) {
+			if (existing.name == name && existing.category == category) {
+				existing.confidence = confidence;
+				return;
+			}
+		}
+	}
+
+	Offset OffsetList::Get(std::string name, std::string category) const {
 		for (const Offset& offset : offsets) {
-			if (catagory.empty()) {
+			if (category.empty()) {
 				if (offset.name == name)
 					return offset;
 			}
 			else {
-				if (offset.name == name && offset.catagory == catagory)
+				if (offset.name == name && offset.category == category)
 					return offset;
 			}
 		}
@@ -221,8 +251,8 @@ namespace RbxDumper
 		return Offset("", "", 0, "unknown", OffsetStatus::NotFound, false);
 	}
 
-	vector<Offset> OffsetList::GetUnresolved() const {
-		vector<Offset> result;
+	std::vector<Offset> OffsetList::GetUnresolved() const {
+		std::vector<Offset> result;
 		for (const auto& o : offsets) {
 			if (!o.found && o.status == OffsetStatus::NotFound) {
 				result.push_back(o);
@@ -254,36 +284,51 @@ namespace RbxDumper
 		}
 	}
 
+	void OffsetList::GetConfidenceCounts(size_t& outHigh, size_t& outMedium, size_t& outLow) const {
+		outHigh = outMedium = outLow = 0;
+		for (const auto& o : offsets) {
+			if (!o.IsResolved()) continue;
+			switch (o.confidence) {
+			case OffsetConfidence::High: ++outHigh; break;
+			case OffsetConfidence::Medium: ++outMedium; break;
+			case OffsetConfidence::Low:
+			case OffsetConfidence::Unknown:
+				++outLow;
+				break;
+			}
+		}
+	}
+
 	void OffsetList::RunStructuralChecks(bool flagViolations) {
-		map<string, vector<Offset*>> byBucket;
+		std::map<std::string, std::vector<Offset*>> byBucket;
 
 		for (auto& o : offsets) {
 			if (!o.found || o.status == OffsetStatus::Placeholder) {
 				continue;
 			}
-			if (IsBitmaskCategory(o.catagory)) {
+			if (IsBitmaskCategory(o.category)) {
 				continue;
 			}
 
 			const size_t align = GetTypeAlignment(o.type);
 			if (align > 1 && (o.value % align) != 0) {
-				stringstream msg;
-				msg << "[ALIGN] " << o.catagory << "::" << o.name
-					<< " = 0x" << hex << o.value << dec
+				std::stringstream msg;
+				msg << "[ALIGN] " << o.category << "::" << o.name
+					<< " = 0x" << std::hex << o.value << std::dec
 					<< " (" << o.type << ") is not " << align << "-byte aligned";
 				Logger::Log(Logger::Level::Warning, msg.str());
 				if (flagViolations) {
-					FlagOffset(o.name, o.catagory, "misaligned (" + to_string(align) + "-byte required)");
+					FlagOffset(o.name, o.category, "misaligned (" + std::to_string(align) + "-byte required)");
 				}
 			}
 
-			byBucket[GetStructBucket(o.catagory, o.name)].push_back(&o);
+			byBucket[GetStructBucket(o.category, o.name)].push_back(&o);
 		}
 
 		for (auto& [bucket, group] : byBucket) {
 			if (group.size() < 2) continue;
 
-			sort(group.begin(), group.end(), [](const Offset* a, const Offset* b) {
+			std::sort(group.begin(), group.end(), [](const Offset* a, const Offset* b) {
 				if (a->value != b->value) return a->value < b->value;
 				return a->name < b->name;
 			});
@@ -297,31 +342,35 @@ namespace RbxDumper
 					if (bStart >= aEnd) break;
 
 					const uintptr_t bEnd = bStart + GetTypeSize(group[j]->type);
-					stringstream msg;
+					std::stringstream msg;
 					msg << "[OVERLAP] " << bucket << ": "
-						<< group[i]->catagory << "::" << group[i]->name
-						<< " [0x" << hex << aStart << "..0x" << aEnd << ")"
+						<< group[i]->category << "::" << group[i]->name
+						<< " [0x" << std::hex << aStart << "..0x" << aEnd << ")"
 						<< " overlaps "
-						<< group[j]->catagory << "::" << group[j]->name
-						<< " [0x" << bStart << "..0x" << bEnd << ")" << dec;
+						<< group[j]->category << "::" << group[j]->name
+						<< " [0x" << bStart << "..0x" << bEnd << ")" << std::dec;
 					Logger::Log(Logger::Level::Warning, msg.str());
 
-					if (flagViolations) {
-						FlagOffset(group[i]->name, group[i]->catagory,
-							"overlaps " + group[j]->catagory + "::" + group[j]->name);
-						FlagOffset(group[j]->name, group[j]->catagory,
-							"overlaps " + group[i]->catagory + "::" + group[i]->name);
+					// Derived offsets are aliases of another slot by design (for example Instance::This,
+					// ClassName and ChildrenEnd). Do not flag an overlap that involves an alias.
+					const bool aliasOverlap = (group[i]->status == OffsetStatus::Derived) ||
+						(group[j]->status == OffsetStatus::Derived);
+					if (flagViolations && !aliasOverlap) {
+						FlagOffset(group[i]->name, group[i]->category,
+							"overlaps " + group[j]->category + "::" + group[j]->name);
+						FlagOffset(group[j]->name, group[j]->category,
+							"overlaps " + group[i]->category + "::" + group[i]->name);
 					}
 				}
 			}
 		}
 	}
 
-	void OffsetList::DumpToFile(string path, FileType type, bool hex) const
+	void OffsetList::DumpToFile(std::string path, FileType type, bool hex) const
 	{
 		Logger::Log(Logger::Level::Info, "Writing offsets to path " + path + "...");
 
-		ofstream out(path);
+		std::ofstream out(path);
 		if (!out.is_open()) {
 			Logger::Log(Logger::Level::Error, "Failed to open output file: " + path);
 			return;
@@ -330,103 +379,106 @@ namespace RbxDumper
 		tm localTime;
 		localtime_s(&localTime, &now);
 
-		stringstream timestamp;
-		timestamp << setfill('0')
-			<< setw(2) << localTime.tm_hour << ":"
-			<< setw(2) << localTime.tm_min << " "
-			<< setw(2) << localTime.tm_mday << "/"
-			<< setw(2) << (localTime.tm_mon + 1) << "/"
+		std::stringstream timestamp;
+		timestamp << std::setfill('0')
+			<< std::setw(2) << localTime.tm_hour << ":"
+			<< std::setw(2) << localTime.tm_min << " "
+			<< std::setw(2) << localTime.tm_mday << "/"
+			<< std::setw(2) << (localTime.tm_mon + 1) << "/"
 			<< (localTime.tm_year + 1900);
 
 		size_t foundCnt = 0, unresolvedCnt = 0, placeholderCnt = 0, derivedCnt = 0, flaggedCnt = 0;
 		GetCounts(foundCnt, unresolvedCnt, placeholderCnt, derivedCnt, flaggedCnt);
+		size_t highConf = 0, medConf = 0, lowConf = 0;
+		GetConfidenceCounts(highConf, medConf, lowConf);
 		const size_t exportedCount = foundCnt + derivedCnt;
 
 		switch (type)
 		{
 		case HPP: {
-			out << "#pragma once" << endl;
-			out << "/* =============================================================" << endl;
-			out << "/*                       theo's offsets                         " << endl;
-			out << "/*                  https://offsets.imtheo.lol                  " << endl;
-			out << "/* -------------------------------------------------------------" << endl;
-			out << "/*  Dumped With     : RbxDumperV3 (fork of RbxDumperV2)         " << endl;
-			out << "/*  Source code     : https://git.imtheo.lol/theo/RbxDumperV2   " << endl;
-			out << "/*  Roblox Version  : " << Globals::clientVersion << endl;
-			out << "/*  Dumper Version  : " << Globals::dumperVersion << endl;
-			out << "/*  Dumped At       : " << timestamp.str() << " (GMT)" << endl;
+			out << "#pragma once" << std::endl;
+			out << "/* =============================================================" << std::endl;
+			out << "/*                       theo's offsets                         " << std::endl;
+			out << "/*                  https://offsets.imtheo.lol                  " << std::endl;
+			out << "/* -------------------------------------------------------------" << std::endl;
+			out << "/*  Dumped With     : RbxDumperV3 (fork of RbxDumperV2)         " << std::endl;
+			out << "/*  Source code     : https://git.imtheo.lol/theo/RbxDumperV2   " << std::endl;
+			out << "/*  Roblox Version  : " << Globals::clientVersion << std::endl;
+			out << "/*  Dumper Version  : " << Globals::dumperVersion << std::endl;
+			out << "/*  Dumped At       : " << timestamp.str() << " (GMT)" << std::endl;
 			out << "/*  Total Offsets   : " << exportedCount << " (found=" << foundCnt
 				<< ", derived=" << derivedCnt << ", placeholder=" << placeholderCnt
-				<< ", unresolved=" << unresolvedCnt << ", flagged=" << flaggedCnt << ")" << endl;
-			out << "/* -------------------------------------------------------------" << endl;
-			out << "/*  Join the discord!                                           " << endl;
-			out << "/*  https://offsets.imtheo.lol/discord                          " << endl;
-			out << "/* =============================================================" << endl;
-			out << "*/" << endl << endl;
+				<< ", unresolved=" << unresolvedCnt << ", flagged=" << flaggedCnt << ")" << std::endl;
+			out << "/*  Confidence      : high=" << highConf << ", medium=" << medConf << ", low=" << lowConf << std::endl;
+			out << "/* -------------------------------------------------------------" << std::endl;
+			out << "/*  Join the discord!                                           " << std::endl;
+			out << "/*  https://offsets.imtheo.lol/discord                          " << std::endl;
+			out << "/* =============================================================" << std::endl;
+			out << "*/" << std::endl << std::endl;
 
-			out << "#include <cstdint>\n#include <string>" << endl;
-			map<string, vector<Offset>> sorted;
+			out << "#include <cstdint>\n#include <string>" << std::endl;
+			std::map<std::string, std::vector<Offset>> sorted;
 			for (const auto& o : offsets) {
 				if (!o.found && o.status == OffsetStatus::NotFound) {
 					continue;
 				}
-				sorted[o.catagory].push_back(o);
+				sorted[o.category].push_back(o);
 			}
 
-			out << "namespace " << namespaceName << " {" << endl;
-			out << "    inline std::string ClientVersion = \"" << Globals::clientVersion << "\";" << endl << endl;
+			out << "namespace " << namespaceName << " {" << std::endl;
+			out << "    inline std::string ClientVersion = \"" << Globals::clientVersion << "\";" << std::endl << std::endl;
 
 			for (const auto& [cat, group] : sorted) {
-				out << "    namespace " << cat << " {" << endl;
+				out << "    namespace " << cat << " {" << std::endl;
 
-				vector<Offset> sortedGroup = group;
-				sort(sortedGroup.begin(), sortedGroup.end(), [](const Offset& a, const Offset& b) {
+				std::vector<Offset> sortedGroup = group;
+				std::sort(sortedGroup.begin(), sortedGroup.end(), [](const Offset& a, const Offset& b) {
 					return a.name < b.name;
 					});
 
 				for (const auto& o : sortedGroup) {
-					out << "    " << o.ToHeader() << endl;
+					out << "    " << o.ToHeader() << std::endl;
 				}
 
-				out << "    }" << endl << endl;
+				out << "    }" << std::endl << std::endl;
 			}
 
-			out << "}" << endl;
+			out << "}" << std::endl;
 			out.close();
 			break;
 		}
 		case STRUCTHPP: {
-			out << "#pragma once" << endl;
-			out << "/* =============================================================" << endl;
-			out << "/*                       theo's offsets                         " << endl;
-			out << "/*                  https://offsets.imtheo.lol                  " << endl;
-			out << "/* -------------------------------------------------------------" << endl;
-			out << "/*  Dumped With     : RbxDumperV3 (fork of RbxDumperV2)         " << endl;
-			out << "/*  Source code     : https://git.imtheo.lol/theo/RbxDumperV2   " << endl;
-			out << "/*  Roblox Version  : " << Globals::clientVersion << endl;
-			out << "/*  Dumper Version  : " << Globals::dumperVersion << endl;
-			out << "/*  Dumped At       : " << timestamp.str() << " (GMT)" << endl;
-			out << "/*  Total Offsets   : " << exportedCount << endl;
-			out << "/* -------------------------------------------------------------" << endl;
-			out << "/*  Join the discord!                                           " << endl;
-			out << "/*  https://offsets.imtheo.lol/discord                          " << endl;
-			out << "/* =============================================================" << endl;
-			out << "*/" << endl << endl;
+			out << "#pragma once" << std::endl;
+			out << "/* =============================================================" << std::endl;
+			out << "/*                       theo's offsets                         " << std::endl;
+			out << "/*                  https://offsets.imtheo.lol                  " << std::endl;
+			out << "/* -------------------------------------------------------------" << std::endl;
+			out << "/*  Dumped With     : RbxDumperV3 (fork of RbxDumperV2)         " << std::endl;
+			out << "/*  Source code     : https://git.imtheo.lol/theo/RbxDumperV2   " << std::endl;
+			out << "/*  Roblox Version  : " << Globals::clientVersion << std::endl;
+			out << "/*  Dumper Version  : " << Globals::dumperVersion << std::endl;
+			out << "/*  Dumped At       : " << timestamp.str() << " (GMT)" << std::endl;
+			out << "/*  Total Offsets   : " << exportedCount << std::endl;
+			out << "/* -------------------------------------------------------------" << std::endl;
+			out << "/*  Join the discord!                                           " << std::endl;
+			out << "/*  https://offsets.imtheo.lol/discord                          " << std::endl;
+			out << "/* =============================================================" << std::endl;
+			out << "*/" << std::endl << std::endl;
 
-			out << "#include <cstdint>\n#include <string>" << endl;
-			map<string, vector<Offset>> sorted;
+			out << "#include <cstdint>\n#include <string>" << std::endl;
+			std::map<std::string, std::vector<Offset>> sorted;
 			for (const auto& o : offsets) {
-				if (!o.found || o.status == OffsetStatus::Placeholder || IsBitmaskCategory(o.catagory)) {
+				if (!o.found || o.status == OffsetStatus::Placeholder || IsBitmaskCategory(o.category)) {
 					continue;
 				}
-				sorted[o.catagory].push_back(o);
+				sorted[o.category].push_back(o);
 			}
 
-			out << "namespace Structs {" << endl;
-			out << "    inline std::string ClientVersion = \"" << Globals::clientVersion << "\";" << endl << endl;
+			out << "namespace Structs {" << std::endl;
+			out << "    inline std::string ClientVersion = \"" << Globals::clientVersion << "\";" << std::endl << std::endl;
 
 			for (const auto& [cat, group] : sorted) {
-				out << "    struct " << cat << " {" << endl;
+				out << "    struct " << cat << " {" << std::endl;
 
 				std::vector<Offset> sortedGroup = group;
 				std::sort(sortedGroup.begin(), sortedGroup.end(), [](const Offset& a, const Offset& b) {
@@ -438,17 +490,17 @@ namespace RbxDumper
 
 				for (const auto& o : sortedGroup) {
 					if (o.value < currentOffset) {
-						out << "        // skipped " << o.name << " (0x" << std::hex << o.value << std::dec << ")" << endl;
+						out << "        // skipped " << o.name << " (0x" << std::hex << o.value << std::dec << ")" << std::endl;
 						continue;
 					}
 
 					if (o.value > currentOffset) {
 						size_t padSize = o.value - currentOffset;
-						out << "        char pad_" << std::to_string(padCount++) << "[0x" << std::hex << padSize << "];" << endl;
+						out << "        char pad_" << std::to_string(padCount++) << "[0x" << std::hex << padSize << "];" << std::endl;
 						currentOffset = o.value;
 					}
 
-					string typeName = o.type;
+					std::string typeName = o.type;
 					size_t fieldSize = sizeof(uintptr_t);
 					if (typeMap.find(o.type) != typeMap.end()) {
 						typeName = typeMap[o.type].second;
@@ -459,64 +511,65 @@ namespace RbxDumper
 					out << "        " << typeName << " " << o.name << "; // 0x" << std::hex << o.value << std::dec;
 					if (o.status == OffsetStatus::Derived) out << " [derived]";
 					if (o.flagged) out << " [FLAGGED" << (o.flagReason.empty() ? "" : ": " + o.flagReason) << "]";
-					out << endl;
+					out << std::endl;
 				}
 
-				out << "    }; // sizeof = " << std::dec << currentOffset << endl << endl;
+				out << "    }; // sizeof = " << std::dec << currentOffset << std::endl << std::endl;
 			}
 
-			out << "}" << endl;
+			out << "}" << std::endl;
 			out.close();
 			break;
 		}
 		case CS: {
-			out << "/* =============================================================" << endl;
-			out << "/*                       theo's offsets                         " << endl;
-			out << "/*                  https://offsets.imtheo.lol                  " << endl;
-			out << "/* -------------------------------------------------------------" << endl;
-			out << "/*  Dumped With     : RbxDumperV3 (fork of RbxDumperV2)         " << endl;
-			out << "/*  Source code     : https://git.imtheo.lol/theo/RbxDumperV2   " << endl;
-			out << "/*  Roblox Version  : " << Globals::clientVersion << endl;
-			out << "/*  Dumper Version  : " << Globals::dumperVersion << endl;
-			out << "/*  Dumped At       : " << timestamp.str() << " (GMT)" << endl;
+			out << "/* =============================================================" << std::endl;
+			out << "/*                       theo's offsets                         " << std::endl;
+			out << "/*                  https://offsets.imtheo.lol                  " << std::endl;
+			out << "/* -------------------------------------------------------------" << std::endl;
+			out << "/*  Dumped With     : RbxDumperV3 (fork of RbxDumperV2)         " << std::endl;
+			out << "/*  Source code     : https://git.imtheo.lol/theo/RbxDumperV2   " << std::endl;
+			out << "/*  Roblox Version  : " << Globals::clientVersion << std::endl;
+			out << "/*  Dumper Version  : " << Globals::dumperVersion << std::endl;
+			out << "/*  Dumped At       : " << timestamp.str() << " (GMT)" << std::endl;
 			out << "/*  Total Offsets   : " << exportedCount << " (found=" << foundCnt
 				<< ", derived=" << derivedCnt << ", placeholder=" << placeholderCnt
-				<< ", unresolved=" << unresolvedCnt << ", flagged=" << flaggedCnt << ")" << endl;
-			out << "/* -------------------------------------------------------------" << endl;
-			out << "/*  Join the discord!                                           " << endl;
-			out << "/*  https://offsets.imtheo.lol/discord                          " << endl;
-			out << "/* =============================================================" << endl;
-			out << "*/" << endl << endl;
+				<< ", unresolved=" << unresolvedCnt << ", flagged=" << flaggedCnt << ")" << std::endl;
+			out << "/*  Confidence      : high=" << highConf << ", medium=" << medConf << ", low=" << lowConf << std::endl;
+			out << "/* -------------------------------------------------------------" << std::endl;
+			out << "/*  Join the discord!                                           " << std::endl;
+			out << "/*  https://offsets.imtheo.lol/discord                          " << std::endl;
+			out << "/* =============================================================" << std::endl;
+			out << "*/" << std::endl << std::endl;
 
-			map<string, vector<Offset>> sorted;
+			std::map<std::string, std::vector<Offset>> sorted;
 			for (const auto& o : offsets) {
 				if (!o.found && o.status == OffsetStatus::NotFound) {
 					continue;
 				}
-				sorted[o.catagory].push_back(o);
+				sorted[o.category].push_back(o);
 			}
 
-			out << "namespace " << namespaceName << " {" << endl;
-			out << "    public static class Info {" << endl;
-			out << "        public static string ClientVersion = \"" << Globals::clientVersion << "\";" << endl;
-			out << "    }" << endl << endl;
+			out << "namespace " << namespaceName << " {" << std::endl;
+			out << "    public static class Info {" << std::endl;
+			out << "        public static string ClientVersion = \"" << Globals::clientVersion << "\";" << std::endl;
+			out << "    }" << std::endl << std::endl;
 
 			for (const auto& [cat, group] : sorted) {
-				out << "    public static class " << cat << " {" << endl;
+				out << "    public static class " << cat << " {" << std::endl;
 
-				vector<Offset> sortedGroup = group;
-				sort(sortedGroup.begin(), sortedGroup.end(), [](const Offset& a, const Offset& b) {
+				std::vector<Offset> sortedGroup = group;
+				std::sort(sortedGroup.begin(), sortedGroup.end(), [](const Offset& a, const Offset& b) {
 					return a.name < b.name;
 					});
 
 				for (const auto& o : sortedGroup) {
-					out << "    " << o.ToCS() << endl;
+					out << "    " << o.ToCS() << std::endl;
 				}
 
-				out << "    }" << endl << endl;
+				out << "    }" << std::endl << std::endl;
 			}
 
-			out << "}" << endl;
+			out << "}" << std::endl;
 			out.close();
 			break;
 		}
@@ -524,15 +577,15 @@ namespace RbxDumper
 			json offsetsJson;
 			for (const auto& offsetEntry : offsets) {
 				if (!offsetEntry.found && offsetEntry.status == OffsetStatus::NotFound) {
-					offsetsJson[offsetEntry.catagory][offsetEntry.name] = nullptr;
+					offsetsJson[offsetEntry.category][offsetEntry.name] = nullptr;
 				}
 				else if (hex) {
-					stringstream hexStream;
+					std::stringstream hexStream;
 					hexStream << "0x" << std::hex << offsetEntry.value;
-					offsetsJson[offsetEntry.catagory][offsetEntry.name] = hexStream.str();
+					offsetsJson[offsetEntry.category][offsetEntry.name] = hexStream.str();
 				}
 				else {
-					offsetsJson[offsetEntry.catagory][offsetEntry.name] = offsetEntry.value;
+					offsetsJson[offsetEntry.category][offsetEntry.name] = offsetEntry.value;
 				}
 			}
 
@@ -549,6 +602,11 @@ namespace RbxDumper
 			orderedRoot["Placeholders"] = placeholderCnt;
 			orderedRoot["Derived"] = derivedCnt;
 			orderedRoot["Flagged"] = flaggedCnt;
+			orderedRoot["Confidence"] = {
+				{"High", highConf},
+				{"Medium", medConf},
+				{"Low", lowConf}
+			};
 			orderedRoot[namespaceName] = offsetsJson;
 
 			out << orderedRoot.dump(4);
@@ -558,7 +616,7 @@ namespace RbxDumper
 		case TYPESJSON: {
 			json offsetsJson;
 			for (const auto& offsetEntry : offsets) {
-				offsetsJson[offsetEntry.catagory][offsetEntry.name] = offsetEntry.type;
+				offsetsJson[offsetEntry.category][offsetEntry.name] = offsetEntry.type;
 			}
 
 			json orderedRoot;
@@ -580,23 +638,23 @@ namespace RbxDumper
 				if (!o.found && o.status == OffsetStatus::NotFound) {
 					continue;
 				}
-				out << o.ToString() << endl;
+				out << o.ToString() << std::endl;
 			}
 
 			out.close();
 			break;
 		}
 		case UNRESOLVEDTXT: {
-			out << "# RbxDumperV3 (" << Globals::dumperVersion << ") - Unresolved Offsets" << endl;
-			out << "# Roblox Version: " << Globals::clientVersion << endl;
-			out << "# Count: " << unresolvedCnt << endl << endl;
+			out << "# RbxDumperV3 (" << Globals::dumperVersion << ") - Unresolved Offsets" << std::endl;
+			out << "# Roblox Version: " << Globals::clientVersion << std::endl;
+			out << "# Count: " << unresolvedCnt << std::endl << std::endl;
 			for (const auto& o : offsets) {
 				if (!o.found && o.status == OffsetStatus::NotFound) {
-					out << o.catagory << "::" << o.name << " (" << o.type << ")";
+					out << o.category << "::" << o.name << " (" << o.type << ")";
 					if (!o.flagReason.empty()) {
 						out << " - " << o.flagReason;
 					}
-					out << endl;
+					out << std::endl;
 				}
 			}
 			out.close();

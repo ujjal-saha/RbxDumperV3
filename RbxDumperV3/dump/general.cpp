@@ -15,7 +15,7 @@ void Dump::General() {
 
             for (int j = 0; j < 0x40; j += sizeof(uintptr_t))
             {
-                string s;
+                std::string s;
                 if (Mem::ReadStringChecked(one + j, s) && s == "Ugc")
                 {
                     nameBase = i;
@@ -64,7 +64,7 @@ foundname:
                 uintptr_t childNameBase = 0;
                 if (!Mem::ReadChecked<uintptr_t>(child + nameBaseOff, childNameBase) || !Mem::IsValid(childNameBase)) continue;
 
-                string name;
+                std::string name;
                 if (Mem::ReadStringChecked(childNameBase + nameFieldOff, name) &&
                     (name == "Workspace" || name == "Players" || name == "Run Service"))
                 {
@@ -117,7 +117,7 @@ foundname:
             uintptr_t classDesc = 0;
             if (Mem::ReadChecked<uintptr_t>(Globals::dataModel + classDescriptorOffset, classDesc) && Mem::IsValid(classDesc)) {
                 uintptr_t namePtr = 0;
-                string className;
+                std::string className;
                 if (Mem::ReadChecked<uintptr_t>(classDesc + classNameOffset, namePtr) &&
                     Mem::IsValid(namePtr) &&
                     Mem::ReadStringChecked(namePtr, className) &&
@@ -149,7 +149,7 @@ foundname:
                 uintptr_t baseClass = 0;
                 if (Mem::ReadChecked<uintptr_t>(classDescriptor + baseClassOffset, baseClass) && Mem::IsValid(baseClass)) {
                     uintptr_t namePtr = 0;
-                    string baseName;
+                    std::string baseName;
                     if (Mem::ReadChecked<uintptr_t>(baseClass + classNameOffset, namePtr) &&
                         Mem::IsValid(namePtr) &&
                         Mem::ReadStringChecked(namePtr, baseName) &&
@@ -173,18 +173,18 @@ foundname:
     uintptr_t knownInstance = Roblox::FindFirstChild(workspace, "Position");
     bool found = false;
 
-    // broken rn, roblox changed attribute method again probably
     if (knownInstance && Mem::IsValid(knownInstance))
     {
-        for (int compMap = 0x20; compMap <= 0x50; compMap += 4)
+        for (int compMap = 0x10; compMap <= 0x120; compMap += sizeof(uintptr_t))
         {
-            uintptr_t component = Mem::Read<uintptr_t>(knownInstance + compMap);
-            if (!component || !Mem::IsValid(component)) continue;
+            uintptr_t component = 0;
+            if (!Mem::ReadChecked<uintptr_t>(knownInstance + compMap, component) || !Mem::IsValid(component)) continue;
 
-            uintptr_t start = Mem::Read<uintptr_t>(component);
-            uintptr_t end = Mem::Read<uintptr_t>(component + 8);
+            uintptr_t start = 0;
+            uintptr_t end = 0;
+            if (!Mem::ReadChecked<uintptr_t>(component, start) || !Mem::ReadChecked<uintptr_t>(component + 8, end)) continue;
 
-            if (!start || !end || end <= start || (end - start) > 0x2000) continue;
+            if (!Mem::IsValid(start) || !Mem::IsValid(end) || end <= start || (end - start) > 0x2000) continue;
 
             for (int attrStride = 0x30; attrStride <= 0x70; attrStride += 8)
             {
@@ -196,22 +196,22 @@ foundname:
 
                         for (uintptr_t index = 0; index < end - start; index += 0x10)
                         {
-                            uintptr_t entry = Mem::Read<uintptr_t>(start + index);
-                            if (!entry || !Mem::IsValid(entry)) continue;
+                            uintptr_t entry = 0;
+                            if (!Mem::ReadChecked<uintptr_t>(start + index, entry) || !Mem::IsValid(entry)) continue;
 
-                            uintptr_t listing = Mem::Read<uintptr_t>(entry + 0x10);
-                            if (!listing || !Mem::IsValid(listing)) continue;
+                            uintptr_t listing = 0;
+                            if (!Mem::ReadChecked<uintptr_t>(entry + 0x10, listing) || !Mem::IsValid(listing)) continue;
 
                             for (int step = 0; step < attrStride * 32; step += attrStride)
                             {
-                                uintptr_t namePtr = Mem::Read<uintptr_t>(listing + step + keyOff);
-                                if (!namePtr || !Mem::IsValid(namePtr)) break;
+                                uintptr_t namePtr = 0;
+                                if (!Mem::ReadChecked<uintptr_t>(listing + step + keyOff, namePtr) || !Mem::IsValid(namePtr)) break;
 
-                                std::string attrName = Mem::ReadString(namePtr);
-                                if (attrName.empty() || attrName.length() > 64) break;
+                                std::string attrName;
+                                if (!Mem::ReadStringChecked(namePtr, attrName) || attrName.empty() || attrName.length() > 64) break;
 
-                                uintptr_t valueAddr = listing + step + valueOff;
-                                std::string attrValue = Mem::ReadString(valueAddr);
+                                std::string attrValue;
+                                Mem::ReadStringChecked(listing + step + valueOff, attrValue);
 
                                 if ((attrName == "test" && attrValue == "meow") ||
                                     (attrName == "test2" && attrValue == "meow2"))
