@@ -33,6 +33,20 @@ void Dump::UI() {
 		if (!Mem::IsValid(disabledUi)) Logger::Log(Logger::Level::Warning, "ScreenGui_Enabled: missing PlayerGui.NotEnabled");
 	}
 
+	if (!Mem::IsValid(freecam)) {
+		const uintptr_t coreGui = Roblox::FindFirstChild(Globals::dataModel, "CoreGui");
+		if (Mem::IsValid(coreGui)) {
+			for (const char* sgName : { "TopBarApp", "RobloxGui" }) {
+				const uintptr_t cand = Roblox::FindFirstChild(coreGui, sgName);
+				if (Mem::IsValid(cand) && Roblox::GetClassN(cand) == "ScreenGui") {
+					freecam = cand;
+					Logger::Log(Logger::Level::Info, std::string("ScreenGui_Enabled: substituting CoreGui.") + sgName + " for missing Freecam");
+					break;
+				}
+			}
+		}
+	}
+
 	if (Mem::IsValid(freecam) && Mem::IsValid(enabledUi) && Mem::IsValid(disabledUi)) {
 		Helper::DoBasicScan(BasicScanConfig<bool>(
 			"ScreenGui_Enabled",
@@ -82,26 +96,65 @@ void Dump::UI() {
 	uintptr_t imageLabel = Roblox::FindFirstChild(enabledUi, "ImageLabel");
 	uintptr_t textLabel = Roblox::FindFirstChild(enabledUi, "TextLabel");
 
+	bool visibleFound = false;
 	if (Mem::IsValid(visibleFrame) && Mem::IsValid(testFrame1) && Mem::IsValid(imageLabel) &&
 		Mem::IsValid(textLabel) && Mem::IsValid(invisibleFrame)) {
-		Helper::DoBasicScan(BasicScanConfig<bool>(
+		visibleFound = Helper::DoBasicScan(BasicScanConfig<bool>(
 			"Visible",
 			"GuiObject",
 			{ visibleFrame, testFrame1, imageLabel, textLabel, invisibleFrame },
 			{ true, true, true, true, false },
-			0x400, 0x1000, 0x0, false, 0.001f,
+			0x80, 0x2000, 0x0, false, 0.001f,
 			{ "visibleFrame", "testFrame1", "imageLabel", "textLabel", "invisibleFrame" }
-		));
+		)).found;
 	}
 	else {
-		Helper::DoBasicScan(BasicScanConfig<bool>(
+		visibleFound = Helper::DoBasicScan(BasicScanConfig<bool>(
 			"Visible",
 			"GuiObject",
 			{ visibleFrame, testFrame1, invisibleFrame },
 			{ true, true, false },
-			0x400, 0x1000, 0x0, false, 0.001f,
+			0x80, 0x2000, 0x0, false, 0.001f,
 			{ "visibleFrame", "testFrame1", "invisibleFrame" }
-		));
+		)).found;
+	}
+
+	// Fallback: if Visible was packed into a bitflag byte, match a unique bit (1 on visible objects, 0 on invisibleFrame).
+	if (!visibleFound && Mem::IsValid(visibleFrame) && Mem::IsValid(testFrame1) &&
+		Mem::IsValid(imageLabel) && Mem::IsValid(textLabel) && Mem::IsValid(invisibleFrame)) {
+		std::vector<uintptr_t> bitCands;
+		for (uintptr_t off = 0x80; off < 0x2000; ++off) {
+			bool overlaps = false;
+			for (const auto& existing : Globals::offsets.offsets) {
+				if (!existing.found || existing.category != "GuiObject") continue;
+				const uintptr_t exEnd = existing.value + RbxDumper::OffsetList::GetTypeSize(existing.type);
+				if (off < exEnd && (off + 1) > existing.value) { overlaps = true; break; }
+			}
+			if (overlaps) continue;
+			uint8_t b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0;
+			if (!Mem::ReadChecked<uint8_t>(visibleFrame + off, b0) ||
+				!Mem::ReadChecked<uint8_t>(testFrame1 + off, b1) ||
+				!Mem::ReadChecked<uint8_t>(imageLabel + off, b2) ||
+				!Mem::ReadChecked<uint8_t>(textLabel + off, b3) ||
+				!Mem::ReadChecked<uint8_t>(invisibleFrame + off, b4)) continue;
+			const uint8_t mask = static_cast<uint8_t>((b0 & b1 & b2 & b3) & ~b4);
+			if (mask != 0) bitCands.push_back(off);
+		}
+		if (bitCands.size() == 1) {
+			Logger::Log(Logger::Level::Info, "[SELF-CAL] GuiObject::Visible matched as bitflag byte at 0x" +
+				Helper::FormatOffsetList({ bitCands[0] }).substr(2));
+			Globals::offsets.Add("Visible", "GuiObject", bitCands[0], "BYTE");
+		}
+		else if (bitCands.size() > 1) {
+			uintptr_t refVis = 0;
+			if (Globals::GetReferenceOffset("GuiObject", "Visible", refVis) &&
+				std::find(bitCands.begin(), bitCands.end(), refVis) != bitCands.end()) {
+				Logger::Log(Logger::Level::Info, "[REFERENCE] GuiObject::Visible bitflag -> 0x" +
+					Helper::FormatOffsetList({ refVis }).substr(2));
+				Globals::offsets.Add(RbxDumper::Offset("Visible", "GuiObject", refVis, "BYTE",
+					RbxDumper::OffsetStatus::Found, true, false, "", RbxDumper::OffsetConfidence::Medium));
+			}
+		}
 	}
 
 	Helper::DoBasicScan(BasicScanConfig<std::string>(

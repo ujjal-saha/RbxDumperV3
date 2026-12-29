@@ -1,20 +1,20 @@
 {
-    "Source": "https://offsets.imtheo.lol",
+    "Author": "Ujjal Saha (ujjal-saha)",
+    "Source": "https://github.com/ujjal-saha/RbxDumperV3",
     "Roblox Version": "version-dad5a61e875c45b3",
-    "Dumper Version": "3.0.0",
+    "Dumper Version": "3.5.0",
     "Dumped With": "RbxDumperV3 (fork of RbxDumperV2)",
-    "Dumped At": "16:16 29/12/2026",
-    "Source Code": "https://git.imtheo.lol/theo/RbxDumperV2",
-    "Discord": "https://offsets.imtheo.lol/discord",
-    "Total Offsets": 374,
-    "Unresolved": 22,
+    "Dumped At": "17:07 29/12/2026",
+    "Source Code": "https://github.com/ujjal-saha/RbxDumperV3",
+    "Total Offsets": 379,
+    "Unresolved": 17,
     "Placeholders": 4,
     "Derived": 26,
-    "Flagged": 6,
+    "Flagged": 4,
     "Confidence": {
-        "High": 296,
-        "Medium": 75,
-        "Low": 3
+        "High": 318,
+        "Medium": 59,
+        "Low": 2
     },
     "Offsets": {
         "TaskScheduler": {
@@ -32,7 +32,7 @@
             "FakeDataModel": 2800
         },
         "FakeDataModel": {
-            "Pointer": 155110896,
+            "Pointer": 155251728,
             "RealDataModel": 504
         },
         "PlayerConfigurer": {
@@ -375,16 +375,16 @@
             "Icon": 176
         },
         "GuiObject": {
-            "ScreenGui_Enabled": 1028,
+            "ScreenGui_Enabled": 1037,
             "Position": 680,
             "Size": 712,
-            "Visible": null,
+            "Visible": 837,
             "Image": 1648,
             "Text": 2616,
             "RichText": 2000,
             "BackgroundColor3": 728,
             "BackgroundTransparency": 740,
-            "BorderColor3": null,
+            "BorderColor3": 2520,
             "TextColor3": 2792,
             "LayoutOrder": 788,
             "ZIndex": 828,
@@ -525,7 +525,7 @@
         "LocalScript": {
             "GUID": 184,
             "Hash": 392,
-            "ByteCode": null
+            "ByteCode": 376
         },
         "ByteCode": {
             "Size": 40,
@@ -535,12 +535,12 @@
             "GUID": 184,
             "Hash": null,
             "IsCoreScript": null,
-            "ByteCode": null
+            "ByteCode": 288
         },
         "Script": {
             "GUID": 184,
             "Hash": 392,
-            "ByteCode": null
+            "ByteCode": 376
         },
         "MeshContentProvider": {
             "LRUHolder": 192

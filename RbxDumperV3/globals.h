@@ -7,21 +7,30 @@
 #include <TlHelp32.h>
 #include <string>
 #include <vector>
+#include <map>
+#include <algorithm>
 #include <sstream>
 #include <fstream>
 #include <filesystem>
 #include <regex>
 
-using namespace std;
-namespace fs = filesystem;
+namespace fs = std::filesystem;
 
+
+namespace Console {
+	// Replaces the shell "pause" command: no cmd.exe spawn, and the prompt text is ours.
+	inline void WaitForEnter(const char* prompt = "Press Enter to continue...") {
+		std::cout << prompt << std::flush;
+		std::cin.get();
+	}
+}
 
 #include "lib/logger.h"
 #include "lib/mem.hpp"
 #include "lib/json.hpp"
 #include "classes/vectors.h"
 #include "lib/rtti.hpp"
-#include "lib/dissasemble.h"
+#include "lib/disassemble.h"
 
 using json = nlohmann::ordered_json;
 
@@ -34,9 +43,81 @@ namespace Globals {
 	inline uintptr_t moduleSize = 0;
 	inline uintptr_t dataModel = 0;
 
-	inline string dumperVersion = "3.0.0";
-	inline string clientVersion = "";
-	inline string robloxPath = "";
+	// Offsets from a previous version, used only to break ties between several scan matches.
+	// A tie-break value is used only when the live scan also matched that same offset.
+	inline std::string dumperVersion = "3.5.0";
+	inline std::string clientVersion = "";
+	inline std::string robloxPath = "";
+
+	inline std::map<std::string, uintptr_t> referenceOffsets;
+	inline std::string referenceSource = "";
+	inline std::string referenceDir = "auto";
+
+	inline bool GetReferenceOffset(const std::string& category, const std::string& name, uintptr_t& out) {
+		auto it = referenceOffsets.find(category + "::" + name);
+		if (it == referenceOffsets.end()) return false;
+		out = it->second;
+		return true;
+	}
+
+	inline void LoadReferenceOffsets() {
+		referenceOffsets.clear();
+		referenceSource.clear();
+
+		fs::path chosen;
+		if (!referenceDir.empty() && referenceDir != "auto") {
+			chosen = referenceDir;
+		}
+		else {
+			try {
+				fs::file_time_type bestTime{};
+				bool haveBest = false;
+				for (const auto& entry : fs::directory_iterator(".")) {
+					if (!entry.is_directory()) continue;
+					const std::string dirName = entry.path().filename().string();
+					if (dirName.rfind("version-", 0) != 0) continue;
+					if (dirName == clientVersion) continue;
+					const fs::path offFile = entry.path() / "Offsets.txt";
+					if (!fs::exists(offFile)) continue;
+					const auto t = fs::last_write_time(offFile);
+					if (!haveBest || t > bestTime) {
+						bestTime = t;
+						chosen = entry.path();
+						haveBest = true;
+					}
+				}
+			} catch (...) {}
+		}
+
+		if (chosen.empty()) {
+			Logger::Log(Logger::Level::Info, "Reference offsets: none found for tie-breaking");
+			return;
+		}
+
+		const fs::path offFile = chosen / "Offsets.txt";
+		std::ifstream in(offFile);
+		if (!in.is_open()) {
+			Logger::Log(Logger::Level::Warning, "Reference offsets: could not open " + offFile.string());
+			return;
+		}
+
+		static const std::regex lineRe(R"(^([A-Za-z0-9_]+)::([A-Za-z0-9_]+)\s*=\s*0x([0-9A-Fa-f]+))");
+		std::string line;
+		while (std::getline(in, line)) {
+			if (!line.empty() && line.back() == '\r') line.pop_back();
+			if (line.find("[placeholder]") != std::string::npos) continue;
+			std::smatch m;
+			if (!std::regex_search(line, m, lineRe)) continue;
+			try {
+				const uintptr_t value = static_cast<uintptr_t>(std::stoull(m[3].str(), nullptr, 16));
+				referenceOffsets[m[1].str() + "::" + m[2].str()] = value;
+			} catch (...) {}
+		}
+
+		referenceSource = chosen.filename().string();
+		Logger::Log(Logger::Level::Info, "Reference offsets loaded from " + referenceSource + " (" +
+			std::to_string(referenceOffsets.size()) + " entries) for ambiguity tie-breaking");
+	}
 
 	inline bool isFullDump = false;
 
@@ -118,7 +199,11 @@ namespace DumperConfig {
 	inline uintptr_t placeId = 0;
 	inline uintptr_t gameId = 0;
 	inline uintptr_t creatorId = 0;
-	inline string localeId = "GB";
+	// "auto" = detect a language-tag string in the Player object. A region ("IN") or a full tag ("en-us")
+	// can be given as a hint; see scanLocaleId() in dump/players.cpp.
+	inline std::string localeId = "auto";
+	// "auto" = use the newest other version-* folder next to the exe that has Offsets.txt.
+	// A folder path can also be given to force a specific reference.
 	
 	inline bool load(const std::string& configPath = "config.json") {
 		std::string resolvedPath = configPath;
@@ -145,7 +230,8 @@ namespace DumperConfig {
 			if (config.contains("placeId")) placeId = config["placeId"].get<uintptr_t>();
 			if (config.contains("gameId")) gameId = config["gameId"].get<uintptr_t>();
 			if (config.contains("creatorId")) creatorId = config["creatorId"].get<uintptr_t>();
-			if (config.contains("localeId")) localeId = config["localeId"].get<string>();
+			if (config.contains("localeId")) localeId = config["localeId"].get<std::string>();
+			if (config.contains("referenceDir")) Globals::referenceDir = config["referenceDir"].get<std::string>();
 			
 			return true;
 		} catch (const std::exception& e) {

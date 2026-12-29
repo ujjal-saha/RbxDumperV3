@@ -1,17 +1,15 @@
 #pragma once
 /* =============================================================
-/*                       theo's offsets                         
-/*                  https://offsets.imtheo.lol                  
+/*                    Ujjal Saha's offsets                      
+/*           https://github.com/ujjal-saha/RbxDumperV3          
 /* -------------------------------------------------------------
+/*  Author          : Ujjal Saha (ujjal-saha)                   
 /*  Dumped With     : RbxDumperV3 (fork of RbxDumperV2)         
-/*  Source code     : https://git.imtheo.lol/theo/RbxDumperV2   
+/*  Source code     : https://github.com/ujjal-saha/RbxDumperV3
 /*  Roblox Version  : version-dad5a61e875c45b3
-/*  Dumper Version  : 3.0.0
-/*  Dumped At       : 16:16 29/12/2026 (GMT)
-/*  Total Offsets   : 374
-/* -------------------------------------------------------------
-/*  Join the discord!                                           
-/*  https://offsets.imtheo.lol/discord                          
+/*  Dumper Version  : 3.5.0
+/*  Dumped At       : 17:07 29/12/2026 (GMT)
+/*  Total Offsets   : 379
 /* =============================================================
 */
 
@@ -74,8 +72,8 @@ namespace Structs {
         char pad_3[0x55];
         uintptr_t Primitive; // 0x178
         char pad_4[0x40];
-        int Shape; // 0x1c0
-    }; // sizeof = 452
+        uint8_t Shape; // 0x1c0
+    }; // sizeof = 449
 
     struct Beam {
         char pad_0[0x128];
@@ -239,9 +237,9 @@ namespace Structs {
     struct FakeDataModel {
         char pad_0[0x1f8];
         uintptr_t RealDataModel; // 0x1f8
-        char pad_1[0x93ecbf0];
-        uintptr_t Pointer; // 0x93ecdf0
-    }; // sizeof = 155110904
+        char pad_1[0x940f210];
+        uintptr_t Pointer; // 0x940f410
+    }; // sizeof = 155251736
 
     struct FileMeshData {
         uintptr_t Vertices; // 0x0
@@ -272,15 +270,19 @@ namespace Structs {
         int LayoutOrder; // 0x314
         char pad_4[0x24];
         int ZIndex; // 0x33c
-        char pad_5[0xc4];
-        bool ScreenGui_Enabled; // 0x404 [FLAGGED: ambiguous (4 candidates)]
-        char pad_6[0x26b];
+        char pad_5[0x5];
+        bool Visible; // 0x345
+        char pad_6[0xc7];
+        bool ScreenGui_Enabled; // 0x40d
+        char pad_7[0x262];
         std::string Image; // 0x670
-        char pad_7[0x140];
+        char pad_8[0x140];
         std::string RichText; // 0x7d0
-        char pad_8[0x248];
+        char pad_9[0x1e8];
+        Color3 BorderColor3; // 0x9d8
+        char pad_10[0x54];
         std::string Text; // 0xa38
-        char pad_9[0x90];
+        char pad_11[0x90];
         Color3 TextColor3; // 0xae8
     }; // sizeof = 2804
 
@@ -415,7 +417,9 @@ namespace Structs {
     struct LocalScript {
         char pad_0[0xb8];
         std::string GUID; // 0xb8
-        char pad_1[0xb0];
+        char pad_1[0xa0];
+        uintptr_t ByteCode; // 0x178
+        char pad_2[0x8];
         std::string Hash; // 0x188
     }; // sizeof = 424
 
@@ -483,7 +487,9 @@ namespace Structs {
     struct ModuleScript {
         char pad_0[0xb8];
         std::string GUID; // 0xb8
-    }; // sizeof = 216
+        char pad_1[0x48];
+        uintptr_t ByteCode; // 0x120
+    }; // sizeof = 296
 
     struct MouseService {
         char pad_0[0xbc];
@@ -619,7 +625,9 @@ namespace Structs {
     struct Script {
         char pad_0[0xb8];
         std::string GUID; // 0xb8
-        char pad_1[0xb0];
+        char pad_1[0xa0];
+        uintptr_t ByteCode; // 0x178
+        char pad_2[0x8];
         std::string Hash; // 0x188
     }; // sizeof = 424
 

@@ -1,11 +1,11 @@
 {
-    "Source": "https://offsets.imtheo.lol",
+    "Author": "Ujjal Saha (ujjal-saha)",
+    "Source": "https://github.com/ujjal-saha/RbxDumperV3",
     "Roblox Version": "version-dad5a61e875c45b3",
-    "Dumper Version": "3.0.0",
+    "Dumper Version": "3.5.0",
     "Dumped With": "RbxDumperV3 (fork of RbxDumperV2)",
-    "Dumped At": "16:16 29/12/2026",
-    "Source Code": "https://git.imtheo.lol/theo/RbxDumperV2",
-    "Discord": "https://offsets.imtheo.lol/discord",
+    "Dumped At": "17:07 29/12/2026",
+    "Source Code": "https://github.com/ujjal-saha/RbxDumperV3",
     "Types": {
         "TaskScheduler": {
             "Pointer": "unsigned __int64",
@@ -310,7 +310,7 @@
             "Primitive": "unsigned __int64",
             "Transparency": "float",
             "Color3": "unsigned char",
-            "Shape": "int",
+            "Shape": "uint8_t",
             "Massless": "bool",
             "CastShadow": "bool",
             "Locked": "bool",

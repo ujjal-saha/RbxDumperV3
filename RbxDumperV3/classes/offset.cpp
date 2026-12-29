@@ -393,28 +393,45 @@ namespace RbxDumper
 		GetConfidenceCounts(highConf, medConf, lowConf);
 		const size_t exportedCount = foundCnt + derivedCnt;
 
+		const auto writeBanner = [&](bool includeBreakdown) {
+			out << "/* =============================================================" << std::endl;
+			out << "/*                    Ujjal Saha's offsets                      " << std::endl;
+			out << "/*           https://github.com/ujjal-saha/RbxDumperV3          " << std::endl;
+			out << "/* -------------------------------------------------------------" << std::endl;
+			out << "/*  Author          : Ujjal Saha (ujjal-saha)                   " << std::endl;
+			out << "/*  Dumped With     : RbxDumperV3 (fork of RbxDumperV2)         " << std::endl;
+			out << "/*  Source code     : https://github.com/ujjal-saha/RbxDumperV3" << std::endl;
+			out << "/*  Roblox Version  : " << Globals::clientVersion << std::endl;
+			out << "/*  Dumper Version  : " << Globals::dumperVersion << std::endl;
+			out << "/*  Dumped At       : " << timestamp.str() << " (GMT)" << std::endl;
+			if (includeBreakdown) {
+				out << "/*  Total Offsets   : " << exportedCount << " (found=" << foundCnt
+					<< ", derived=" << derivedCnt << ", placeholder=" << placeholderCnt
+					<< ", unresolved=" << unresolvedCnt << ", flagged=" << flaggedCnt << ")" << std::endl;
+				out << "/*  Confidence      : high=" << highConf << ", medium=" << medConf << ", low=" << lowConf << std::endl;
+			}
+			else {
+				out << "/*  Total Offsets   : " << exportedCount << std::endl;
+			}
+			out << "/* =============================================================" << std::endl;
+			out << "*/" << std::endl << std::endl;
+		};
+
+		const auto populateRootMeta = [&](json& orderedRoot) {
+			orderedRoot["Author"] = "Ujjal Saha (ujjal-saha)";
+			orderedRoot["Source"] = "https://github.com/ujjal-saha/RbxDumperV3";
+			orderedRoot["Roblox Version"] = Globals::clientVersion;
+			orderedRoot["Dumper Version"] = Globals::dumperVersion;
+			orderedRoot["Dumped With"] = "RbxDumperV3 (fork of RbxDumperV2)";
+			orderedRoot["Dumped At"] = timestamp.str();
+			orderedRoot["Source Code"] = "https://github.com/ujjal-saha/RbxDumperV3";
+		};
+
 		switch (type)
 		{
 		case HPP: {
 			out << "#pragma once" << std::endl;
-			out << "/* =============================================================" << std::endl;
-			out << "/*                       theo's offsets                         " << std::endl;
-			out << "/*                  https://offsets.imtheo.lol                  " << std::endl;
-			out << "/* -------------------------------------------------------------" << std::endl;
-			out << "/*  Dumped With     : RbxDumperV3 (fork of RbxDumperV2)         " << std::endl;
-			out << "/*  Source code     : https://git.imtheo.lol/theo/RbxDumperV2   " << std::endl;
-			out << "/*  Roblox Version  : " << Globals::clientVersion << std::endl;
-			out << "/*  Dumper Version  : " << Globals::dumperVersion << std::endl;
-			out << "/*  Dumped At       : " << timestamp.str() << " (GMT)" << std::endl;
-			out << "/*  Total Offsets   : " << exportedCount << " (found=" << foundCnt
-				<< ", derived=" << derivedCnt << ", placeholder=" << placeholderCnt
-				<< ", unresolved=" << unresolvedCnt << ", flagged=" << flaggedCnt << ")" << std::endl;
-			out << "/*  Confidence      : high=" << highConf << ", medium=" << medConf << ", low=" << lowConf << std::endl;
-			out << "/* -------------------------------------------------------------" << std::endl;
-			out << "/*  Join the discord!                                           " << std::endl;
-			out << "/*  https://offsets.imtheo.lol/discord                          " << std::endl;
-			out << "/* =============================================================" << std::endl;
-			out << "*/" << std::endl << std::endl;
+			writeBanner(true);
 
 			out << "#include <cstdint>\n#include <string>" << std::endl;
 			std::map<std::string, std::vector<Offset>> sorted;
@@ -449,21 +466,7 @@ namespace RbxDumper
 		}
 		case STRUCTHPP: {
 			out << "#pragma once" << std::endl;
-			out << "/* =============================================================" << std::endl;
-			out << "/*                       theo's offsets                         " << std::endl;
-			out << "/*                  https://offsets.imtheo.lol                  " << std::endl;
-			out << "/* -------------------------------------------------------------" << std::endl;
-			out << "/*  Dumped With     : RbxDumperV3 (fork of RbxDumperV2)         " << std::endl;
-			out << "/*  Source code     : https://git.imtheo.lol/theo/RbxDumperV2   " << std::endl;
-			out << "/*  Roblox Version  : " << Globals::clientVersion << std::endl;
-			out << "/*  Dumper Version  : " << Globals::dumperVersion << std::endl;
-			out << "/*  Dumped At       : " << timestamp.str() << " (GMT)" << std::endl;
-			out << "/*  Total Offsets   : " << exportedCount << std::endl;
-			out << "/* -------------------------------------------------------------" << std::endl;
-			out << "/*  Join the discord!                                           " << std::endl;
-			out << "/*  https://offsets.imtheo.lol/discord                          " << std::endl;
-			out << "/* =============================================================" << std::endl;
-			out << "*/" << std::endl << std::endl;
+			writeBanner(false);
 
 			out << "#include <cstdint>\n#include <string>" << std::endl;
 			std::map<std::string, std::vector<Offset>> sorted;
@@ -522,24 +525,7 @@ namespace RbxDumper
 			break;
 		}
 		case CS: {
-			out << "/* =============================================================" << std::endl;
-			out << "/*                       theo's offsets                         " << std::endl;
-			out << "/*                  https://offsets.imtheo.lol                  " << std::endl;
-			out << "/* -------------------------------------------------------------" << std::endl;
-			out << "/*  Dumped With     : RbxDumperV3 (fork of RbxDumperV2)         " << std::endl;
-			out << "/*  Source code     : https://git.imtheo.lol/theo/RbxDumperV2   " << std::endl;
-			out << "/*  Roblox Version  : " << Globals::clientVersion << std::endl;
-			out << "/*  Dumper Version  : " << Globals::dumperVersion << std::endl;
-			out << "/*  Dumped At       : " << timestamp.str() << " (GMT)" << std::endl;
-			out << "/*  Total Offsets   : " << exportedCount << " (found=" << foundCnt
-				<< ", derived=" << derivedCnt << ", placeholder=" << placeholderCnt
-				<< ", unresolved=" << unresolvedCnt << ", flagged=" << flaggedCnt << ")" << std::endl;
-			out << "/*  Confidence      : high=" << highConf << ", medium=" << medConf << ", low=" << lowConf << std::endl;
-			out << "/* -------------------------------------------------------------" << std::endl;
-			out << "/*  Join the discord!                                           " << std::endl;
-			out << "/*  https://offsets.imtheo.lol/discord                          " << std::endl;
-			out << "/* =============================================================" << std::endl;
-			out << "*/" << std::endl << std::endl;
+			writeBanner(true);
 
 			std::map<std::string, std::vector<Offset>> sorted;
 			for (const auto& o : offsets) {
@@ -590,13 +576,7 @@ namespace RbxDumper
 			}
 
 			json orderedRoot;
-			orderedRoot["Source"] = "https://offsets.imtheo.lol";
-			orderedRoot["Roblox Version"] = Globals::clientVersion;
-			orderedRoot["Dumper Version"] = Globals::dumperVersion;
-			orderedRoot["Dumped With"] = "RbxDumperV3 (fork of RbxDumperV2)";
-			orderedRoot["Dumped At"] = timestamp.str();
-			orderedRoot["Source Code"] = "https://git.imtheo.lol/theo/RbxDumperV2";
-			orderedRoot["Discord"] = "https://offsets.imtheo.lol/discord";
+			populateRootMeta(orderedRoot);
 			orderedRoot["Total Offsets"] = exportedCount;
 			orderedRoot["Unresolved"] = unresolvedCnt;
 			orderedRoot["Placeholders"] = placeholderCnt;
@@ -620,13 +600,7 @@ namespace RbxDumper
 			}
 
 			json orderedRoot;
-			orderedRoot["Source"] = "https://offsets.imtheo.lol";
-			orderedRoot["Roblox Version"] = Globals::clientVersion;
-			orderedRoot["Dumper Version"] = Globals::dumperVersion;
-			orderedRoot["Dumped With"] = "RbxDumperV3 (fork of RbxDumperV2)";
-			orderedRoot["Dumped At"] = timestamp.str();
-			orderedRoot["Source Code"] = "https://git.imtheo.lol/theo/RbxDumperV2";
-			orderedRoot["Discord"] = "https://offsets.imtheo.lol/discord";
+			populateRootMeta(orderedRoot);
 			orderedRoot["Types"] = offsetsJson;
 
 			out << orderedRoot.dump(4);

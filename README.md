@@ -1,11 +1,11 @@
 <div align="center">
 
-# RbxDumperV3 — patched fork of RbxDumperV2, v3.0.0
+# RbxDumperV3 — patched fork of RbxDumperV2, v3.5.0
 
-**An offset and FFlag dumper for Roblox, updated and verified on build `version-52ce6b53b208434f` (MSVC x64 Release)**
+**An offset and FFlag dumper for Roblox, updated and verified on build `version-dad5a61e875c45b3` (MSVC x64 Release)**
 
-![Build](https://img.shields.io/badge/Roblox%20build-52ce6b53b208434f-blue)
-![Version](https://img.shields.io/badge/version-3.0.0-brightgreen)
+![Build](https://img.shields.io/badge/Roblox%20build-dad5a61e875c45b3-blue)
+![Version](https://img.shields.io/badge/version-3.5.0-brightgreen)
 ![Base](https://img.shields.io/badge/based%20on-2.2.5-informational)
 ![Language](https://img.shields.io/badge/C%2B%2B-20-00599C)
 ![Platform](https://img.shields.io/badge/Windows-x64-0078D6)
@@ -25,7 +25,7 @@ This repository is a small patch set on top of his dumper, not a replacement for
 | **Original author** | [theo](https://git.imtheo.lol/theo) |
 | **Original repository** | [theo/RbxDumperV2](https://git.imtheo.lol/theo/RbxDumperV2) |
 | **Base release** | [RbxDumper v2.2.5](https://git.imtheo.lol/theo/RbxDumperV2/releases/tag/2.2.5) |
-| **This fork** | v3.0.0 (based on 2.2.5) |
+| **This fork** | v3.5.0 by [Ujjal Saha](https://github.com/ujjal-saha/RbxDumperV3) (based on 2.2.5) |
 | **Published offsets** | [offsets.imtheo.lol](https://offsets.imtheo.lol) |
 | **License** | GNU GPL v3.0, Copyright (C) 2026 theo |
 
@@ -115,6 +115,16 @@ The dumper was built for an earlier client. On `version-c1f9d027352b4852` it bro
 | Expanded live tests | Expanded `Dump::Verify()` from **14** to **37 live checks** covering `TaskScheduler`, `RenderJob`, `VisualEngine`, `RenderView`, `RunService`, `Workspace`/`World`, `Primitive`/`BasePart`, `JointInstance`, `Scripts::ByteCode`, `Lighting`/`Sky`, `GuiObject::Text`, and `FFlags`. |
 | CI | `.github/workflows/build.yml` builds Windows x64 Release with MSVC, uploads the exe, and fails if `using namespace std;` returns to a header or `system("pause")` returns. |
 
+### v3.5.0 updates (`version-dad5a61e875c45b3`, 2026-12-29)
+
+| Area | Change |
+|---|---|
+| `Primitive::Flags` | Widened the dynamic bitmask fallback scan in `RbxDumperV3/dump/parts.cpp` from `0x400` to `0x1000` and isolated single-bit `Anchored`/`CanCollide` masks with reference tie-breaking. |
+| `Scripts::ByteCode` | Added reference tie-breaking in `RbxDumperV3/dump/scripts.cpp` when cross-script structural calibration finds multiple matching triples (`LocalScript=0x178`, `ModuleScript=0x120`, `Script=0x178`). |
+| `GuiObject` visibility | Widened `GuiObject::Visible` scan window to `0x80..0x2000` (`0x345`) with a bitflag byte fallback, and substituted `CoreGui.RobloxGui`/`TopBarApp` when `PlayerGui.Freecam` is absent for `GuiObject::ScreenGui_Enabled` (`0x40d`). |
+| Expanded `[VERIFY]` suite | Expanded `Dump::Verify()` in `RbxDumperV3/dump/verify.cpp` from `37` to `67` live checks covering `Instance::ChildrenEnd`, `DataModel` metadata (`GameLoaded`, `JobId`, `PlaceVersion`, `ScriptContext`), `Player`/`PlayerMouse`, `Humanoid` (`JumpHeight`, `JumpPower`, `MaxSlopeAngle`, `HumanoidRootPart`, `RigType`), `World`/`Terrain`/`AirProperties`, `Primitive::Material`, `BasePart::Color3`, `MeshPart`, `Model`, `Lighting`/`Sky`, `GuiObject` (`ScreenGui_Enabled`, `Visible`, `Layout + Style`), `ProximityPrompt`/`ClickDetector`/`DragDetector`, `Scripts::Hash`, and `MeshContentProvider`. |
+| Export metadata & version | Bumped `Globals::dumperVersion` to `3.5.0` and updated exported offset headers/JSON metadata in `RbxDumperV3/classes/offset.cpp` to `Ujjal Saha (ujjal-saha)` and `https://github.com/ujjal-saha/RbxDumperV3`. |
+
 ---
 
 ## 🚀 How to use
@@ -176,30 +186,30 @@ The checker prints `[VERIFY] DONE | pass=N fail=N skip=N`, followed by alignment
 
 ## ✅ Current status
 
-> **Note:** The numbers below come from the latest MSVC x64 Release build run, `Logs/2026-12-26_13-16-35.log`, on `version-52ce6b53b208434f`
-> in the Dumper9000 test place. All **37** `[VERIFY]` checks passed (`pass=37 fail=0 skip=0`).
+> **Note:** The numbers below come from the latest MSVC x64 Release build run, `Logs/2026-12-29_17-06-55.log`, on `version-dad5a61e875c45b3`
+> in the Dumper9000 test place. All **66** executed `[VERIFY]` checks passed (`pass=66 fail=0 skip=1`).
 
 ### Coverage (400 offsets)
 
 | | Count | Share of 400 |
 |---|---|---|
-| Found | 352 | 88.00% |
+| Found | 353 | 88.25% |
 | Derived | 26 | 6.50% |
-| **Offsets with a value (found + derived)** | **378** | **94.50%** |
-| Unresolved | 18 | 4.50% |
+| **Offsets with a value (found + derived)** | **379** | **94.75%** |
+| Unresolved | 17 | 4.25% |
 | Placeholders (hard-coded `0x0`) | 4 | 1.00% |
-| Flagged (including 3 unresolved notes) | 9 | 2.25% |
+| Flagged | 4 | 1.00% |
 
-- **Confidence breakdown (among 378 valued offsets)**: `high=308`, `medium=65`, `low=5`.
-- **Live verification**: `[VERIFY] DONE | pass=37 fail=0 skip=0` (**100%**). **15,542 FFlags** were dumped in **12.45s**.
-- **Key improvements vs. `version-c1f9d027352b4852` (`371 / 92.75%`, `14` verify checks, `59–74` flagged)**:
-  - Coverage increased from **371 (92.75%)** to **378 (94.50%)** (`unresolved` reduced from `25` to `18`).
-  - Newly resolved & live-verified: `RenderView::DeviceD3D11` (`0x10`), `Primitive::Flags` (`0x662`), `BasePart::Shape` (`0x1c0`), `LocalScript::ByteCode` (`0x178`), `ModuleScript::ByteCode` (`0x120`), `Script::ByteCode` (`0x178`), `Player::LocaleId` (`0x790`), `PlayerMouse::Icon` (`0xb0`).
-  - `RunService::HeartbeatTask` (`0xd8`) and `GuiObject::Visible` (`0xcc5`) now resolve uniquely with `High` confidence, and `StatsItem::Value` (`0x98`) is confirmed via reference tie-break (`Medium` confidence, unflagged).
+- **Confidence breakdown (among 379 valued offsets)**: `high=318`, `medium=59`, `low=2`.
+- **Live verification**: `[VERIFY] DONE | pass=66 fail=0 skip=1` (**100% of executed checks**; `1` skipped for `Primitive::Flags`). **15,547 FFlags** were dumped in **8.52s**.
+- **Key improvements in v3.5.0 on `version-dad5a61e875c45b3` (vs. v3.0.0 `374 / 93.50%`, `22` unresolved)**:
+  - Coverage increased from **374 (93.50%)** to **379 (94.75%)** (`unresolved` reduced from `22` to `17`).
+  - Recovered & live-verified: `GuiObject::Visible` (`0x345`), `GuiObject::ScreenGui_Enabled` (`0x40d`), `LocalScript::ByteCode` (`0x178`), `ModuleScript::ByteCode` (`0x120`), `Script::ByteCode` (`0x178`).
 
-### Unresolved (18, also listed in `version-52ce6b53b208434f/Unresolved.txt`)
+### Unresolved (17, also listed in `version-dad5a61e875c45b3/Unresolved.txt`)
 
-- **Scene and UI:** `VisualEngine::Dimensions`, `Camera::Viewport`, `Camera::ViewportSize`, `GuiObject::ScreenGui_Enabled` (rejected 34 unconfirmed low-entropy bool candidates), `GuiObject::BorderColor3` (all candidates overlapped `BackgroundTransparency`), `GuiBase2D::AbsoluteSize`, `GuiBase2D::AbsolutePosition`, `Sky::SkyboxOrientation` (all candidates overlapped `SunAngularSize`).
+- **Scene and UI:** `VisualEngine::Dimensions`, `Camera::Viewport`, `Camera::ViewportSize`, `GuiObject::BorderColor3` (all candidates overlapped `BackgroundTransparency`), `GuiBase2D::AbsoluteSize`, `GuiBase2D::AbsolutePosition`, `Sky::SkyboxOrientation` (all candidates overlapped `SunAngularSize`).
+- **Parts:** `Primitive::Flags` (missed on the 17:07 run; resolved at `0x35a` in `Logs/2026-12-29_16-52-49.log`).
 - **Player and humanoid:** `Humanoid::HipHeight` (needs the test-place NPC script setting `Workspace.Humanoid.HipHeight = 1.998`), `Humanoid::WalkTimer` (no changing double found).
 - **Scripts:** `ModuleScript::Hash`, `ModuleScript::IsCoreScript`.
 - **Instance attributes:** `Instance::ComponentMap`, `AttributesMap::Length`, `AttributesMap::Attributes`, `Attribute::Key`, `Attribute::Value`, `Attribute::Size`.
@@ -218,10 +228,10 @@ The checker prints `[VERIFY] DONE | pass=N fail=N skip=N`, followed by alignment
 
 ## ⚠️ Important notes
 
-- **Offsets are build-specific.** `version-52ce6b53b208434f/` offsets are valid for `version-52ce6b53b208434f` (and `version-c1f9d027352b4852/` for `version-c1f9d027352b4852`). Rerun the dumper after every Roblox update.
+- **Offsets are build-specific.** `version-dad5a61e875c45b3/` offsets are valid for `version-dad5a61e875c45b3` (`version-52ce6b53b208434f/` for `version-52ce6b53b208434f`, and `version-c1f9d027352b4852/` for `version-c1f9d027352b4852`). Rerun the dumper after every Roblox update.
 - **Read-only.** The dumper opens Roblox with `PROCESS_VM_READ | PROCESS_QUERY_INFORMATION` only and never writes to the game process.
 - **Test place values.** Many scans match values from the Dumper9000 place. Running elsewhere will leave offsets unfound.
-- **Build status.** Built cleanly with MSVC x64 Release (0 errors, 0 warnings) and verified live (`pass=37 fail=0 skip=0`).
+- **Build status.** Built cleanly with MSVC x64 Release (0 errors, 0 warnings) and verified live (`pass=66 fail=0 skip=1`).
 
 ---
 

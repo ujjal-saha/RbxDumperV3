@@ -141,6 +141,7 @@ void Dump::Parts() {
 
     uintptr_t flagsOffset = 0;
     bool foundFlags = false;
+    bool flagsFromRef = false;
     uint8_t detectedAnchoredMask = 0x2;
     uint8_t detectedCollideMask = 0x8;
 
@@ -176,7 +177,7 @@ void Dump::Parts() {
         if (!foundFlags) {
             struct FlagsCand { uintptr_t off; uint8_t anchoredBit; uint8_t collideBit; BYTE f1; BYTE f2; BYTE f3; BYTE f4; };
             std::vector<FlagsCand> dynCands;
-            for (uintptr_t off = 0x8; off < 0x400; ++off) {
+            for (uintptr_t off = 0x8; off < 0x1000; ++off) {
                 if (isKnownPrimitiveOverlap(off, sizeof(BYTE))) continue;
                 BYTE f1 = 0, f2 = 0, f3 = 0, f4 = 0;
                 if (!Mem::ReadChecked<BYTE>(testPart1Prim + off, f1) ||
@@ -190,7 +191,9 @@ void Dump::Parts() {
                     uint8_t aMask = anchBits & static_cast<uint8_t>(~collBits);
                     uint8_t cMask = collBits & static_cast<uint8_t>(~anchBits);
                     if (aMask && cMask) {
-                        dynCands.push_back({ off, aMask, cMask, f1, f2, f3, f4 });
+                        const uint8_t singleA = (aMask & 0x2) ? 0x2 : static_cast<uint8_t>(aMask & static_cast<uint8_t>(~aMask + 1u));
+                        const uint8_t singleC = (cMask & 0x8) ? 0x8 : static_cast<uint8_t>(cMask & static_cast<uint8_t>(~cMask + 1u));
+                        dynCands.push_back({ off, singleA, singleC, f1, f2, f3, f4 });
                     }
                 }
             }
@@ -212,6 +215,7 @@ void Dump::Parts() {
                             detectedAnchoredMask = c.anchoredBit;
                             detectedCollideMask = c.collideBit;
                             foundFlags = true;
+                            flagsFromRef = true;
                             Logger::Log(Logger::Level::Info, "[REFERENCE] Primitive::Flags -> 0x" +
                                 Helper::FormatOffsetList({ flagsOffset }).substr(2));
                             break;
@@ -228,7 +232,9 @@ void Dump::Parts() {
         }
     }
     if (foundFlags) {
-        Globals::offsets.Add("Flags", "Primitive", flagsOffset, "BYTE");
+        Globals::offsets.Add(RbxDumper::Offset("Flags", "Primitive", flagsOffset, "BYTE",
+            RbxDumper::OffsetStatus::Found, true, false, "",
+            flagsFromRef ? RbxDumper::OffsetConfidence::Medium : RbxDumper::OffsetConfidence::High));
     }
     else {
         Logger::Log(Logger::Level::Warning, "Failed to find Primitive::Flags");

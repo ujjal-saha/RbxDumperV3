@@ -1,18 +1,16 @@
 #pragma once
 /* =============================================================
-/*                       theo's offsets                         
-/*                  https://offsets.imtheo.lol                  
+/*                    Ujjal Saha's offsets                      
+/*           https://github.com/ujjal-saha/RbxDumperV3          
 /* -------------------------------------------------------------
+/*  Author          : Ujjal Saha (ujjal-saha)                   
 /*  Dumped With     : RbxDumperV3 (fork of RbxDumperV2)         
-/*  Source code     : https://git.imtheo.lol/theo/RbxDumperV2   
+/*  Source code     : https://github.com/ujjal-saha/RbxDumperV3
 /*  Roblox Version  : version-dad5a61e875c45b3
-/*  Dumper Version  : 3.0.0
-/*  Dumped At       : 16:16 29/12/2026 (GMT)
+/*  Dumper Version  : 3.5.0
+/*  Dumped At       : 17:07 29/12/2026 (GMT)
 /*  Total Offsets   : 15547 (found=15546, derived=1, placeholder=0, unresolved=0, flagged=0)
 /*  Confidence      : high=15547, medium=0, low=0
-/* -------------------------------------------------------------
-/*  Join the discord!                                           
-/*  https://offsets.imtheo.lol/discord                          
 /* =============================================================
 */
 

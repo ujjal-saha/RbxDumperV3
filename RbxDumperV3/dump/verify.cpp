@@ -91,7 +91,7 @@ void Dump::Verify() {
 		Logger::Log(Logger::Level::Error, "[VERIFY] DONE | pass=0 fail=0 skip=1 (DataModel not resolved)");
 	}
 	else {
-		// 1. Instance chain: children list, name container, name.
+		// 1. Instance chain: children list, ChildrenEnd, name container, name.
 		{
 			const auto children = Roblox::GetChildren(dm);
 			std::vector<std::string> names;
@@ -109,6 +109,19 @@ void Dump::Verify() {
 			check("Instance::ChildrenStart/NameContainer/Name",
 				hasWorkspace && hasPlayers && !children.empty(),
 				"DataModel has " + std::to_string(children.size()) + " children, first: " + list);
+
+			if (entry("ChildrenStart", "Instance").found && entry("ChildrenEnd", "Instance").found) {
+				uintptr_t chContainer = 0, chStart = 0, chEnd = 0;
+				Mem::ReadChecked<uintptr_t>(dm + off("ChildrenStart", "Instance"), chContainer);
+				if (Mem::IsValid(chContainer)) {
+					Mem::ReadChecked<uintptr_t>(chContainer, chStart);
+					Mem::ReadChecked<uintptr_t>(chContainer + off("ChildrenEnd", "Instance"), chEnd);
+				}
+				const size_t spanCount = (Mem::IsValid(chStart) && Mem::IsValid(chEnd) && chEnd >= chStart)
+					? static_cast<size_t>((chEnd - chStart) / 0x10) : 0;
+				check("Instance::ChildrenEnd", spanCount == children.size() && spanCount > 0,
+					"spanCount=" + std::to_string(spanCount) + ", children=" + std::to_string(children.size()));
+			}
 		}
 
 		// 2. Class descriptor chain reads back the class name "DataModel".
@@ -133,7 +146,7 @@ void Dump::Verify() {
 				"name = \"" + name + "\", parent = " + hex(parent) + ", DataModel = " + hex(dm));
 		}
 
-		// 4. IDs read back through the offsets must equal config.json.
+		// 4. IDs and core metadata read back through DataModel offsets.
 		{
 			const uint64_t placeId = entry("PlaceId", "DataModel").found ? Mem::Read<uint64_t>(dm + off("PlaceId", "DataModel")) : 0;
 			const uint64_t gameId = entry("GameId", "DataModel").found ? Mem::Read<uint64_t>(dm + off("GameId", "DataModel")) : 0;
@@ -141,6 +154,30 @@ void Dump::Verify() {
 			check("DataModel::PlaceId", placeId == DumperConfig::placeId, "read " + std::to_string(placeId) + ", config " + std::to_string(DumperConfig::placeId));
 			check("DataModel::GameId", gameId == DumperConfig::gameId, "read " + std::to_string(gameId) + ", config " + std::to_string(DumperConfig::gameId));
 			check("DataModel::CreatorId", creatorId == DumperConfig::creatorId, "read " + std::to_string(creatorId) + ", config " + std::to_string(DumperConfig::creatorId));
+
+			if (entry("GameLoaded", "DataModel").found) {
+				uintptr_t loaded = 0;
+				Mem::ReadChecked<uintptr_t>(dm + off("GameLoaded", "DataModel"), loaded);
+				check("DataModel::GameLoaded", loaded == 31, "value=" + std::to_string(loaded));
+			}
+			if (entry("JobId", "DataModel").found) {
+				std::string jobId;
+				Mem::ReadStringChecked(dm + off("JobId", "DataModel"), jobId);
+				check("DataModel::JobId", jobId.size() >= 32, "jobId=\"" + jobId + "\"");
+			}
+			if (entry("PlaceVersion", "DataModel").found) {
+				int pv = 0;
+				Mem::ReadChecked<int>(dm + off("PlaceVersion", "DataModel"), pv);
+				check("DataModel::PlaceVersion", pv > 0 && pv < 1000000, "version=" + std::to_string(pv));
+			}
+			if (entry("ScriptContext", "DataModel").found && entry("ChildrenStart", "Instance").found) {
+				uintptr_t chList = 0, chPtr = 0, scPtr = 0;
+				Mem::ReadChecked<uintptr_t>(dm + off("ChildrenStart", "Instance"), chList);
+				if (Mem::IsValid(chList)) Mem::ReadChecked<uintptr_t>(chList, chPtr);
+				if (Mem::IsValid(chPtr)) Mem::ReadChecked<uintptr_t>(chPtr + off("ScriptContext", "DataModel"), scPtr);
+				const std::string scCls = Mem::IsValid(scPtr) ? Roblox::GetClassN(scPtr) : "";
+				check("DataModel::ScriptContext", scCls == "ScriptContext", "class=\"" + scCls + "\"");
+			}
 		}
 
 		// 5. Local player: values you can compare with your own account.
@@ -159,6 +196,29 @@ void Dump::Verify() {
 
 				check("Player::LocalPlayer + UserId", !name.empty() && name != "invalid_str" && userId > 0 && userId < 100000000000ULL,
 					"name = \"" + name + "\", userId = " + std::to_string(userId));
+				check("Player::DisplayName + LocaleId",
+					entry("DisplayName", "Player").found && !display.empty() && display != "invalid_str" &&
+					entry("LocaleId", "Player").found && locale.size() >= 2 && locale.size() <= 16,
+					"display=\"" + display + "\", locale=\"" + locale + "\"");
+				if (entry("AccountAge", "Player").found) {
+					int age = -1;
+					Mem::ReadChecked<int>(localPlayer + off("AccountAge", "Player"), age);
+					check("Player::AccountAge", age >= 0 && age < 50000, "age=" + std::to_string(age));
+				}
+				if (entry("MinZoomDistance", "Player").found && entry("MaxZoomDistance", "Player").found) {
+					float minZ = NAN, maxZ = NAN;
+					Mem::ReadChecked<float>(localPlayer + off("MinZoomDistance", "Player"), minZ);
+					Mem::ReadChecked<float>(localPlayer + off("MaxZoomDistance", "Player"), maxZ);
+					check("Player::ZoomDistance", std::isfinite(minZ) && std::isfinite(maxZ) && minZ >= 0.f && maxZ >= minZ,
+						"min=" + fnum(minZ) + ", max=" + fnum(maxZ));
+				}
+				if (entry("Mouse", "Player").found && entry("Workspace", "PlayerMouse").found) {
+					uintptr_t pMouse = 0, mWs = 0;
+					Mem::ReadChecked<uintptr_t>(localPlayer + off("Mouse", "Player"), pMouse);
+					if (Mem::IsValid(pMouse)) Mem::ReadChecked<uintptr_t>(pMouse + off("Workspace", "PlayerMouse"), mWs);
+					check("Player::Mouse + PlayerMouse::Workspace", Mem::IsValid(pMouse) && mWs == workspace,
+						"mouse=" + hex(pMouse) + ", workspace=" + hex(mWs));
+				}
 				manual("Player identity", "compare with your account: username \"" + name + "\", display name \"" + display +
 					"\", user id " + std::to_string(userId) + ", locale \"" + locale + "\"");
 			}
@@ -184,6 +244,28 @@ void Dump::Verify() {
 				std::isfinite(health) && std::isfinite(maxHealth) && maxHealth > 0.f && health > 0.f && health <= maxHealth,
 				"health = " + fnum(health) + ", max = " + fnum(maxHealth));
 			check("Humanoid::Walkspeed", std::isfinite(walkSpeed) && walkSpeed > 0.f && walkSpeed < 1000.f, "walkspeed = " + fnum(walkSpeed));
+			if (entry("ModelInstance", "Player").found && Mem::IsValid(character)) {
+				check("Player::ModelInstance", Roblox::GetClassN(character) == "Model", "class=\"" + Roblox::GetClassN(character) + "\"");
+			}
+			if (entry("JumpHeight", "Humanoid").found && entry("JumpPower", "Humanoid").found && entry("MaxSlopeAngle", "Humanoid").found) {
+				float jh = NAN, jp = NAN, slope = NAN;
+				Mem::ReadChecked<float>(humanoid + off("JumpHeight", "Humanoid"), jh);
+				Mem::ReadChecked<float>(humanoid + off("JumpPower", "Humanoid"), jp);
+				Mem::ReadChecked<float>(humanoid + off("MaxSlopeAngle", "Humanoid"), slope);
+				check("Humanoid::Jump/Slope", std::isfinite(jh) && jh > 0.f && std::isfinite(jp) && jp > 0.f && std::isfinite(slope) && slope > 0.f && slope <= 90.f,
+					"JumpHeight=" + fnum(jh) + ", JumpPower=" + fnum(jp) + ", MaxSlopeAngle=" + fnum(slope));
+			}
+			if (entry("HumanoidRootPart", "Humanoid").found) {
+				uintptr_t hrp = 0;
+				Mem::ReadChecked<uintptr_t>(humanoid + off("HumanoidRootPart", "Humanoid"), hrp);
+				check("Humanoid::HumanoidRootPart", Mem::IsValid(hrp) && Roblox::GetName(hrp) == "HumanoidRootPart",
+					"name=\"" + (Mem::IsValid(hrp) ? Roblox::GetName(hrp) : std::string("invalid")) + "\"");
+			}
+			if (entry("RigType", "Humanoid").found) {
+				int rig = -1;
+				Mem::ReadChecked<int>(humanoid + off("RigType", "Humanoid"), rig);
+				check("Humanoid::RigType", rig == 0 || rig == 1, "rigType=" + std::to_string(rig));
+			}
 			manual("Humanoid values", "compare with the game: health " + fnum(health) + " / " + fnum(maxHealth) + ", walkspeed " + fnum(walkSpeed));
 		}
 
@@ -400,9 +482,36 @@ void Dump::Verify() {
 					check("Workspace::ReadOnlyGravity", std::isfinite(roGravity) && std::abs(roGravity - gravity) < 0.01f,
 						"readOnly=" + fnum(roGravity) + ", world=" + fnum(gravity));
 				}
+				if (entry("FallenPartsDestroyHeight", "World").found && entry("worldStepsPerSec", "World").found) {
+					float fpdh = NAN, steps = NAN;
+					Mem::ReadChecked<float>(world + off("FallenPartsDestroyHeight", "World"), fpdh);
+					Mem::ReadChecked<float>(world + off("worldStepsPerSec", "World"), steps);
+					check("World::DestroyHeight + StepsPerSec", std::isfinite(fpdh) && fpdh < 0.f && std::isfinite(steps) && steps >= 30.f && steps <= 1000.f,
+						"destroyHeight=" + fnum(fpdh) + ", steps=" + fnum(steps));
+				}
+				if (entry("AirProperties", "World").found && entry("AirDensity", "AirProperties").found) {
+					uintptr_t air = 0;
+					float density = NAN;
+					Mem::ReadChecked<uintptr_t>(world + off("AirProperties", "World"), air);
+					if (Mem::IsValid(air)) Mem::ReadChecked<float>(air + off("AirDensity", "AirProperties"), density);
+					check("World::AirProperties + AirDensity", Mem::IsValid(air) && std::isfinite(density) && density > 0.f && density < 10.f,
+						"density=" + fnum(density));
+				}
 			}
 			else {
 				skip("Workspace::World + World::Gravity", "World or Gravity unresolved");
+			}
+
+			const uintptr_t terrain = Roblox::FindFirstChild(workspace, "Terrain");
+			if (Mem::IsValid(terrain) && entry("GrassLength", "Terrain").found && entry("WaterTransparency", "Terrain").found && entry("MaterialColors", "Terrain").found) {
+				float grass = NAN, waterTr = NAN;
+				uintptr_t matColors = 0;
+				Mem::ReadChecked<float>(terrain + off("GrassLength", "Terrain"), grass);
+				Mem::ReadChecked<float>(terrain + off("WaterTransparency", "Terrain"), waterTr);
+				Mem::ReadChecked<uintptr_t>(terrain + off("MaterialColors", "Terrain"), matColors);
+				check("Terrain::Props + MaterialColors",
+					std::isfinite(grass) && grass >= 0.f && std::isfinite(waterTr) && waterTr >= 0.f && waterTr <= 1.f && Mem::IsValid(matColors),
+					"grass=" + fnum(grass) + ", waterTr=" + fnum(waterTr));
 			}
 
 			if (entry("DistributedGameTime", "Workspace").found) {
@@ -459,6 +568,40 @@ void Dump::Verify() {
 				else {
 					skip("Primitive::Flags", "Flags or PrimitiveFlags bitmasks unresolved");
 				}
+				if (Mem::IsValid(prim) && entry("Material", "Primitive").found) {
+					uint16_t mat = 0;
+					const bool matOk = Mem::ReadChecked<uint16_t>(prim + off("Material", "Primitive"), mat) && mat > 0;
+					check("Primitive::Material", matOk, "material=" + std::to_string(mat));
+				}
+				if (entry("Color3", "BasePart").found) {
+					uint8_t c[3]{};
+					const bool cOk = Mem::ReadChecked<uint8_t>(posPart + off("Color3", "BasePart"), c[0]) &&
+						Mem::ReadChecked<uint8_t>(posPart + off("Color3", "BasePart") + 1, c[1]) &&
+						Mem::ReadChecked<uint8_t>(posPart + off("Color3", "BasePart") + 2, c[2]);
+					check("BasePart::Color3", cOk, "rgb=" + std::to_string(c[0]) + "," + std::to_string(c[1]) + "," + std::to_string(c[2]));
+				}
+			}
+
+			const uintptr_t meshPart = Roblox::FindFirstChild(workspace, "MeshPart");
+			if (Mem::IsValid(meshPart) && entry("MeshId", "MeshPart").found && entry("MeshSize", "MeshPart").found) {
+				std::string meshId;
+				Vector3 meshSz{};
+				Mem::ReadStringChecked(meshPart + off("MeshId", "MeshPart"), meshId);
+				Mem::ReadChecked<Vector3>(meshPart + off("MeshSize", "MeshPart"), meshSz);
+				check("MeshPart::MeshId + MeshSize",
+					meshId.rfind("rbxasset", 0) == 0 && finite3(meshSz) && meshSz.x > 0.f && meshSz.y > 0.f && meshSz.z > 0.f,
+					"meshId=\"" + meshId + "\", size=" + fnum(meshSz.x) + "," + fnum(meshSz.y) + "," + fnum(meshSz.z));
+			}
+
+			const uintptr_t rig = Roblox::FindFirstChild(workspace, "Rig");
+			if (Mem::IsValid(rig) && entry("PrimaryPart", "Model").found && entry("Scale", "Model").found) {
+				uintptr_t pp = 0;
+				float scale = NAN;
+				Mem::ReadChecked<uintptr_t>(rig + off("PrimaryPart", "Model"), pp);
+				Mem::ReadChecked<float>(rig + off("Scale", "Model"), scale);
+				const bool ppValid = (pp == 0 || Mem::IsValid(pp));
+				check("Model::PrimaryPart + Scale", ppValid && std::isfinite(scale) && scale > 0.f,
+					"primaryPart=" + hex(pp) + ", scale=" + fnum(scale));
 			}
 
 			if (Mem::IsValid(part67) && entry("Transparency", "BasePart").found) {
@@ -515,6 +658,13 @@ void Dump::Verify() {
 				check("LocalScript::GUID", guid.size() >= 36 && guid.front() == '{' && guid.back() == '}',
 					"guid=" + guid);
 			}
+			if (Mem::IsValid(ls) && Mem::IsValid(sc) && entry("Hash", "LocalScript").found && entry("Hash", "Script").found) {
+				std::string hLs, hSc;
+				Mem::ReadStringChecked(ls + off("Hash", "LocalScript"), hLs);
+				Mem::ReadStringChecked(sc + off("Hash", "Script"), hSc);
+				check("Scripts::Hash", hLs.size() == 32 && hSc.size() == 32,
+					"LocalScript=" + hLs + ", Script=" + hSc);
+			}
 			if (entry("ByteCode", "LocalScript").found && entry("ByteCode", "ModuleScript").found &&
 				entry("ByteCode", "Script").found && entry("Size", "ByteCode").found && entry("Pointer", "ByteCode").found &&
 				Mem::IsValid(ls) && Mem::IsValid(ms) && Mem::IsValid(sc)) {
@@ -540,7 +690,7 @@ void Dump::Verify() {
 			}
 		}
 
-		// 11. Lighting / Sky & UI Text checks.
+		// 11. Lighting / Sky, UI, Interactables, and Cache checks.
 		{
 			const uintptr_t lighting = Roblox::FindFirstChild(dm, "Lighting");
 			if (Mem::IsValid(lighting) && entry("Sky", "Lighting").found && entry("SunTextureId", "Sky").found) {
@@ -555,17 +705,111 @@ void Dump::Verify() {
 					Mem::IsValid(sky) && sunTex.rfind("rbxasset", 0) == 0 &&
 					(!Mem::IsValid(wsSky) || wsSunTex == "rbxasset://sky/sun.jpg"),
 					"lightingSun=\"" + sunTex + "\", workspaceSun=\"" + wsSunTex + "\"");
+
+				if (entry("Brightness", "Lighting").found && entry("ClockTime", "Lighting").found && entry("FogEnd", "Lighting").found) {
+					float br = NAN, ct = NAN, fe = NAN;
+					Mem::ReadChecked<float>(lighting + off("Brightness", "Lighting"), br);
+					Mem::ReadChecked<float>(lighting + off("ClockTime", "Lighting"), ct);
+					Mem::ReadChecked<float>(lighting + off("FogEnd", "Lighting"), fe);
+					check("Lighting::Props",
+						std::isfinite(br) && br >= 0.f && std::isfinite(ct) && ct >= -0.1f && ct <= 24.f && std::isfinite(fe) && fe > 0.f,
+						"brightness=" + fnum(br) + ", clockTime=" + fnum(ct) + ", fogEnd=" + fnum(fe));
+				}
+				if (Mem::IsValid(wsSky) && entry("SkyboxBk", "Sky").found) {
+					std::string bk;
+					Mem::ReadStringChecked(wsSky + off("SkyboxBk", "Sky"), bk);
+					check("Sky::SkyboxBk", bk.rfind("rbxasset", 0) == 0, "bk=\"" + bk + "\"");
+				}
 			}
 
 			if (Mem::IsValid(localPlayer) && entry("Text", "GuiObject").found) {
 				const uintptr_t pGui = Roblox::FindFirstChild(localPlayer, "PlayerGui");
 				const uintptr_t enabledUi = Mem::IsValid(pGui) ? Roblox::FindFirstChild(pGui, "Enabled") : 0;
+				const uintptr_t disabledUi = Mem::IsValid(pGui) ? Roblox::FindFirstChild(pGui, "NotEnabled") : 0;
 				const uintptr_t textLabel = Mem::IsValid(enabledUi) ? Roblox::FindFirstChild(enabledUi, "TextLabel") : 0;
 				if (Mem::IsValid(textLabel)) {
 					std::string txt;
 					Mem::ReadStringChecked(textLabel + off("Text", "GuiObject"), txt);
 					check("GuiObject::Text", txt == "RbxDumper", "text=\"" + txt + "\"");
 				}
+				if (Mem::IsValid(enabledUi) && Mem::IsValid(disabledUi) && entry("ScreenGui_Enabled", "GuiObject").found) {
+					bool eVal = false, dVal = true;
+					const bool r1 = Mem::ReadChecked<bool>(enabledUi + off("ScreenGui_Enabled", "GuiObject"), eVal);
+					const bool r2 = Mem::ReadChecked<bool>(disabledUi + off("ScreenGui_Enabled", "GuiObject"), dVal);
+					check("GuiObject::ScreenGui_Enabled", r1 && r2 && eVal && !dVal,
+						"enabled=" + std::to_string(eVal) + ", notEnabled=" + std::to_string(dVal));
+				}
+				const uintptr_t visFrame = Mem::IsValid(enabledUi) ? Roblox::FindFirstChild(enabledUi, "Visible") : 0;
+				const uintptr_t invisFrame = Mem::IsValid(enabledUi) ? Roblox::FindFirstChild(enabledUi, "NotVisible") : 0;
+				const auto visEntry = entry("Visible", "GuiObject");
+				if (visEntry.found && Mem::IsValid(visFrame) && Mem::IsValid(invisFrame)) {
+					if (visEntry.type == "BYTE" || visEntry.type == "uint8_t" || visEntry.type == "unsigned char") {
+						uint8_t bVis = 0, bInvis = 0;
+						const bool r1 = Mem::ReadChecked<uint8_t>(visFrame + visEntry.value, bVis);
+						const bool r2 = Mem::ReadChecked<uint8_t>(invisFrame + visEntry.value, bInvis);
+						check("GuiObject::Visible", r1 && r2 && ((bVis & ~bInvis) != 0),
+							"visByte=" + hex(bVis) + ", invisByte=" + hex(bInvis));
+					}
+					else {
+						bool vTrue = false, vFalse = true;
+						const bool r1 = Mem::ReadChecked<bool>(visFrame + visEntry.value, vTrue);
+						const bool r2 = Mem::ReadChecked<bool>(invisFrame + visEntry.value, vFalse);
+						check("GuiObject::Visible", r1 && r2 && vTrue && !vFalse,
+							"visible=" + std::to_string(vTrue) + ", notVisible=" + std::to_string(vFalse));
+					}
+				}
+				else {
+					skip("GuiObject::Visible", "Visible offset or test frames unresolved");
+				}
+				const uintptr_t frame = Mem::IsValid(enabledUi) ? Roblox::FindFirstChild(enabledUi, "Frame") : 0;
+				if (Mem::IsValid(frame) && entry("Position", "GuiObject").found && entry("Size", "GuiObject").found &&
+					entry("ZIndex", "GuiObject").found && entry("BackgroundTransparency", "GuiObject").found) {
+					UDim2 pos{}, sz{};
+					int zi = 0;
+					float btr = NAN;
+					Mem::ReadChecked<UDim2>(frame + off("Position", "GuiObject"), pos);
+					Mem::ReadChecked<UDim2>(frame + off("Size", "GuiObject"), sz);
+					Mem::ReadChecked<int>(frame + off("ZIndex", "GuiObject"), zi);
+					Mem::ReadChecked<float>(frame + off("BackgroundTransparency", "GuiObject"), btr);
+					check("GuiObject::Layout + Style",
+						std::isfinite(pos.x.scale) && std::isfinite(sz.x.scale) && zi == 67 && std::isfinite(btr) && std::abs(btr - 0.752f) < 0.01f,
+						"ZIndex=" + std::to_string(zi) + ", bgTr=" + fnum(btr));
+				}
+			}
+
+			if (Mem::IsValid(workspace)) {
+				const uintptr_t pp = Roblox::FindFirstChild(workspace, "ProximityPrompt");
+				if (Mem::IsValid(pp) && entry("MaxActivationDistance", "ProximityPrompt").found && entry("ActionText", "ProximityPrompt").found) {
+					float dist = NAN;
+					std::string act;
+					Mem::ReadChecked<float>(pp + off("MaxActivationDistance", "ProximityPrompt"), dist);
+					Mem::ReadStringChecked(pp + off("ActionText", "ProximityPrompt"), act);
+					check("ProximityPrompt::Props", std::isfinite(dist) && dist > 0.f && !act.empty(),
+						"action=\"" + act + "\", dist=" + fnum(dist));
+				}
+				const uintptr_t cd = Roblox::FindFirstChild(workspace, "ClickDetector");
+				if (Mem::IsValid(cd) && entry("MaxActivationDistance", "ClickDetector").found) {
+					float dist = NAN;
+					Mem::ReadChecked<float>(cd + off("MaxActivationDistance", "ClickDetector"), dist);
+					check("ClickDetector::MaxActivationDistance", std::isfinite(dist) && dist > 0.f,
+						"dist=" + fnum(dist));
+				}
+				const uintptr_t dd = Roblox::FindFirstChild(workspace, "DragDetector");
+				if (Mem::IsValid(dd) && entry("MaxActivationDistance", "DragDetector").found) {
+					float dist = NAN;
+					Mem::ReadChecked<float>(dd + off("MaxActivationDistance", "DragDetector"), dist);
+					check("DragDetector::MaxActivationDistance", std::isfinite(dist) && dist >= 0.f,
+						"dist=" + fnum(dist));
+				}
+			}
+
+			const uintptr_t mcp = Roblox::FindFirstChild(dm, "MeshContentProvider");
+			if (Mem::IsValid(mcp) && entry("LRUHolder", "MeshContentProvider").found && entry("MemEnforcedLRUCache", "LRUHolder").found) {
+				uintptr_t holder = 0, cache = 0;
+				Mem::ReadChecked<uintptr_t>(mcp + off("LRUHolder", "MeshContentProvider"), holder);
+				if (Mem::IsValid(holder)) Mem::ReadChecked<uintptr_t>(holder + off("MemEnforcedLRUCache", "LRUHolder"), cache);
+				check("MeshContentProvider::LRUChain", Mem::IsValid(holder) && Mem::IsValid(cache),
+					"holder=" + hex(holder) + ", cache=" + hex(cache));
 			}
 		}
 

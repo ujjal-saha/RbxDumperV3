@@ -1,20 +1,20 @@
 {
-    "Source": "https://offsets.imtheo.lol",
+    "Author": "Ujjal Saha (ujjal-saha)",
+    "Source": "https://github.com/ujjal-saha/RbxDumperV3",
     "Roblox Version": "version-dad5a61e875c45b3",
-    "Dumper Version": "3.0.0",
+    "Dumper Version": "3.5.0",
     "Dumped With": "RbxDumperV3 (fork of RbxDumperV2)",
-    "Dumped At": "16:16 29/12/2026",
-    "Source Code": "https://git.imtheo.lol/theo/RbxDumperV2",
-    "Discord": "https://offsets.imtheo.lol/discord",
-    "Total Offsets": 374,
-    "Unresolved": 22,
+    "Dumped At": "17:07 29/12/2026",
+    "Source Code": "https://github.com/ujjal-saha/RbxDumperV3",
+    "Total Offsets": 379,
+    "Unresolved": 17,
     "Placeholders": 4,
     "Derived": 26,
-    "Flagged": 6,
+    "Flagged": 4,
     "Confidence": {
-        "High": 296,
-        "Medium": 75,
-        "Low": 3
+        "High": 318,
+        "Medium": 59,
+        "Low": 2
     },
     "Offsets": {
         "TaskScheduler": {
@@ -32,7 +32,7 @@
             "FakeDataModel": "0xaf0"
         },
         "FakeDataModel": {
-            "Pointer": "0x93ecdf0",
+            "Pointer": "0x940f410",
             "RealDataModel": "0x1f8"
         },
         "PlayerConfigurer": {
@@ -375,16 +375,16 @@
             "Icon": "0xb0"
         },
         "GuiObject": {
-            "ScreenGui_Enabled": "0x404",
+            "ScreenGui_Enabled": "0x40d",
             "Position": "0x2a8",
             "Size": "0x2c8",
-            "Visible": null,
+            "Visible": "0x345",
             "Image": "0x670",
             "Text": "0xa38",
             "RichText": "0x7d0",
             "BackgroundColor3": "0x2d8",
             "BackgroundTransparency": "0x2e4",
-            "BorderColor3": null,
+            "BorderColor3": "0x9d8",
             "TextColor3": "0xae8",
             "LayoutOrder": "0x314",
             "ZIndex": "0x33c",
@@ -525,7 +525,7 @@
         "LocalScript": {
             "GUID": "0xb8",
             "Hash": "0x188",
-            "ByteCode": null
+            "ByteCode": "0x178"
         },
         "ByteCode": {
             "Size": "0x28",
@@ -535,12 +535,12 @@
             "GUID": "0xb8",
             "Hash": null,
             "IsCoreScript": null,
-            "ByteCode": null
+            "ByteCode": "0x120"
         },
         "Script": {
             "GUID": "0xb8",
             "Hash": "0x188",
-            "ByteCode": null
+            "ByteCode": "0x178"
         },
         "MeshContentProvider": {
             "LRUHolder": "0xc0"

@@ -468,6 +468,32 @@ void Dump::Scripts() {
 			if (!moduleScriptBytecodeOffset) moduleScriptBytecodeOffset = t.msOff;
 			if (!scriptBytecodeOffset) scriptBytecodeOffset = t.scOff;
 		}
+		else if (chosenTriples.size() > 1) {
+			uintptr_t refLs = 0, refMs = 0, refSc = 0;
+			const bool hasRefLs = Globals::GetReferenceOffset("LocalScript", "ByteCode", refLs);
+			const bool hasRefMs = Globals::GetReferenceOffset("ModuleScript", "ByteCode", refMs);
+			const bool hasRefSc = Globals::GetReferenceOffset("Script", "ByteCode", refSc);
+			if (hasRefLs || hasRefMs || hasRefSc) {
+				std::vector<SharedTriple> refMatches;
+				for (const auto& t : chosenTriples) {
+					if ((!hasRefLs || t.lsOff == refLs) &&
+						(!hasRefMs || t.msOff == refMs) &&
+						(!hasRefSc || t.scOff == refSc)) {
+						refMatches.push_back(t);
+					}
+				}
+				if (refMatches.size() == 1) {
+					const auto& t = refMatches[0];
+					Logger::Log(Logger::Level::Info, "[REFERENCE] Cross-script ByteCode tie-break matched (size=" + std::to_string(t.size) +
+						", LocalScript=0x" + Helper::FormatOffsetList({ t.lsOff }).substr(2) +
+						", ModuleScript=0x" + Helper::FormatOffsetList({ t.msOff }).substr(2) +
+						", Script=0x" + Helper::FormatOffsetList({ t.scOff }).substr(2) + ")");
+					if (!localScriptBytecodeOffset) localScriptBytecodeOffset = t.lsOff;
+					if (!moduleScriptBytecodeOffset) moduleScriptBytecodeOffset = t.msOff;
+					if (!scriptBytecodeOffset) scriptBytecodeOffset = t.scOff;
+				}
+			}
+		}
 	}
 
 	if (localScriptBytecodeOffset) {

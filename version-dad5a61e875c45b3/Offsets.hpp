@@ -1,18 +1,16 @@
 #pragma once
 /* =============================================================
-/*                       theo's offsets                         
-/*                  https://offsets.imtheo.lol                  
+/*                    Ujjal Saha's offsets                      
+/*           https://github.com/ujjal-saha/RbxDumperV3          
 /* -------------------------------------------------------------
+/*  Author          : Ujjal Saha (ujjal-saha)                   
 /*  Dumped With     : RbxDumperV3 (fork of RbxDumperV2)         
-/*  Source code     : https://git.imtheo.lol/theo/RbxDumperV2   
+/*  Source code     : https://github.com/ujjal-saha/RbxDumperV3
 /*  Roblox Version  : version-dad5a61e875c45b3
-/*  Dumper Version  : 3.0.0
-/*  Dumped At       : 16:16 29/12/2026 (GMT)
-/*  Total Offsets   : 374 (found=348, derived=26, placeholder=4, unresolved=22, flagged=6)
-/*  Confidence      : high=296, medium=75, low=3
-/* -------------------------------------------------------------
-/*  Join the discord!                                           
-/*  https://offsets.imtheo.lol/discord                          
+/*  Dumper Version  : 3.5.0
+/*  Dumped At       : 17:07 29/12/2026 (GMT)
+/*  Total Offsets   : 379 (found=353, derived=26, placeholder=4, unresolved=17, flagged=4)
+/*  Confidence      : high=318, medium=59, low=2
 /* =============================================================
 */
 
@@ -54,12 +52,12 @@ namespace Offsets {
 
     namespace BasePart {
          inline constexpr uintptr_t CastShadow = 0x120;
-         inline constexpr uintptr_t Color3 = 0x11c;
-         inline constexpr uintptr_t Locked = 0x121; // conf=medium
-         inline constexpr uintptr_t Massless = 0x122; // conf=medium
+         inline constexpr uintptr_t Color3 = 0x11c; // conf=medium
+         inline constexpr uintptr_t Locked = 0x121;
+         inline constexpr uintptr_t Massless = 0x122;
          inline constexpr uintptr_t Primitive = 0x178;
          inline constexpr uintptr_t Reflectance = 0xf4;
-         inline constexpr uintptr_t Shape = 0x1c0;
+         inline constexpr uintptr_t Shape = 0x1c0; // conf=medium
          inline constexpr uintptr_t Transparency = 0x118;
     }
 
@@ -111,7 +109,7 @@ namespace Offsets {
 
     namespace CharacterMesh {
          inline constexpr uintptr_t BaseTextureId = 0xb0;
-         inline constexpr uintptr_t BodyPart = 0x130;
+         inline constexpr uintptr_t BodyPart = 0x130; // conf=medium
          inline constexpr uintptr_t MeshId = 0xe0;
          inline constexpr uintptr_t OverlayTextureId = 0x110;
     }
@@ -135,7 +133,7 @@ namespace Offsets {
 
     namespace ColorGradingEffect {
          inline constexpr uintptr_t Enabled = 0x98; // derived
-         inline constexpr uintptr_t TonemapperPreset = 0xa0;
+         inline constexpr uintptr_t TonemapperPreset = 0xa0; // conf=medium
     }
 
     namespace DataModel {
@@ -177,7 +175,7 @@ namespace Offsets {
     }
 
     namespace FakeDataModel {
-         inline constexpr uintptr_t Pointer = 0x93ecdf0;
+         inline constexpr uintptr_t Pointer = 0x940f410;
          inline constexpr uintptr_t RealDataModel = 0x1f8;
     }
 
@@ -197,15 +195,17 @@ namespace Offsets {
     namespace GuiObject {
          inline constexpr uintptr_t BackgroundColor3 = 0x2d8;
          inline constexpr uintptr_t BackgroundTransparency = 0x2e4; // conf=medium
+         inline constexpr uintptr_t BorderColor3 = 0x9d8;
          inline constexpr uintptr_t Image = 0x670; // conf=medium
          inline constexpr uintptr_t LayoutOrder = 0x314;
-         inline constexpr uintptr_t Position = 0x2a8;
+         inline constexpr uintptr_t Position = 0x2a8; // conf=medium
          inline constexpr uintptr_t RichText = 0x7d0; // conf=medium
          inline constexpr uintptr_t Rotation = 0xd0; // conf=medium
-         inline constexpr uintptr_t ScreenGui_Enabled = 0x404; // conf=low FLAGGED: ambiguous (4 candidates)
-         inline constexpr uintptr_t Size = 0x2c8;
+         inline constexpr uintptr_t ScreenGui_Enabled = 0x40d;
+         inline constexpr uintptr_t Size = 0x2c8; // conf=medium
          inline constexpr uintptr_t Text = 0xa38;
          inline constexpr uintptr_t TextColor3 = 0xae8;
+         inline constexpr uintptr_t Visible = 0x345;
          inline constexpr uintptr_t ZIndex = 0x33c;
     }
 
@@ -228,8 +228,8 @@ namespace Offsets {
          inline constexpr uintptr_t HealthDisplayType = 0x180;
          inline constexpr uintptr_t HumanoidRootPart = 0x460; // conf=medium
          inline constexpr uintptr_t HumanoidState = 0x8a8;
-         inline constexpr uintptr_t HumanoidStateID = 0x20; // conf=medium
-         inline constexpr uintptr_t IsWalking = 0xa3e;
+         inline constexpr uintptr_t HumanoidStateID = 0x20;
+         inline constexpr uintptr_t IsWalking = 0xa3e; // conf=medium
          inline constexpr uintptr_t Jump = 0x1d4;
          inline constexpr uintptr_t JumpHeight = 0x198;
          inline constexpr uintptr_t JumpPower = 0x19c;
@@ -242,7 +242,7 @@ namespace Offsets {
          inline constexpr uintptr_t NameOcclusion = 0x1ac;
          inline constexpr uintptr_t PlatformStand = 0x1d5; // conf=medium
          inline constexpr uintptr_t RequiresNeck = 0x1d7;
-         inline constexpr uintptr_t RigType = 0x1b8;
+         inline constexpr uintptr_t RigType = 0x1b8; // conf=medium
          inline constexpr uintptr_t SeatPart = 0xf0;
          inline constexpr uintptr_t Sit = 0x1d6; // conf=low FLAGGED: scan pattern collision with Humanoid::RequiresNeck
          inline constexpr uintptr_t TargetPoint = 0x140;
@@ -304,32 +304,33 @@ namespace Offsets {
     }
 
     namespace LocalScript {
+         inline constexpr uintptr_t ByteCode = 0x178; // conf=medium
          inline constexpr uintptr_t GUID = 0xb8;
          inline constexpr uintptr_t Hash = 0x188; // conf=medium
     }
 
     namespace MaterialColors {
-         inline constexpr uintptr_t Asphalt = 0x30; // conf=medium
-         inline constexpr uintptr_t Basalt = 0x27; // conf=medium
-         inline constexpr uintptr_t Brick = 0xf; // conf=medium
-         inline constexpr uintptr_t Cobblestone = 0x33; // conf=medium
-         inline constexpr uintptr_t Concrete = 0xc; // conf=medium
-         inline constexpr uintptr_t CrackedLava = 0x2d; // conf=medium
-         inline constexpr uintptr_t Glacier = 0x1b; // conf=medium
-         inline constexpr uintptr_t Grass = 0x6; // conf=medium
-         inline constexpr uintptr_t Ground = 0x2a; // conf=medium
-         inline constexpr uintptr_t Ice = 0x36; // conf=medium
-         inline constexpr uintptr_t LeafyGrass = 0x39; // conf=medium
-         inline constexpr uintptr_t Limestone = 0x3f; // conf=medium
-         inline constexpr uintptr_t Mud = 0x24; // conf=medium
-         inline constexpr uintptr_t Pavement = 0x42; // conf=medium
-         inline constexpr uintptr_t Rock = 0x18; // conf=medium
-         inline constexpr uintptr_t Salt = 0x3c; // conf=medium
-         inline constexpr uintptr_t Sand = 0x12; // conf=medium
-         inline constexpr uintptr_t Sandstone = 0x21; // conf=medium
-         inline constexpr uintptr_t Slate = 0x9; // conf=medium
-         inline constexpr uintptr_t Snow = 0x1e; // conf=medium
-         inline constexpr uintptr_t WoodPlanks = 0x15; // conf=medium
+         inline constexpr uintptr_t Asphalt = 0x30;
+         inline constexpr uintptr_t Basalt = 0x27;
+         inline constexpr uintptr_t Brick = 0xf;
+         inline constexpr uintptr_t Cobblestone = 0x33;
+         inline constexpr uintptr_t Concrete = 0xc;
+         inline constexpr uintptr_t CrackedLava = 0x2d;
+         inline constexpr uintptr_t Glacier = 0x1b;
+         inline constexpr uintptr_t Grass = 0x6;
+         inline constexpr uintptr_t Ground = 0x2a;
+         inline constexpr uintptr_t Ice = 0x36;
+         inline constexpr uintptr_t LeafyGrass = 0x39;
+         inline constexpr uintptr_t Limestone = 0x3f;
+         inline constexpr uintptr_t Mud = 0x24;
+         inline constexpr uintptr_t Pavement = 0x42;
+         inline constexpr uintptr_t Rock = 0x18;
+         inline constexpr uintptr_t Salt = 0x3c;
+         inline constexpr uintptr_t Sand = 0x12;
+         inline constexpr uintptr_t Sandstone = 0x21;
+         inline constexpr uintptr_t Slate = 0x9;
+         inline constexpr uintptr_t Snow = 0x1e;
+         inline constexpr uintptr_t WoodPlanks = 0x15;
     }
 
     namespace MemEnforcedLRUCache {
@@ -359,6 +360,7 @@ namespace Offsets {
     }
 
     namespace ModuleScript {
+         inline constexpr uintptr_t ByteCode = 0x120; // conf=medium
          inline constexpr uintptr_t GUID = 0xb8;
     }
 
@@ -461,8 +463,9 @@ namespace Offsets {
     }
 
     namespace Script {
+         inline constexpr uintptr_t ByteCode = 0x178; // conf=medium
          inline constexpr uintptr_t GUID = 0xb8;
-         inline constexpr uintptr_t Hash = 0x188; // conf=medium
+         inline constexpr uintptr_t Hash = 0x188;
     }
 
     namespace ScriptContext {
@@ -482,14 +485,14 @@ namespace Offsets {
          inline constexpr uintptr_t SkyboxLf = 0x170;
          inline constexpr uintptr_t SkyboxRt = 0x1a0;
          inline constexpr uintptr_t SkyboxUp = 0x1d0;
-         inline constexpr uintptr_t StarCount = 0x230; // conf=medium
+         inline constexpr uintptr_t StarCount = 0x230;
          inline constexpr uintptr_t SunAngularSize = 0x224; // conf=medium
          inline constexpr uintptr_t SunTextureId = 0x200;
     }
 
     namespace Sound {
          inline constexpr uintptr_t IsPlaying = 0x118;
-         inline constexpr uintptr_t Looped = 0x115; // conf=medium
+         inline constexpr uintptr_t Looped = 0x115;
          inline constexpr uintptr_t PlaybackSpeed = 0xfc;
          inline constexpr uintptr_t RollOffMaxDistance = 0x100;
          inline constexpr uintptr_t RollOffMinDistance = 0x104;
@@ -499,7 +502,7 @@ namespace Offsets {
     }
 
     namespace SpawnLocation {
-         inline constexpr uintptr_t AllowTeamChangeOnTouch = 0x1d8; // conf=medium
+         inline constexpr uintptr_t AllowTeamChangeOnTouch = 0x1d8;
          inline constexpr uintptr_t Enabled = 0x174; // conf=medium
          inline constexpr uintptr_t ForcefieldDuration = 0x1d0;
          inline constexpr uintptr_t Neutral = 0x1da; // conf=medium
@@ -512,7 +515,7 @@ namespace Offsets {
     }
 
     namespace StatsItem {
-         inline constexpr uintptr_t Value = 0x98; // conf=medium
+         inline constexpr uintptr_t Value = 0x98;
     }
 
     namespace SunRaysEffect {
@@ -561,11 +564,11 @@ namespace Offsets {
     }
 
     namespace Tool {
-         inline constexpr uintptr_t CanBeDropped = 0x4b0;
+         inline constexpr uintptr_t CanBeDropped = 0x4b0; // conf=medium
          inline constexpr uintptr_t Enabled = 0x4b1;
          inline constexpr uintptr_t Grip = 0x4a4;
          inline constexpr uintptr_t ManualActivationOnly = 0x4b2;
-         inline constexpr uintptr_t RequiresHandle = 0x4b3;
+         inline constexpr uintptr_t RequiresHandle = 0x4b3; // conf=medium
          inline constexpr uintptr_t TextureId = 0x358;
          inline constexpr uintptr_t Tooltip = 0x460;
     }

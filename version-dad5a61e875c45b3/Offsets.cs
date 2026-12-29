@@ -1,17 +1,15 @@
 /* =============================================================
-/*                       theo's offsets                         
-/*                  https://offsets.imtheo.lol                  
+/*                    Ujjal Saha's offsets                      
+/*           https://github.com/ujjal-saha/RbxDumperV3          
 /* -------------------------------------------------------------
+/*  Author          : Ujjal Saha (ujjal-saha)                   
 /*  Dumped With     : RbxDumperV3 (fork of RbxDumperV2)         
-/*  Source code     : https://git.imtheo.lol/theo/RbxDumperV2   
+/*  Source code     : https://github.com/ujjal-saha/RbxDumperV3
 /*  Roblox Version  : version-dad5a61e875c45b3
-/*  Dumper Version  : 3.0.0
-/*  Dumped At       : 16:16 29/12/2026 (GMT)
-/*  Total Offsets   : 374 (found=348, derived=26, placeholder=4, unresolved=22, flagged=6)
-/*  Confidence      : high=296, medium=75, low=3
-/* -------------------------------------------------------------
-/*  Join the discord!                                           
-/*  https://offsets.imtheo.lol/discord                          
+/*  Dumper Version  : 3.5.0
+/*  Dumped At       : 17:07 29/12/2026 (GMT)
+/*  Total Offsets   : 379 (found=353, derived=26, placeholder=4, unresolved=17, flagged=4)
+/*  Confidence      : high=318, medium=59, low=2
 /* =============================================================
 */
 
@@ -53,12 +51,12 @@ namespace Offsets {
 
     public static class BasePart {
          public const long CastShadow = 0x120;
-         public const long Color3 = 0x11c;
-         public const long Locked = 0x121; // conf=medium
-         public const long Massless = 0x122; // conf=medium
+         public const long Color3 = 0x11c; // conf=medium
+         public const long Locked = 0x121;
+         public const long Massless = 0x122;
          public const long Primitive = 0x178;
          public const long Reflectance = 0xf4;
-         public const long Shape = 0x1c0;
+         public const long Shape = 0x1c0; // conf=medium
          public const long Transparency = 0x118;
     }
 
@@ -110,7 +108,7 @@ namespace Offsets {
 
     public static class CharacterMesh {
          public const long BaseTextureId = 0xb0;
-         public const long BodyPart = 0x130;
+         public const long BodyPart = 0x130; // conf=medium
          public const long MeshId = 0xe0;
          public const long OverlayTextureId = 0x110;
     }
@@ -134,7 +132,7 @@ namespace Offsets {
 
     public static class ColorGradingEffect {
          public const long Enabled = 0x98; // derived
-         public const long TonemapperPreset = 0xa0;
+         public const long TonemapperPreset = 0xa0; // conf=medium
     }
 
     public static class DataModel {
@@ -176,7 +174,7 @@ namespace Offsets {
     }
 
     public static class FakeDataModel {
-         public const long Pointer = 0x93ecdf0;
+         public const long Pointer = 0x940f410;
          public const long RealDataModel = 0x1f8;
     }
 
@@ -196,15 +194,17 @@ namespace Offsets {
     public static class GuiObject {
          public const long BackgroundColor3 = 0x2d8;
          public const long BackgroundTransparency = 0x2e4; // conf=medium
+         public const long BorderColor3 = 0x9d8;
          public const long Image = 0x670; // conf=medium
          public const long LayoutOrder = 0x314;
-         public const long Position = 0x2a8;
+         public const long Position = 0x2a8; // conf=medium
          public const long RichText = 0x7d0; // conf=medium
          public const long Rotation = 0xd0; // conf=medium
-         public const long ScreenGui_Enabled = 0x404; // conf=low FLAGGED: ambiguous (4 candidates)
-         public const long Size = 0x2c8;
+         public const long ScreenGui_Enabled = 0x40d;
+         public const long Size = 0x2c8; // conf=medium
          public const long Text = 0xa38;
          public const long TextColor3 = 0xae8;
+         public const long Visible = 0x345;
          public const long ZIndex = 0x33c;
     }
 
@@ -227,8 +227,8 @@ namespace Offsets {
          public const long HealthDisplayType = 0x180;
          public const long HumanoidRootPart = 0x460; // conf=medium
          public const long HumanoidState = 0x8a8;
-         public const long HumanoidStateID = 0x20; // conf=medium
-         public const long IsWalking = 0xa3e;
+         public const long HumanoidStateID = 0x20;
+         public const long IsWalking = 0xa3e; // conf=medium
          public const long Jump = 0x1d4;
          public const long JumpHeight = 0x198;
          public const long JumpPower = 0x19c;
@@ -241,7 +241,7 @@ namespace Offsets {
          public const long NameOcclusion = 0x1ac;
          public const long PlatformStand = 0x1d5; // conf=medium
          public const long RequiresNeck = 0x1d7;
-         public const long RigType = 0x1b8;
+         public const long RigType = 0x1b8; // conf=medium
          public const long SeatPart = 0xf0;
          public const long Sit = 0x1d6; // conf=low FLAGGED: scan pattern collision with Humanoid::RequiresNeck
          public const long TargetPoint = 0x140;
@@ -303,32 +303,33 @@ namespace Offsets {
     }
 
     public static class LocalScript {
+         public const long ByteCode = 0x178; // conf=medium
          public const long GUID = 0xb8;
          public const long Hash = 0x188; // conf=medium
     }
 
     public static class MaterialColors {
-         public const long Asphalt = 0x30; // conf=medium
-         public const long Basalt = 0x27; // conf=medium
-         public const long Brick = 0xf; // conf=medium
-         public const long Cobblestone = 0x33; // conf=medium
-         public const long Concrete = 0xc; // conf=medium
-         public const long CrackedLava = 0x2d; // conf=medium
-         public const long Glacier = 0x1b; // conf=medium
-         public const long Grass = 0x6; // conf=medium
-         public const long Ground = 0x2a; // conf=medium
-         public const long Ice = 0x36; // conf=medium
-         public const long LeafyGrass = 0x39; // conf=medium
-         public const long Limestone = 0x3f; // conf=medium
-         public const long Mud = 0x24; // conf=medium
-         public const long Pavement = 0x42; // conf=medium
-         public const long Rock = 0x18; // conf=medium
-         public const long Salt = 0x3c; // conf=medium
-         public const long Sand = 0x12; // conf=medium
-         public const long Sandstone = 0x21; // conf=medium
-         public const long Slate = 0x9; // conf=medium
-         public const long Snow = 0x1e; // conf=medium
-         public const long WoodPlanks = 0x15; // conf=medium
+         public const long Asphalt = 0x30;
+         public const long Basalt = 0x27;
+         public const long Brick = 0xf;
+         public const long Cobblestone = 0x33;
+         public const long Concrete = 0xc;
+         public const long CrackedLava = 0x2d;
+         public const long Glacier = 0x1b;
+         public const long Grass = 0x6;
+         public const long Ground = 0x2a;
+         public const long Ice = 0x36;
+         public const long LeafyGrass = 0x39;
+         public const long Limestone = 0x3f;
+         public const long Mud = 0x24;
+         public const long Pavement = 0x42;
+         public const long Rock = 0x18;
+         public const long Salt = 0x3c;
+         public const long Sand = 0x12;
+         public const long Sandstone = 0x21;
+         public const long Slate = 0x9;
+         public const long Snow = 0x1e;
+         public const long WoodPlanks = 0x15;
     }
 
     public static class MemEnforcedLRUCache {
@@ -358,6 +359,7 @@ namespace Offsets {
     }
 
     public static class ModuleScript {
+         public const long ByteCode = 0x120; // conf=medium
          public const long GUID = 0xb8;
     }
 
@@ -460,8 +462,9 @@ namespace Offsets {
     }
 
     public static class Script {
+         public const long ByteCode = 0x178; // conf=medium
          public const long GUID = 0xb8;
-         public const long Hash = 0x188; // conf=medium
+         public const long Hash = 0x188;
     }
 
     public static class ScriptContext {
@@ -481,14 +484,14 @@ namespace Offsets {
          public const long SkyboxLf = 0x170;
          public const long SkyboxRt = 0x1a0;
          public const long SkyboxUp = 0x1d0;
-         public const long StarCount = 0x230; // conf=medium
+         public const long StarCount = 0x230;
          public const long SunAngularSize = 0x224; // conf=medium
          public const long SunTextureId = 0x200;
     }
 
     public static class Sound {
          public const long IsPlaying = 0x118;
-         public const long Looped = 0x115; // conf=medium
+         public const long Looped = 0x115;
          public const long PlaybackSpeed = 0xfc;
          public const long RollOffMaxDistance = 0x100;
          public const long RollOffMinDistance = 0x104;
@@ -498,7 +501,7 @@ namespace Offsets {
     }
 
     public static class SpawnLocation {
-         public const long AllowTeamChangeOnTouch = 0x1d8; // conf=medium
+         public const long AllowTeamChangeOnTouch = 0x1d8;
          public const long Enabled = 0x174; // conf=medium
          public const long ForcefieldDuration = 0x1d0;
          public const long Neutral = 0x1da; // conf=medium
@@ -511,7 +514,7 @@ namespace Offsets {
     }
 
     public static class StatsItem {
-         public const long Value = 0x98; // conf=medium
+         public const long Value = 0x98;
     }
 
     public static class SunRaysEffect {
@@ -560,11 +563,11 @@ namespace Offsets {
     }
 
     public static class Tool {
-         public const long CanBeDropped = 0x4b0;
+         public const long CanBeDropped = 0x4b0; // conf=medium
          public const long Enabled = 0x4b1;
          public const long Grip = 0x4a4;
          public const long ManualActivationOnly = 0x4b2;
-         public const long RequiresHandle = 0x4b3;
+         public const long RequiresHandle = 0x4b3; // conf=medium
          public const long TextureId = 0x358;
          public const long Tooltip = 0x460;
     }
