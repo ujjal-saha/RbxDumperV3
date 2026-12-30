@@ -1,3 +1,4 @@
+https://discord.gg/pjvdqwZVm
 <div align="center">
 
 # RbxDumperV3 — patched fork of RbxDumperV2, v3.5.0
